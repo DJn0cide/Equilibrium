@@ -22,10 +22,13 @@ public final class Body {
 
     public static double comfortLow(Clothing c) { return COMFORT_LOW - LOW_PER_INSULATION * c.insulation(); }
 
+    /** The upper limit without sweating. */
+    static double sweatFrom(Clothing c) { return COMFORT_HIGH - HIGH_PER_INSULATION * c.insulation(); }
+
     /** Sweating raises the limit: more in dry air and breathable clothes, not at all without water. */
     public static double comfortHigh(Clothing c, double humidity, boolean hydrated) {
         double sweat = hydrated ? SWEAT * (1 - humidity) * (0.5 + 0.5 * c.breathing()) : 0;
-        return COMFORT_HIGH - HIGH_PER_INSULATION * c.insulation() + sweat;
+        return sweatFrom(c) + sweat;
     }
 
     /**
