@@ -10,6 +10,7 @@ if (!geoforgeJar.exists()) throw new GradleException("Build Geoforge first: $geo
 
 loom {
     splitEnvironmentSourceSets()
+    accessWidenerPath = file('src/main/resources/equilibrium.accesswidener')
     mods { equilibrium { sourceSet sourceSets.main; sourceSet sourceSets.client } }
     runs {
         // same memory and GC as Geoforge's runs, which mirror the real server and the play PC

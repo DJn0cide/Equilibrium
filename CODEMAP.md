@@ -30,7 +30,7 @@ Pure Java module with JUnit 5.
 ## `core/src/main/java/com/equilibrium/core/`
 
 ### `core/src/main/java/com/equilibrium/core/Air.java`
-Unit tests of the class it is named after, with the numbers from the spec.
+Air and rock temperature: day offset, rain, depth heat (spec 3).
 <!-- auto -->
 - L4 class `Air` — Air and rock temperature from the climate, time of day, rain and depth (spec section 3).
 - L5 `Air()`
@@ -43,7 +43,7 @@ Unit tests of the class it is named after, with the numbers from the spec.
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Body.java`
-Unit tests of the class it is named after, with the numbers from the spec.
+Felt temperature, comfort range, target, step and stages (spec 5, 9).
 <!-- auto -->
 - L4 class `Body` — Felt temperature, comfort range and body temperature (spec sections 5 and 9).
 - L5 `Body()`
@@ -57,20 +57,20 @@ Unit tests of the class it is named after, with the numbers from the spec.
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Climate.java`
-Unit tests of the class it is named after, with the numbers from the spec.
+Record: the climate at one position.
 <!-- auto -->
 - L12 record `Climate` — The climate at one position.
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Clothing.java`
-Unit tests of the class it is named after, with the numbers from the spec.
+Record: insulation, breathability, ice linings.
 <!-- auto -->
 - L10 record `Clothing` — What a player wears, all pieces added up.
 - L15 `breathing()` — 0..1
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Wetness.java`
-Unit tests of the class it is named after, with the numbers from the spec.
+Soaking and drying (spec 6).
 <!-- auto -->
 - L4 class `Wetness` — How wet the player is, 0..1 (spec section 6).
 - L5 `Wetness()`
@@ -139,7 +139,7 @@ Client entry point.
 ## `mod/src/gametest/java/com/equilibrium/mod/test/`
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/ClimateGameTest.java`
-Unit tests of the class it is named after, with the numbers from the spec.
+Game tests: Nether, End and biome fallback.
 <!-- auto -->
 - L13 class `ClimateGameTest` — Climate without Geoforge: dimension files, then the biome.
 - L15 `netherIsSixtyAndDry(h)`
@@ -164,12 +164,63 @@ Metadata of the test mod: lists the game test classes.
 ### `mod/src/main/java/com/equilibrium/mod/Equilibrium.java`
 Entry point: `id()`, `LOG`, registrations.
 <!-- auto -->
-- L9 class `Equilibrium` — Entry point: registers everything the server side needs.
-- L13 `id(path)`
-- L15 `onInitialize()`
+- L10 class `Equilibrium` — Entry point: registers everything the server side needs.
+- L14 `id(path)`
+- L16 `onInitialize()`
+<!-- /auto -->
+
+## `mod/src/main/java/com/equilibrium/mod/climate/`
+
+### `mod/src/main/java/com/equilibrium/mod/climate/ClimateSource.java`
+Interface: one way to know the climate.
+<!-- auto -->
+- L8 interface `ClimateSource` — One way to know the climate.
+- L9 `at(level, pos)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/climate/Climates.java`
+The climate anywhere: Geoforge, then the dimension's file, then the biome. Also day cycle and hot floor.
+<!-- auto -->
+- L9 class `Climates` — The climate anywhere: Geoforge first, then the dimension's file, then the biome.
+- L10 `Climates()`
+- L15 `register()`
+- L18 `at(level, pos)` — Never null.
+- L30 `hasDayCycle(level)` — Whether the time of day changes the air here.
+- L36 `hotFloor(level)` — Body temperature nobody stays below for good in this dimension, or NaN.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/climate/DimensionClimate.java`
+Fixed climate of a dimension, from data files; reload listener.
+<!-- auto -->
+- L22 record `DimensionClimate` — Fixed climate of a whole dimension: data/<namespace>/equilibrium/dimension/<path>.json, named after the dim...
+- L34 `get(dimension)` — The file for a dimension, or null.
+- L36 `register()`
+- L43 `load(manager)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/climate/FallbackClimate.java`
+Climate from the vanilla biome.
+<!-- auto -->
+- L10 class `FallbackClimate` — Worlds without Geoforge: a climate from the biome's vanilla temperature and downfall.
+- L14 `at(level, pos)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/climate/GeoforgeClimate.java`
+The only class that touches Geoforge.
+<!-- auto -->
+- L9 class `GeoforgeClimate` — Geoforge planets.
+- L10 `at(level, pos)`
 <!-- /auto -->
 
 ## `mod/src/main/resources/`
 
 ### `mod/src/main/resources/fabric.mod.json`
 Mod metadata and entry points.
+
+## `mod/src/main/resources/data/minecraft/equilibrium/dimension/`
+
+### `mod/src/main/resources/data/minecraft/equilibrium/dimension/the_end.json`
+End: -5 degC.
+
+### `mod/src/main/resources/data/minecraft/equilibrium/dimension/the_nether.json`
+Nether: 60 degC, dry, hot floor 41.5.

@@ -10,6 +10,10 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `core/Clothing` | insulation, breathability, ice linings; an empty slot is fully breathable |
 | `core/Body` | felt temperature, comfort range, target, step, stages (spec 5, 9). Blue ice slows only overheating |
 | `core/Wetness` | soaking and drying (spec 6) |
+| `climate/Climates` | the climate anywhere: Geoforge, then dimension file, then biome; day cycle; hot floor |
+| `climate/GeoforgeClimate` | the only class that touches Geoforge, loaded only when it is present |
+| `climate/DimensionClimate` | `data/<ns>/equilibrium/dimension/<path>.json`, named after the dimension: `temperature`, `humidity`, `hot_floor`, `day_cycle` |
+| `climate/FallbackClimate` | biome temperature x 25 - 5, colder with height; no Geoforge |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
 | `mod/.../client/EquilibriumClient` | client entry point |
 
