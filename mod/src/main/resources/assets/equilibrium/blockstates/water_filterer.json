@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,filtering=false": {
+      "model": "equilibrium:block/water_filterer"
+    },
+    "facing=south,filtering=true": {
+      "model": "equilibrium:block/water_filterer_filtering"
+    },
+    "facing=west,filtering=false": {
+      "model": "equilibrium:block/water_filterer",
+      "y": 90
+    },
+    "facing=west,filtering=true": {
+      "model": "equilibrium:block/water_filterer_filtering",
+      "y": 90
+    },
+    "facing=north,filtering=false": {
+      "model": "equilibrium:block/water_filterer",
+      "y": 180
+    },
+    "facing=north,filtering=true": {
+      "model": "equilibrium:block/water_filterer_filtering",
+      "y": 180
+    },
+    "facing=east,filtering=false": {
+      "model": "equilibrium:block/water_filterer",
+      "y": 270
+    },
+    "facing=east,filtering=true": {
+      "model": "equilibrium:block/water_filterer_filtering",
+      "y": 270
+    }
+  }
+}

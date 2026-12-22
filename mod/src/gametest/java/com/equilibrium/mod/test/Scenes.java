@@ -83,6 +83,9 @@ public final class Scenes implements ModInitializer {
         packMaterials();
         rainWaterFire(p, level, temperate);
         WaterScenes.recipes(level);
+        MachineScenes.recipes(level);
+        MachineScenes.chain(level, temperate);
+        MachineScenes.heat(level, temperate);
         WaterScenes.well(p, temperate);
         nether(p, server);
         WaterScenes.nether(p);
@@ -92,6 +95,7 @@ public final class Scenes implements ModInitializer {
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
         scanCost(level, temperate);
+        MachineScenes.cost(level, temperate);
         RoomScenes.village(level, temperate);
         TestPlayers.leave(p);
         RoomScenes.finish();

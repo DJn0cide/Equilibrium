@@ -23,6 +23,11 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `water/CauldronWater` | quality per cauldron, saved with the chunk; unknown water counts as the open water there |
 | `water/Taps`, `water/TimberWell` | filling at cauldrons and the pack's well; `TimberWell` alone touches Farm & Charm |
 | `water/WaterskinItem`, `water/ModItems`, `water/WaterTooltip` | the three containers and what tooltips say; the drop is a glyph of `font/icons.json` |
+| `machine/Machine` | the two machines as data: slot positions, what fits in each slot |
+| `machine/MachineEntity` | shared: slots, progress, hoppers, saving; `BoilerEntity` adds fuel, `FiltererEntity` the three materials |
+| `machine/MachineBlock` | shared: facing, opening the screen, dropping contents; the property `lit` / `filtering` means "working now" |
+| `machine/MachineMenu`, `client/MachineScreen` | one menu and one screen for both; positions as in `docs/TEXTURES.md` |
+| `machine/ModBlocks` | registers blocks, items, entities, menus |
 | `climate/Outdoors` | weather and time at a position before walls and roofs; `earlier` for catching up |
 | `core/Pull`, `core/RoomHeat` | room formulas (spec 4): air at once, walls slowly, solved exactly for any step |
 | `room/BlockGroups` | values for groups of blocks from data files: tag, then name pattern, then break sound |
@@ -50,6 +55,8 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
+- Machines: an item in slot 0 that the machine no longer accepts is finished; hoppers rely on that. Any `setItem` on slot 0 with another stack resets the progress.
+- The machine models look south (the blockstates turn them), so the item models need their own `gui` rotation.
 - The client never knows a cauldron's quality, so `Taps` must not decide on it there: if the sides disagree, the server also starts drinking.
 - Fabric's `UseBlockCallback` sends the click to the server only if the client returns `SUCCESS`.
 - Peaceful refills the bar like hunger, so tests with thirst need another difficulty.

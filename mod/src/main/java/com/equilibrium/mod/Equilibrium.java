@@ -2,6 +2,7 @@ package com.equilibrium.mod;
 
 import com.equilibrium.mod.climate.Climates;
 import com.equilibrium.mod.command.EquilibriumCommand;
+import com.equilibrium.mod.machine.ModBlocks;
 import com.equilibrium.mod.net.DrinkPayload;
 import com.equilibrium.mod.net.StatePayload;
 import com.equilibrium.mod.player.PlayerState;
@@ -31,6 +32,7 @@ public final class Equilibrium implements ModInitializer {
         StatePayload.register();
         DrinkPayload.register();
         ModItems.register();
+        ModBlocks.register();
         PlayerTicker.register();
         EquilibriumCommand.register();
         LOG.info("Equilibrium started");

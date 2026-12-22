@@ -106,12 +106,15 @@ final class WaterScenes {
     /** No pack recipe may take our patterns. */
     static void recipes(ServerLevel level) {
         ItemStack n = ItemStack.EMPTY, s = new ItemStack(Items.STRING), l = new ItemStack(Items.LEATHER), i = new ItemStack(Items.IRON_INGOT), g = new ItemStack(Items.GOLD_INGOT), w = new ItemStack(ModItems.BIG_WATERSKIN);
-        Map<Item, List<ItemStack>> grids = Map.of(ModItems.WATERSKIN, List.of(s, l, s, l, n, l, n, l, n), ModItems.BIG_WATERSKIN, List.of(l, i, l, l, n, l, l, l, l), ModItems.WATER_BAG, List.of(g, s, g, w, w, w, g, s, g));
+        recipes(level, Map.of(ModItems.WATERSKIN, List.of(s, l, s, l, n, l, n, l, n), ModItems.BIG_WATERSKIN, List.of(l, i, l, l, n, l, l, l, l), ModItems.WATER_BAG, List.of(g, s, g, w, w, w, g, s, g)));
+    }
+
+    static void recipes(ServerLevel level, Map<? extends Item, List<ItemStack>> grids) {
         grids.forEach((item, grid) -> {
             CraftingInput in = CraftingInput.of(3, 3, grid);
             var found = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream().filter(r -> r.value().matches(in, level)).toList();
             if (found.size() != 1 || !found.getFirst().value().assemble(in, level.registryAccess()).is(item)) throw new IllegalStateException(item + " is made by " + found);
         });
-        Scenes.log("recipes: ours are the only ones for their patterns");
+        Scenes.log("recipes: ours are the only ones for " + grids.keySet());
     }
 }

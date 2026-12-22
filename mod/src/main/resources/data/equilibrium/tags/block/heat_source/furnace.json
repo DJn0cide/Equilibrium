@@ -2,6 +2,7 @@
   "values": [
     "minecraft:furnace",
     "minecraft:blast_furnace",
-    "minecraft:smoker"
+    "minecraft:smoker",
+    "equilibrium:water_boiler"
   ]
 }

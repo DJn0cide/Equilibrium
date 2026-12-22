@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:wool",
+    {
+      "id": "furniture:canvas",
+      "required": false
+    }
+  ]
+}
