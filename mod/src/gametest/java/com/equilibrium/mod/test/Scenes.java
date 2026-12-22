@@ -63,7 +63,7 @@ public final class Scenes implements ModInitializer {
         server.halt(false);
     }
 
-    private static void run(MinecraftServer server) {
+    private static void run(MinecraftServer server) throws Exception {
         ServerLevel level = server.overworld();
         level.setWeatherParameters(1_000_000, 0, false, false);
         ServerPlayer p = TestPlayers.join(level, new BlockPos(0, 200, 0), GameType.SURVIVAL);
@@ -82,6 +82,12 @@ public final class Scenes implements ModInitializer {
         packFires(p, level, temperate);
         packMaterials();
         rainWaterFire(p, level, temperate);
+        ItemScenes.complete();
+        ItemScenes.recipes(level);
+        go(p, level, temperate);
+        ItemScenes.eatEverything(p, temperate);
+        ItemScenes.bites(p, temperate);
+        ItemScenes.tableSet(p, temperate);
         WaterScenes.recipes(level);
         MachineScenes.recipes(level);
         MachineScenes.chain(level, temperate);
@@ -91,6 +97,7 @@ public final class Scenes implements ModInitializer {
         WaterScenes.nether(p);
         RoomScenes.nether(server.getLevel(Level.NETHER));
         go(p, level, temperate);
+        ItemScenes.dress(p);
         cost(p, "temperate surface");
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
@@ -195,6 +202,7 @@ public final class Scenes implements ModInitializer {
         for (int hour : new int[]{15, 3}) {
             level.setDayTime((hour + 18) % 24 * 1000L);
             log(name + " " + at.toShortString() + " " + hour + ":00: " + EquilibriumCommand.describe(p));
+            ItemScenes.outfits(p, name + " " + hour + ":00");
         }
         WaterScenes.day(p, name);
         return at;

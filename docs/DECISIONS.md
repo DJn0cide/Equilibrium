@@ -15,6 +15,10 @@ One line each. Don't reopen one without new facts. Design choices and their alte
 | 2026-12-22 | Six plans instead of five: the machines get their own (4), food and armour move to 5, display and balance to 6; a simple thirst bar comes with thirst (3) | thirst can kill, so it must be visible from the start |
 | 2026-12-22 | Built in one session without subagents, step by step | user |
 | 2026-12-22 | Machines: models in `docs/design/` from vanilla textures; the boiler's fire burns only while there is water to boil; hoppers take only finished containers; empty slots say what they want, as the pack has no recipe viewer | models and plan approved by the user |
+| 2026-12-23 | Food, clothing and lining values: one file per kind, all our own | balance in a few small files; Let's Do Compat's list is GPL |
+| 2026-12-23 | An achievement tab teaches the mod; every description says what to do | user; the pack has no recipe viewer |
+| 2026-12-23 | Quenching food and drink goes down on a full stomach while the bar has room | otherwise tea is refused when not hungry |
+| 2026-12-23 | A lining is stored as an item id on the piece | armour survives if the mod of the lining is removed |
 
 ## Early checks (plan 1, task 7, 2026-12-22)
 | Question | Finding | Consequence |

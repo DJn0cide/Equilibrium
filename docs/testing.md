@@ -4,7 +4,7 @@
 |---|---|
 | Every step | `./gradlew build -q` (includes `:core:test`), about a minute |
 | Gameplay code | also `./gradlew :mod:runGameTest` (server tests, no client) |
-| Data files, pack changes | also the pack test (from plan 5): every food, drink and armour has values, no file names a missing item |
+| Data files, pack changes | also `runScenes` with the pack: every food, drink and armour has values, no file names a missing item |
 | End of a plan | one run in the full suite in a Geoforge world: fixed scenes and cost, at most 10 minutes |
 
 - Test first for every formula. A bug gets a failing test before its fix.

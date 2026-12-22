@@ -1,1 +1,1 @@
-{ "hydration": 9, "warmth": 9, "items": ["minecraft:apple", "minecraft:feather", "minecraft:no_such_item"] }
+{ "hydration": 9, "warmth": 9, "items": ["minecraft:apple", "minecraft:feather", "not_installed:thing"] }

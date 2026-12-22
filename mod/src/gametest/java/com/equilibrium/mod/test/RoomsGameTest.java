@@ -194,6 +194,7 @@ public final class RoomsGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 300, batch = "limits")
     public void manyChangesFewScans(GameTestHelper h) {
+        TestPlayers.leaveAll(h.getLevel());
         Home o = new Home(h, Blocks.OAK_PLANKS);
         long[] scans = {0};
         o.done(eachTick(o.found().thenExecute(() -> scans[0] = Rooms.scans()), 100, i -> {
@@ -204,6 +205,7 @@ public final class RoomsGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 300, batch = "hallplayer")
     public void cavesAreRarelyScanned(GameTestHelper h) {
+        TestPlayers.leaveAll(h.getLevel());
         Built b = Built.room(h.getLevel(), h.absolutePos(new BlockPos(1, 40, 1)), Blocks.OAK_PLANKS, 21, 10);
         ServerPlayer p = TestPlayers.join(b.level, b.middle(), GameType.CREATIVE);
         Rooms rooms = Rooms.of(b.level);

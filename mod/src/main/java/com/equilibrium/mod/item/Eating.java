@@ -20,7 +20,7 @@ public final class Eating {
     /** A player using a block. If that feeds them, they ate from it. */
     public static final class AtBlock {
         private final ServerPlayer player;
-        private final Item dish;
+        private Item dish;
         private boolean fed;
 
         private AtBlock(ServerPlayer player, Item dish) {
@@ -29,7 +29,7 @@ public final class Eating {
         }
     }
 
-    private static AtBlock using;
+    private static volatile AtBlock using;
 
     public static void eaten(ServerPlayer p, FoodValue v) {
         if (!PlayerTicker.active(p)) return;
@@ -56,6 +56,15 @@ public final class Eating {
         if (v != null) eaten(b.player, v);
     }
 
+    /** The block being used gave out this dish. */
+    public static void served(ItemStack s) {
+        AtBlock b = using;          // the client thread of a single player game also comes by here
+        if (b != null && s != null && !s.isEmpty()) b.dish = s.getItem();
+    }
+
     /** Food went into this stomach. */
-    public static void fed(FoodData f) { if (using != null && using.player.getFoodData() == f) using.fed = true; }
+    public static void fed(FoodData f) {
+        AtBlock b = using;
+        if (b != null && b.player.getFoodData() == f) b.fed = true;
+    }
 }

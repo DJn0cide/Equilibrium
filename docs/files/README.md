@@ -15,7 +15,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `climate/DimensionClimate` | `data/<ns>/equilibrium/dimension/<path>.json`, named after the dimension: `temperature`, `humidity`, `hot_floor`, `day_cycle` |
 | `climate/FallbackClimate` | biome temperature x 25 - 5, colder with height; no Geoforge |
 | `core/Thirst`, `core/WaterQuality` | loss per minute, stages, bar position; salty, dirty, boiled, clean: worst first (spec 7) |
-| `player/PlayerState` | body, wetness, thirst: saved attachment, invalid values repaired, not kept on death. On the client: the own player's, as last sent |
+| `player/PlayerState` | body, wetness, thirst, warmth from food: saved attachment, invalid values repaired, not kept on death. On the client: the own player's, as last sent |
 | `player/Sickness` | the illness effect |
 | `water/Water` | **the only place** that reads or changes the water in an item; bottles count as containers of one gulp, no mark = dirty |
 | `water/Drinking` | every gulp: points, illness, full bar, drinking by hand (server checks) |
@@ -23,6 +23,13 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `water/CauldronWater` | quality per cauldron, saved with the chunk; unknown water counts as the open water there |
 | `water/Taps`, `water/TimberWell` | filling at cauldrons and the pack's well; `TimberWell` alone touches Farm & Charm |
 | `water/WaterskinItem`, `water/ModItems`, `water/WaterTooltip` | the three containers and what tooltips say; the drop is a glyph of `font/icons.json` |
+| `item/ItemKinds` | values for kinds of items from data files: id, then item tag, then armour material; `table()` is everything worked out, on clients what the server sent (`net/KindsPayload`) |
+| `item/FoodKinds`, `ClothingKinds`, `Linings` | the three folders `data/<ns>/equilibrium/food|clothing|lining/`; clothing files hold full sets, code uses one piece |
+| `item/Eating` | what food does to the body: from the hand (`ItemStackMixin`), from a block (`ServerPlayerGameModeMixin` + `FoodDataMixin`), from a table set (`TableStorageMixin`); thirsty players may drink on a full stomach (`ItemMixin`) |
+| `item/Wearing` | the four armour slots with their linings as one `Clothing` |
+| `item/LiningRecipe`, `UnliningRecipe` | crafting grid: add a lining, take it out with shears |
+| `item/FoodTooltip`, `ClothingTooltip` | what tooltips say |
+| `player/Milestones` | criterion `equilibrium:milestone` for the achievements in `data/equilibrium/advancement/`; `check` runs once per player update |
 | `machine/Machine` | the two machines as data: slot positions, what fits in each slot |
 | `machine/MachineEntity` | shared: slots, progress, hoppers, saving; `BoilerEntity` adds fuel, `FiltererEntity` the three materials |
 | `machine/MachineBlock` | shared: facing, opening the screen, dropping contents; the property `lit` / `filtering` means "working now" |
@@ -45,7 +52,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `player/StageEffects` | modifiers, hunger, no sprinting, damage; `severity()` 0 to 3 |
 | `net/StatePayload`, `client/ClientState` | the own player's values, written into its `PlayerState` on the client |
 | `net/DrinkPayload`, `client/HandDrinking` | asks for a gulp by hand |
-| `client/ThirstBar`, `client/ItemLooks` | the bar; filled models and tooltips |
+| `client/ThirstBar`, `client/ItemLooks` | the bar; filled models and all our tooltip lines (called by `client/mixin/ItemStackTooltipMixin`) |
 | `command/EquilibriumCommand` | `/equilibrium get|room [player]`, `set body|wetness|thirst|walls <value> [player]` |
 | `client/mixin/LocalPlayerMixin` | no sprinting from severity 2 |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
@@ -55,6 +62,13 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
+- A new food or armour in the pack needs a line in one of the `food/` or `clothing/` files; `runScenes` names what is missing and what no longer exists.
+- Fabric shuffles the mods on every start of a development run, so two mods' mixins on one method can swap order between runs: a check that passed once proves little.
+  Farm & Charm's early return hid our lines on stews in one run of two; `ItemStackTooltipMixin` wraps the whole method instead.
+- Bakery's cakes: an empty hand picks them up, sneaking eats them, a knife cuts slices. Meadow's cheese wheels only give slices, so only the slices have values.
+- `ArmorItem` includes horse and wolf armour: ask `ClothingKinds.isArmour`. Meadow's and Beach Party's armour materials are not registered, so those pieces are listed by id.
+- Meadow's linen is in `#minecraft:wool`; the loom leaves it alone because it is a lining itself.
+- The test mod lists and tags a few vanilla items (`stick`, `feather`, `apple`) as food, and logs one "listed twice" error on purpose.
 - Machines: an item in slot 0 that the machine no longer accepts is finished; hoppers rely on that. Any `setItem` on slot 0 with another stack resets the progress.
 - The machine models look south (the blockstates turn them), so the item models need their own `gui` rotation.
 - The client never knows a cauldron's quality, so `Taps` must not decide on it there: if the sides disagree, the server also starts drinking.
@@ -70,6 +84,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
   `BlockStateProperties.LIT`, and Minecraft compares properties by identity. `Scenes` fails if a tagged pack block has neither.
 - Rooms: doors opening and fires going out need no new scan. Heads inside a block keep the last room only right next to it.
 - A room is put away without a last update: its chunks may be unloaded, and its fire would look out.
+- Many tests leave their players standing, and those cause scans: a test that counts scans starts with `TestPlayers.leaveAll`, alone in its batch.
 - The closed test arena is a room: use `skyAccess = true` for outdoors, and `Built` for rooms (they float, so part of the floor counts as outdoors).
 - `Scenes` uses its own world `mod/run/scenes`; clean up what you build, or the next run measures it.
 - Our damage bypasses armour **and enchantments**: with Protection IV, natural healing outran it and the Nether was livable for good.
