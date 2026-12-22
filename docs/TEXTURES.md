@@ -11,12 +11,7 @@ replaced. Paths are below `mod/src/main/resources/assets/equilibrium/textures/`.
 | `mob_effect/water_sickness.png` | 18x18 | illness |
 
 ## Plan 4: machines
-Blocks (16x16 per face, coloured). The shape is still open, so wait with these until the blocks are designed.
-
-| File | What |
-|---|---|
-| `block/water_boiler_front.png`, `_front_on.png`, `_side.png`, `_top.png` | a normal cube like the furnace; `_front_on` while burning |
-| `block/water_filterer*.png` | a barrel standing on a cauldron: best as a Blockbench model, with the texture that comes with it |
+Blocks: nothing to draw, both models use vanilla textures (`docs/design/`).
 
 Screens: a 256x256 PNG with the 176x166 panel in the top left corner, the rest transparent. Coloured, in vanilla's style (panel `#C6C6C6`) or your own. No text: the game
 writes the title (from 8, 6) and "Inventory" (from 8, 72). A slot is 18x18 with the item in its inner 16x16; positions below are the inner corner.
