@@ -31,3 +31,5 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 - Cover is counted from the sky down, so it is cheap in deep caves; leaves and water don't count. Until plan 2 a roof counts as cover.
 - Players can't be hurt for 60 ticks after joining; the test arena has a barrier roof unless `skyAccess = true`.
 - `Climates` is the only way to read the climate; `GeoforgeClimate` must not be referenced anywhere else, or the mod breaks without Geoforge.
+- A simulated player needs a connection that ignores disconnects (Cardinal Components kicks clients without its channels), and
+  `hasChangedDimension()` after a portal trip, or it stays invulnerable. See `TestPlayers` and `Scenes`.

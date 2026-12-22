@@ -190,6 +190,24 @@ Game tests: stages, damage, respawn, relog, repair, time skip, creative, peacefu
 - L170 `litCampfireWarmsAndCoverCounts(h)`
 <!-- /auto -->
 
+### `mod/src/gametest/java/com/equilibrium/mod/test/Scenes.java`
+Unattended scene run on a real server: climates, depth, fire, rain, Nether time, cost of an update.
+<!-- auto -->
+- L31 class `Scenes` — The fixed scenes of docs/testing.md on a real server: ./gradlew :mod:runScenes -PwithGeoforge.
+- L35 `onInitialize()`
+- L43 `runAndStop(server)`
+- L53 `run(server)`
+- L75 `rainWaterFire(p, level, at)`
+- L93 `nether(p, server)`
+- L110 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L122 `find(level, wanted)`
+- L135 `go(p, level, at)`
+- L142 `cost(p, where)`
+- L159 `pinToFourThreads()`
+- L168 `round(v)`
+- L170 `log(s)`
+<!-- /auto -->
+
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
 Game test: loads on a server without Geoforge.
 <!-- auto -->
@@ -200,10 +218,16 @@ Game test: loads on a server without Geoforge.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/TestPlayers.java`
 Survival server players on a fake connection, for tests.
 <!-- auto -->
-- L17 class `TestPlayers` — Real server players on a fake connection (the game's own mock player is always in creative).
-- L18 `TestPlayers()`
-- L20 `join(h, mode)`
-- L34 `leave(p)`
+- L20 class `TestPlayers` — Real server players on a fake connection (the game's own mock player is always in creative).
+- L21 `TestPlayers()`
+- L23 `join(h, mode)`
+- L25 `join(level, pos, mode)`
+- L38 `leave(p)`
+- L41 class `DeafConnection` — Swallows everything: mods of the pack disconnect clients that don't answer (Cardinal Components).
+- L42 `DeafConnection()`
+- L44 `send(packet, listener, flush)`
+- L46 `disconnect(details)`
+- L48 `handleDisconnection()`
 <!-- /auto -->
 
 ## `mod/src/gametest/resources/`

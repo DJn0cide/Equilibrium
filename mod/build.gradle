@@ -32,6 +32,17 @@ fabricApi {
     }
 }
 
+// runScenes: the fixed scenes of docs/testing.md on a real server with a simulated player, then it stops
+loom.runs {
+    scenes {
+        server()
+        name 'Scenes'
+        source sourceSets.gametest
+        runDir 'run'
+        vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dequilibrium.scenes=true'
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
