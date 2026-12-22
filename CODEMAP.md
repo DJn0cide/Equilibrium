@@ -240,9 +240,9 @@ Asks the server for a gulp of open water while sneaking with an empty hand.
 ### `mod/src/client/java/com/equilibrium/mod/client/ItemLooks.java`
 Filled or empty container model; water lines in tooltips.
 <!-- auto -->
-- L11 class `ItemLooks` — Containers look different with water inside, and tooltips tell what it is.
-- L12 `ItemLooks()`
-- L14 `register()`
+- L12 class `ItemLooks` — Containers look different with water inside, and tooltips tell what it is.
+- L13 `ItemLooks()`
+- L15 `register()`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/ThirstBar.java`
@@ -509,15 +509,17 @@ Losing water, stages, illness, saving, peaceful and creative.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Views.java`
 runViews: a client that takes screenshots of everything we draw and closes itself.
 <!-- auto -->
-- L21 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
-- L26 record `View` — @param setup runs on the server @param slot  hotbar slot whose item is used all the time, or -1
-- L27 `View(name, setup, items)`
-- L52 `run(p, commands)`
-- L56 `onInitializeClient()`
-- L58 `tick(mc)`
-- L82 class `Items` — Every container with its tooltip.
-- L83 `Items()`
-- L85 `render(g, mouseX, mouseY, delta)`
+- L29 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
+- L34 record `View` — @param setup runs on the server @param slot  hotbar slot whose item is used all the time, or -1
+- L35 `View(name, setup, items)`
+- L60 `run(p, commands)`
+- L64 `onInitializeClient()`
+- L71 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
+- L82 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
+- L87 `tick(mc)`
+- L115 class `Items` — Every container with its tooltip.
+- L116 `Items()`
+- L118 `render(g, mouseX, mouseY, delta)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/WaterGameTest.java`

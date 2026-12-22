@@ -12,5 +12,5 @@
 - **Fixed scenes:** temperate, desert, jungle, polar, cellar, magma depth, Nether with and without an ice room. Write down seed, position, time and
   weather in `debug/<undertaking>/profile.md`.
 - `./gradlew :mod:runScenes -PwithGeoforge` runs them on a dedicated server with a simulated player and measures the cost on affinity `0xF` (grep `SCENE`).
-- `./gradlew :mod:runViews -PwithGeoforge` opens a client, takes screenshots of all we draw and closes itself. Needs `mod/run/saves/views`, a copy of `mod/run/scenes`.
+- `./gradlew :mod:runViews -PwithGeoforge` opens a client, takes screenshots of all we draw and closes itself. It works on a fresh copy of the scenes world, so run `runScenes` once before.
 - Reports name the tests run, the ones skipped and why. Never wait for far terrain after a teleport. One client at a time, close only your own: see `CLAUDE.md`.

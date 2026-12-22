@@ -42,7 +42,7 @@ loom.runs {
         programArgs '--nogui', '--world', 'scenes'
         vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dequilibrium.scenes=true'
     }
-    // runViews: a client that takes screenshots of what the mod draws, then closes. Needs a world in run/saves/views
+    // runViews: a client that takes screenshots of what the mod draws, then closes. Works on a fresh copy of the scenes world
     views {
         client()
         name 'Views'
@@ -78,3 +78,13 @@ processResources {
 
 // Ship the pure-Java core inside the mod jar.
 jar { from(project(':core').sourceSets.main.output) }
+
+afterEvaluate {
+    tasks.named('runViews') {
+        doFirst {
+            if (!file('run/scenes/level.dat').exists()) throw new GradleException('Run runScenes first: it makes the world')
+            delete 'run/saves/views'
+            copy { from 'run/scenes'; into 'run/saves/views'; exclude 'session.lock' }
+        }
+    }
+}
