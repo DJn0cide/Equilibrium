@@ -1,6 +1,7 @@
 package com.equilibrium.mod.client;
 
 import com.equilibrium.mod.Equilibrium;
+import com.equilibrium.mod.item.ClothingTooltip;
 import com.equilibrium.mod.item.FoodTooltip;
 import com.equilibrium.mod.water.ModItems;
 import com.equilibrium.mod.water.Water;
@@ -19,6 +20,7 @@ final class ItemLooks {
             if (Water.isBottle(stack)) lines.removeIf(l -> l.getContents() instanceof TranslatableContents t && t.getKey().equals("effect.none"));
             lines.addAll(Math.min(1, lines.size()), WaterTooltip.lines(stack));
             lines.addAll(Math.min(1, lines.size()), FoodTooltip.lines(stack));
+            lines.addAll(Math.min(1, lines.size()), ClothingTooltip.lines(stack));
         });
     }
 }

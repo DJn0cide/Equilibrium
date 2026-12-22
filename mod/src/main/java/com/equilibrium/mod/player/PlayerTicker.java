@@ -4,6 +4,7 @@ import com.equilibrium.core.Body;
 import com.equilibrium.core.Clothing;
 import com.equilibrium.core.Thirst;
 import com.equilibrium.core.Wetness;
+import com.equilibrium.mod.item.Wearing;
 import com.equilibrium.mod.net.StatePayload;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -44,7 +45,7 @@ public final class PlayerTicker {
     public static void apply(ServerPlayer p, Surroundings s, double seconds) {
         if (!active(p)) { StageEffects.clear(p); return; }
         PlayerState state = PlayerState.of(p);
-        Clothing c = clothing(p);
+        Clothing c = Wearing.of(p);
         state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
         state.setBody(Body.step(state.body(), target(p, s), seconds / 60, c, s.inWater()));
         state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
@@ -55,20 +56,17 @@ public final class PlayerTicker {
 
     public static double felt(ServerPlayer p, Surroundings s) {
         PlayerState state = PlayerState.of(p);
-        return Body.felt(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), clothing(p)) + state.warmth();
+        return Body.felt(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), Wearing.of(p)) + state.warmth();
     }
 
     /** The body temperature the player is heading for. */
     public static double target(ServerPlayer p, Surroundings s) {
-        return Body.target(felt(p, s), clothing(p), s.humidity(), PlayerState.of(p).thirst() > 0, s.air(), s.hotFloor());
+        return Body.target(felt(p, s), Wearing.of(p), s.humidity(), PlayerState.of(p).thirst() > 0, s.air(), s.hotFloor());
     }
 
     public static double thirstPerMinute(ServerPlayer p, Surroundings s) {
-        return Thirst.perMinute(felt(p, s), s.humidity(), clothing(p), p.isSprinting(), Sickness.of(p));
+        return Thirst.perMinute(felt(p, s), s.humidity(), Wearing.of(p), p.isSprinting(), Sickness.of(p));
     }
-
-    /** Plan 5 reads the armour. */
-    private static Clothing clothing(ServerPlayer p) { return Clothing.NONE; }
 
     /** Creative and spectator players keep their values and have no effects. */
     public static boolean active(Player p) { return p.isAlive() && !p.isCreative() && !p.isSpectator(); }

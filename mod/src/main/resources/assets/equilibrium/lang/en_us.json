@@ -13,6 +13,7 @@
   "item.equilibrium.water.boiled": "Boiled water",
   "item.equilibrium.water.clean": "Clean water",
   "item.equilibrium.water.salty": "Salty water",
+  "tooltip.equilibrium.clothing": "Insulation %s, breathability %s",
   "tooltip.equilibrium.per_bite": "per bite",
   "tooltip.equilibrium.warmth": "%s °C for %s min",
   "tooltip.equilibrium.empty": "Empty",
