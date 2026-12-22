@@ -1,0 +1,10 @@
+{
+  "u": 0.7,
+  "c": 14,
+  "names": "terracotta|mud_brick|packed_mud|wattle_and_daub|(?<!copper_)roof_tiles|laterit|(^|_)clay(_|$)|^bricks?(_|$)",
+  "sounds": [
+    "minecraft:block.mud_bricks.break",
+    "minecraft:block.packed_mud.break",
+    "minecraft:block.mud.break"
+  ]
+}

@@ -5,6 +5,7 @@ import com.equilibrium.mod.command.EquilibriumCommand;
 import com.equilibrium.mod.net.StatePayload;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
+import com.equilibrium.mod.room.Materials;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -19,6 +20,7 @@ public final class Equilibrium implements ModInitializer {
 
     @Override public void onInitialize() {
         Climates.register();
+        Materials.register();
         PlayerState.register();
         StatePayload.register();
         PlayerTicker.register();

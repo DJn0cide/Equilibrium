@@ -7,19 +7,29 @@ import com.equilibrium.mod.command.EquilibriumCommand;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Surroundings;
+import com.equilibrium.mod.room.HeatSource;
+import com.equilibrium.mod.room.HeatSources;
+import com.equilibrium.mod.room.Material;
+import com.equilibrium.mod.room.Materials;
+import com.equilibrium.mod.room.RoomScan;
+import com.equilibrium.mod.room.RoomScan.Kind;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -67,12 +77,14 @@ public final class Scenes implements ModInitializer {
             log("depth y " + y + ": " + EquilibriumCommand.describe(p));
         }
         packFires(p, level, temperate);
+        packMaterials();
         rainWaterFire(p, level, temperate);
         nether(p, server);
         go(p, level, temperate);
         cost(p, "temperate surface");
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
+        scanCost(level, temperate);
         TestPlayers.leave(p);
     }
 
@@ -83,7 +95,8 @@ public final class Scenes implements ModInitializer {
         for (var id : BuiltInRegistries.BLOCK.keySet()) {
             if (id.getNamespace().equals("minecraft")) continue;
             BlockState s = BuiltInRegistries.BLOCK.get(id).defaultBlockState();
-            if (!s.is(Surroundings.WARMS_NEARBY)) {
+            HeatSource source = HeatSources.of(s);
+            if (source == null || source.cools()) {
                 if (id.getPath().matches(".*(stove|oven|hearth|fireplace|brazier|kiln|campfire|bonfire|fire_?pit).*")) log("not a fire: " + id);
                 continue;
             }
@@ -96,6 +109,27 @@ public final class Scenes implements ModInitializer {
             ok++;
         }
         log("pack fires that warm only while burning: " + ok);
+    }
+
+    /** Which group the pack's wall blocks land in, and what lands in none. */
+    private static void packMaterials() {
+        Map<String, Integer> groups = new TreeMap<>();
+        List<String> rest = new ArrayList<>(), thin = new ArrayList<>();
+        int all = 0;
+        for (var id : BuiltInRegistries.BLOCK.keySet()) {
+            BlockState s = BuiltInRegistries.BLOCK.get(id).defaultBlockState();
+            boolean wall = false;
+            for (Direction d : Direction.values()) wall |= s.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, d);
+            if (!wall && id.getPath().matches(".*(window|pane|shutter|door|gate).*") && !Materials.airtight(s)) thin.add(id.toString());
+            if (!wall) continue;
+            Material m = Materials.of(s);
+            groups.merge(m == Materials.DEFAULT ? "default" : "u " + m.u() + " c " + m.c(), 1, Integer::sum);
+            if (m == Materials.DEFAULT) rest.add(id.toString());
+            all++;
+        }
+        log("wall blocks " + all + ": " + groups);
+        log("default: " + String.join(" ", rest));
+        log("thin and not airtight: " + String.join(" ", thin));
     }
 
     private static double warmth(ServerPlayer p, ServerLevel level, BlockPos at, BlockState s) {
@@ -187,6 +221,33 @@ public final class Scenes implements ModInitializer {
         Arrays.sort(ns);
         double mean = Arrays.stream(ns).average().orElse(0) / 1000;
         log(String.format(Locale.ROOT, "cost, %s: mean %.1f us, median %.1f, p99 %.1f; 8 players = %.4f ms per tick", where, mean, ns[SAMPLES / 2] / 1000.0, ns[SAMPLES * 99 / 100] / 1000.0, mean * 8 / 20 / 1000));
+    }
+
+    private static void scanCost(ServerLevel level, BlockPos at) {
+        pinToFourThreads();
+        Built small = Built.room(level, at.above(40), Blocks.OAK_PLANKS, 7, 3);
+        scanCost(level, "7x7x3", small.middle(), Kind.ROOM);
+        scanCost(level, "20x20x10", Built.room(level, at.above(70), Blocks.OAK_PLANKS, 20, 10).middle(), Kind.ROOM);
+        for (int i = 0; i < 4000; i++) {
+            BlockPos b = at.offset((i * 7) % 48 - 24, -(i * 13) % 360 - 30, (i * 11) % 48 - 24);
+            if (!level.getBlockState(b).isAir() || RoomScan.of(level, b).kind() != Kind.OPEN_SPACE) continue;
+            scanCost(level, "cave at " + b.toShortString(), b, Kind.OPEN_SPACE);
+            return;
+        }
+        log("no cave found");
+    }
+
+    private static void scanCost(ServerLevel level, String what, BlockPos at, Kind kind) {
+        long[] ns = new long[1000];
+        for (int i = -1000; i < ns.length; i++) {
+            long t = System.nanoTime();
+            RoomScan s = RoomScan.of(level, at);
+            t = System.nanoTime() - t;
+            if (s.kind() != kind) throw new IllegalStateException(what + " is " + s.kind());
+            if (i >= 0) ns[i] = t;
+        }
+        Arrays.sort(ns);
+        log(String.format(Locale.ROOT, "scan, %s: median %.2f ms, p99 %.2f, max %.2f", what, ns[500] / 1e6, ns[990] / 1e6, ns[999] / 1e6));
     }
 
     private static void pinToFourThreads() {

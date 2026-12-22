@@ -2,17 +2,13 @@ package com.equilibrium.mod.player;
 
 import com.equilibrium.core.Air;
 import com.equilibrium.core.Climate;
-import com.equilibrium.mod.Equilibrium;
 import com.equilibrium.mod.climate.Climates;
-import java.util.Locale;
+import com.equilibrium.mod.room.HeatSource;
+import com.equilibrium.mod.room.HeatSources;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,7 +20,6 @@ import net.minecraft.world.phys.Vec3;
  * @param hotFloor   see {@link Climates#hotFloor}
  */
 public record Surroundings(Climate climate, double air, double humidity, boolean inSun, boolean inRain, boolean inWater, double fireWarmth, double hotFloor) {
-    public static final TagKey<Block> WARMS_NEARBY = TagKey.create(Registries.BLOCK, Equilibrium.id("warms_nearby"));
     private static final double FIRE = 12, FIRE_FULL = 1, FIRE_REACH = 5;
     private static final int MAX_COVER = 10;
     /** The hour at which the day offset is zero. */
@@ -57,18 +52,10 @@ public record Surroundings(Climate climate, double air, double humidity, boolean
         BlockPos o = BlockPos.containing(at);
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-4, -2, -4), o.offset(4, 2, 4))) {
             BlockState s = level.getBlockState(p);
-            if (s.isAir() || !s.is(WARMS_NEARBY) || !burns(s)) continue;
+            HeatSource h = HeatSources.of(s);
+            if (h == null || h.cools() || !HeatSources.burning(s)) continue;
             nearest = Math.min(nearest, Math.sqrt(p.distToCenterSqr(at)));
         }
         return FIRE * Math.min(1, (FIRE_REACH - nearest) / (FIRE_REACH - FIRE_FULL));
-    }
-
-    /** Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak, lit). Lava has neither. */
-    private static boolean burns(BlockState s) {
-        for (Property<?> p : s.getProperties()) if (p.getName().equals("lit") || p.getName().equals("heat")) {
-            String v = s.getValue(p).toString().toLowerCase(Locale.ROOT);
-            return !v.equals("false") && !v.equals("off");
-        }
-        return true;
     }
 }

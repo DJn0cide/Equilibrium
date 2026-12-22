@@ -1,0 +1,11 @@
+{
+  "u": 0.35,
+  "c": 1,
+  "sounds": [
+    "minecraft:block.wood.break",
+    "minecraft:block.bamboo_wood.break",
+    "minecraft:block.cherry_wood.break",
+    "minecraft:block.nether_wood.break",
+    "minecraft:block.stem.break"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "k": 3,
+  "temperature": 0,
+  "cools": true,
+  "names": "^packed_ice(_|$)"
+}
