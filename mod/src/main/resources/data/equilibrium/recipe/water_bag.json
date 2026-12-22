@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GSG",
+    "WWW",
+    "GSG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "W": {
+      "item": "equilibrium:big_waterskin"
+    }
+  },
+  "result": {
+    "id": "equilibrium:water_bag",
+    "count": 1
+  }
+}

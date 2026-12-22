@@ -31,6 +31,8 @@ public final class PlayerState {
     double criticalSeconds;
     /** Seconds without water not yet turned into damage. */
     double drySeconds;
+    private static final int GULP_TICKS = 20;
+    private long lastGulp = -GULP_TICKS;
     /** What the client knows. */
     float sentBody = Float.NaN, sentWetness = Float.NaN, sentThirst = Float.NaN;
 
@@ -55,6 +57,13 @@ public final class PlayerState {
     public void setBody(double v) { body = Double.isNaN(v) ? Body.NORMAL : Math.clamp(v, MIN_BODY, MAX_BODY); }
 
     public void setWetness(double v) { wetness = Double.isNaN(v) ? 0 : Math.clamp(v, 0.0, 1.0); }
+
+    /** Whether a gulp by hand may happen now: one per second. Counts it if so. */
+    public boolean gulpByHand(long gameTime) {
+        if (gameTime - lastGulp < GULP_TICKS) return false;
+        lastGulp = gameTime;
+        return true;
+    }
 
     public void setThirst(double v) { thirst = Double.isNaN(v) ? Thirst.MAX : Math.clamp(v, 0.0, Thirst.MAX); }
 }

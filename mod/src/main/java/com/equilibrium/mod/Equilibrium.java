@@ -2,12 +2,14 @@ package com.equilibrium.mod;
 
 import com.equilibrium.mod.climate.Climates;
 import com.equilibrium.mod.command.EquilibriumCommand;
+import com.equilibrium.mod.net.DrinkPayload;
 import com.equilibrium.mod.net.StatePayload;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Sickness;
 import com.equilibrium.mod.room.Materials;
 import com.equilibrium.mod.room.Rooms;
+import com.equilibrium.mod.water.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -27,6 +29,8 @@ public final class Equilibrium implements ModInitializer {
         Sickness.register();
         PlayerState.register();
         StatePayload.register();
+        DrinkPayload.register();
+        ModItems.register();
         PlayerTicker.register();
         EquilibriumCommand.register();
         LOG.info("Equilibrium started");

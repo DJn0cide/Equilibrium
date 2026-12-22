@@ -5,5 +5,16 @@
   "death.attack.equilibrium.heat.player": "%1$s died of heat stroke while fighting %2$s",
   "death.attack.equilibrium.thirst": "%1$s died of thirst",
   "death.attack.equilibrium.thirst.player": "%1$s died of thirst while fighting %2$s",
-  "effect.equilibrium.water_sickness": "Water Sickness"
+  "effect.equilibrium.water_sickness": "Water Sickness",
+  "item.equilibrium.waterskin": "Waterskin",
+  "item.equilibrium.big_waterskin": "Big Waterskin",
+  "item.equilibrium.water_bag": "Water Bag",
+  "item.equilibrium.water.dirty": "Dirty water",
+  "item.equilibrium.water.boiled": "Boiled water",
+  "item.equilibrium.water.clean": "Clean water",
+  "item.equilibrium.water.salty": "Salty water",
+  "tooltip.equilibrium.empty": "Empty",
+  "tooltip.equilibrium.illness": "%s%% risk of illness per gulp",
+  "tooltip.equilibrium.salty": "Makes you thirstier",
+  "message.equilibrium.worse_water": "This water is worse than what you carry. Sneak to mix it in."
 }
