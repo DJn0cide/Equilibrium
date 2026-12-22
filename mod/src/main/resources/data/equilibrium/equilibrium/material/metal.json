@@ -1,0 +1,15 @@
+{
+  "u": 2.0,
+  "c": 1,
+  "names": "copper_roof_tiles|palladium",
+  "sounds": [
+    "minecraft:block.metal.break",
+    "minecraft:block.copper.break",
+    "minecraft:block.copper_grate.break",
+    "minecraft:block.copper_bulb.break",
+    "minecraft:block.netherite_block.break",
+    "minecraft:block.anvil.break",
+    "minecraft:block.chain.break",
+    "minecraft:block.lantern.break"
+  ]
+}

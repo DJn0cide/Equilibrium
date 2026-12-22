@@ -39,6 +39,7 @@ loom.runs {
         name 'Scenes'
         source sourceSets.gametest
         runDir 'run'
+        programArgs '--nogui', '--world', 'scenes'
         vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dequilibrium.scenes=true'
     }
 }

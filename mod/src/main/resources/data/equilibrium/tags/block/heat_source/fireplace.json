@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "dawnoftimebuilder:fireplace",
+      "required": false
+    },
+    {
+      "id": "dawnoftimebuilder:irori_fireplace",
+      "required": false
+    },
+    {
+      "id": "dawnoftimebuilder:limestone_fireplace",
+      "required": false
+    },
+    {
+      "id": "dawnoftimebuilder:stone_bricks_fireplace",
+      "required": false
+    }
+  ]
+}

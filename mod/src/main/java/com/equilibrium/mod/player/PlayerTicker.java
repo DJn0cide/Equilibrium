@@ -54,7 +54,7 @@ public final class PlayerTicker {
 
     /** The body temperature the player is heading for. */
     public static double target(ServerPlayer p, Surroundings s) {
-        return Body.target(felt(p, s), clothing(p), s.humidity(), true, s.hotFloor());      // plan 3: hydrated
+        return Body.target(felt(p, s), clothing(p), s.humidity(), true, s.air(), s.hotFloor());      // plan 3: hydrated
     }
 
     /** Plan 4 reads the armour. */

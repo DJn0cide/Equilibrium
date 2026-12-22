@@ -1,0 +1,3 @@
+{
+  "names": "(^|_|/)(door|trapdoor|fence_gate|shutters?|glass_pane|window_pane|windows?|paper_panel)$"
+}

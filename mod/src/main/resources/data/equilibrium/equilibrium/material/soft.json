@@ -1,0 +1,10 @@
+{
+  "u": 0.35,
+  "c": 0.5,
+  "names": "thatch|straw_stable",
+  "sounds": [
+    "minecraft:block.wool.break",
+    "minecraft:block.snow.break",
+    "minecraft:block.powder_snow.break"
+  ]
+}

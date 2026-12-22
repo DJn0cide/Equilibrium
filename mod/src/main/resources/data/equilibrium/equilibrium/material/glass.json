@@ -1,0 +1,9 @@
+{
+  "u": 2.0,
+  "c": 1,
+  "airtight": true,
+  "names": "(^|_)ice(_|$)",
+  "sounds": [
+    "minecraft:block.glass.break"
+  ]
+}

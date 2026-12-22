@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "#c:allows_cooking",
+      "required": false
+    },
+    {
+      "id": "brewery:brew_oven",
+      "required": false
+    },
+    {
+      "id": "dawnoftimebuilder:stone_oven",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oven",
+      "required": false
+    },
+    {
+      "id": "lilis_pottery:kiln",
+      "required": false
+    }
+  ]
+}

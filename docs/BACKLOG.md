@@ -6,3 +6,4 @@ New ideas, one line each, reviewed between plans.
 |---|---|
 | 2026-12-22 | V1.1: crops with temperature and humidity ranges, greenhouses, Geoforge seasons |
 | 2026-12-22 | Halcyon effects through a generic hook; acclimatisation; mobs and animals; thermometer |
+| 2026-12-22 | Rooms, small: a changed room next door that reaches unloaded chunks is scanned every second; a head in a doorway loses its room for a second when someone else's scan replaces it |
