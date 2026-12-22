@@ -50,10 +50,11 @@ Felt temperature, comfort range, target, step and stages (spec 5, 9).
 - L16 enum `Stage` — From coldest to hottest.
 - L19 `felt(air, inSun, fireWarmth, wetness, humi...)` — @param fireWarmth degC from a fire next to the player
 - L23 `comfortLow(c)`
-- L26 `comfortHigh(c, humidity, hydrated)` — Sweating raises the limit: more in dry air and breathable clothes, not at all without water.
-- L37 `target(felt, c, humidity, hydrated, air, hot...)` — The body temperature these conditions lead to.
-- L45 `step(body, target, minutes, c, inWater)` — Body temperature after that many real minutes.
-- L51 `stage(body)`
+- L26 `sweatFrom(c)` — The upper limit without sweating.
+- L29 `comfortHigh(c, humidity, hydrated)` — Sweating raises the limit: more in dry air and breathable clothes, not at all without water.
+- L40 `target(felt, c, humidity, hydrated, air, hot...)` — The body temperature these conditions lead to.
+- L48 `step(body, target, minutes, c, inWater)` — Body temperature after that many real minutes.
+- L54 `stage(body)`
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Climate.java`
@@ -91,6 +92,29 @@ Room formulas: air, wall step, settled walls, sun on walls, evaporation.
 - L52 `water(yearlyMean, humidity)` — What running water cools toward: evaporation works in dry air only.
 - L54 `mix(faces, walls, p)`
 - L60 `active(faces, walls, c)` — Openings plus the sources that work: a fire hotter than the air, a cooler colder than it.
+<!-- /auto -->
+
+### `core/src/main/java/com/equilibrium/core/Thirst.java`
+Thirst bar formulas: loss per minute, limits, whole points shown, position on screen.
+<!-- auto -->
+- L4 class `Thirst` — The thirst bar (spec section 7).
+- L5 `Thirst()`
+- L17 `perMinute(felt, humidity, c, sprinting, ill)` — Points lost per real minute.
+- L24 `shown(thirst)` — Whole points on the bar.
+- L27 `barTop(screenHeight, mountRows, bubbles)` — Top of the bar on a screen that high: above hunger or the rows of mount hearts, and above the air bubbles.
+<!-- /auto -->
+
+### `core/src/main/java/com/equilibrium/core/WaterQuality.java`
+Salty, dirty, boiled, clean: illness chance, points per gulp, boiling and filtering.
+<!-- auto -->
+- L4 enum `WaterQuality` — What kind of water it is, worst first (spec section 7).
+- L5 `SALTY(0, -2)`
+- L9 `WaterQuality(illness, points)`
+- L15 `illness()` — Chance per gulp.
+- L18 `points()` — What a gulp does to the thirst bar.
+- L20 `boiled()`
+- L23 `filtered()` — The filter only helps against what is left after boiling.
+- L25 `worst(a, b)`
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Wetness.java`
@@ -159,6 +183,21 @@ The spec's room tables and the stability of the wall step.
 - L102 `settledIsWhereTheWallsEnd()`
 <!-- /auto -->
 
+### `core/src/test/java/com/equilibrium/core/ThirstTest.java`
+Tests of thirst and water quality against spec section 7.
+<!-- auto -->
+- L9 class `ThirstTest` — Spec section 7.
+- L12 `loss(felt, humidity, c, sprinting, ill)`
+- L14 `restIsTwoDays()`
+- L21 `heat()`
+- L29 `perDay(mean, humidity)` — Points lost at rest in one game day (20 minutes) in the open.
+- L38 `pointsPerDay()`
+- L44 `boilThenFilter()`
+- L53 `chancesAndPoints()`
+- L62 `barPosition()` — Above hunger, or above the hearts of a mount; one row higher while the air bubbles show.
+- L70 `shownPoints()`
+<!-- /auto -->
+
 ### `core/src/test/java/com/equilibrium/core/WetnessTest.java`
 Unit tests of the class it is named after, with the numbers from the spec.
 <!-- auto -->
@@ -177,11 +216,9 @@ Fabric module: Geoforge jar at compile time, `-PwithGeoforge` runs with the whol
 ### `mod/src/client/java/com/equilibrium/mod/client/ClientState.java`
 Client copy of the own player's values.
 <!-- auto -->
-- L9 class `ClientState` — The own player's values as last sent by the server.
-- L10 `ClientState()`
-- L14 `register()`
-- L19 `body()`
-- L21 `wetness()`
+- L8 class `ClientState` — Keeps the own player's PlayerState as last sent by the server, so shared code can read it on both sides.
+- L9 `ClientState()`
+- L11 `register()`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/EquilibriumClient.java`
@@ -189,6 +226,34 @@ Client entry point.
 <!-- auto -->
 - L6 class `EquilibriumClient` — Client entry point.
 - L7 `onInitializeClient()`
+<!-- /auto -->
+
+### `mod/src/client/java/com/equilibrium/mod/client/HandDrinking.java`
+Asks the server for a gulp of open water while sneaking with an empty hand.
+<!-- auto -->
+- L12 class `HandDrinking` — Asks the server for a gulp while use is held, sneaking, with an empty hand, at open water.
+- L13 `HandDrinking()`
+- L18 `register()`
+- L20 `tick(mc)`
+<!-- /auto -->
+
+### `mod/src/client/java/com/equilibrium/mod/client/ItemLooks.java`
+Filled or empty container model; water lines in tooltips.
+<!-- auto -->
+- L12 class `ItemLooks` — Containers look different with water inside, and tooltips tell what it is.
+- L13 `ItemLooks()`
+- L15 `register()`
+<!-- /auto -->
+
+### `mod/src/client/java/com/equilibrium/mod/client/ThirstBar.java`
+Draws the thirst bar above hunger.
+<!-- auto -->
+- L20 class `ThirstBar` — Ten drops above hunger, green while ill.
+- L21 `ThirstBar()`
+- L27 `icon(name)`
+- L29 `register()`
+- L31 `render(g, delta)`
+- L49 `mountRows(p)` — Rows of hearts that a mount shows in place of hunger.
 <!-- /auto -->
 
 ## `mod/src/client/java/com/equilibrium/mod/client/mixin/`
@@ -385,21 +450,21 @@ Unattended scene run on a real server: climates, depth, fire, rain, Nether time,
 - L48 `onInitialize()`
 - L56 `runAndStop(server)`
 - L66 `run(server)`
-- L98 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
-- L121 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
-- L141 `warmth(p, level, at, s)`
-- L148 `rainWaterFire(p, level, at)`
-- L166 `nether(p, server)`
-- L183 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L195 `find(level, wanted)`
-- L208 `go(p, level, at)`
-- L215 `cost(p, where)`
-- L232 `scanCost(level, at)`
-- L251 `scanCost(level, what, at, kind)`
-- L265 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
-- L278 `pinToFourThreads()`
-- L287 `round(v)`
-- L289 `log(s)`
+- L101 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L124 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
+- L144 `warmth(p, level, at, s)`
+- L151 `rainWaterFire(p, level, at)`
+- L169 `nether(p, server)`
+- L186 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L199 `find(level, wanted)`
+- L212 `go(p, level, at)`
+- L219 `cost(p, where)`
+- L236 `scanCost(level, at)`
+- L255 `scanCost(level, what, at, kind)`
+- L269 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
+- L282 `pinToFourThreads()`
+- L291 `round(v)`
+- L293 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
@@ -424,6 +489,100 @@ Survival server players on a fake connection, for tests.
 - L48 `handleDisconnection()`
 <!-- /auto -->
 
+### `mod/src/gametest/java/com/equilibrium/mod/test/ThirstGameTest.java`
+Losing water, stages, illness, saving, peaceful and creative.
+<!-- auto -->
+- L21 class `ThirstGameTest` — Spec section 7 on real players: losing water and what that does.
+- L22 `air(t)`
+- L26 `slowed(p)`
+- L29 `barLastsFortyMinutes(h)`
+- L40 `illnessDoublesTheLoss(h)`
+- L54 `noHealingWhenThirsty(h)`
+- L67 `lowThenEmpty(h)`
+- L89 `noSweatWithoutWater(h)`
+- L100 `savedAndFullAfterDeath(h)`
+- L120 `creativeKeepsThirst(h)`
+- L131 `peacefulHasNoThirst(h)`
+- L148 `commandSetsThirst(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/Views.java`
+runViews: a client that takes screenshots of everything we draw and closes itself.
+<!-- auto -->
+- L29 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
+- L34 record `View` — @param setup runs on the server @param slot  hotbar slot whose item is used all the time, or -1
+- L35 `View(name, setup, items)`
+- L60 `run(p, commands)`
+- L64 `onInitializeClient()`
+- L71 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
+- L82 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
+- L87 `tick(mc)`
+- L115 class `Items` — Every container with its tooltip.
+- L116 `Items()`
+- L118 `render(g, mouseX, mouseY, delta)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/WaterGameTest.java`
+Containers, drinking, illness chances, recipes, tooltips.
+<!-- auto -->
+- L30 class `WaterGameTest` — Spec section 7: water in containers, and drinking it.
+- L31 `skin(item, gulps, q)`
+- L37 `bottle()`
+- L40 `player(h, thirst, held)` — A player who looks straight down, with that thirst and item.
+- L49 `use(p, ticks)` — Presses use, and holds it that many ticks.
+- L55 `check(h, s, gulps, q, what)`
+- L60 `waterAtFeet(h)`
+- L63 `fiveGulpsFillTheBar(h)`
+- L77 `capacitiesAndMixing(h)`
+- L93 `illnessChances(h)`
+- L104 `saltyWaterCostsWater(h)`
+- L113 `nothingLostNothingWon(h)`
+- L133 `offHandDrinks(h)`
+- L145 `fillFromOpenWater(h)`
+- L161 `sneakingPoursOut(h)`
+- L171 `bottles(h)`
+- L188 `recipes(h)`
+- L196 `crafts(h, result, grid)`
+- L207 `handDrinkingIsChecked(h)`
+- L234 `tooltip(h)` — Drops as on the bar: two per gulp.
+- L245 `text(s)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/WaterScenes.java`
+Water use per climate, the pack's well and recipe clashes, part of Scenes.
+<!-- auto -->
+- L33 class `WaterScenes` — The thirst part of Scenes: water use per climate, the pack's well, and recipes.
+- L34 `WaterScenes()`
+- L40 `day(p, climate)`
+- L51 `nether(p)`
+- L62 `well(p, at)` — Every part of the well fills a waterskin and loses one level; an empty well gives nothing.
+- L88 `levels(s)`
+- L92 `water(s)`
+- L94 `water(level, parts, n)`
+- L98 `click(p, at, held)`
+- L107 `recipes(level)` — No pack recipe may take our patterns.
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/WaterSourcesGameTest.java`
+Sea, rain, buckets, bottles and cauldrons: no way to clean water by accident.
+<!-- auto -->
+- L27 class `WaterSourcesGameTest` — Spec section 7: what water in the world is like, and that no way through a cauldron cleans it.
+- L30 `check(h, level, q, what)`
+- L38 `click(h, p, held)` — Right-clicks the cauldron with that item in hand.
+- L46 `rain(h, level)` — Rain until the cauldron has that level.
+- L55 `bottle(q)`
+- L62 `rainIsAsGoodAsBoiled(h)`
+- L72 `rainDoesNotCleanDirtyWater(h)`
+- L81 `bucketIsDirty(h)`
+- L92 `bottlesKeepTheirQuality(h)`
+- L108 `emptyCauldronForgets(h)`
+- L126 `containersTakeLevels(h)`
+- L149 `cauldronIsSaved(h)`
+- L160 `seaWaterIsSalty(h)`
+- L181 `rainOnSalt(h)`
+- L187 `fill(h, a, b, biome)`
+<!-- /auto -->
+
 ## `mod/src/gametest/resources/`
 
 ### `mod/src/gametest/resources/fabric.mod.json`
@@ -434,9 +593,9 @@ Metadata of the test mod: lists the game test classes.
 ### `mod/src/main/java/com/equilibrium/mod/Equilibrium.java`
 Entry point: `id()`, `LOG`, registrations.
 <!-- auto -->
-- L16 class `Equilibrium` — Entry point: registers everything the server side needs.
-- L20 `id(path)`
-- L22 `onInitialize()`
+- L19 class `Equilibrium` — Entry point: registers everything the server side needs.
+- L23 `id(path)`
+- L25 `onInitialize()`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/climate/`
@@ -501,28 +660,64 @@ Weather and time at a position, before walls and roofs.
 ### `mod/src/main/java/com/equilibrium/mod/command/EquilibriumCommand.java`
 Debug command: get, set.
 <!-- auto -->
-- L31 class `EquilibriumCommand` — Debug command: /equilibrium get|room [player] and /equilibrium set body|wetness|walls <value> [player].
-- L32 `EquilibriumCommand()`
-- L34 `register()`
-- L49 `value(name, min, max, BiConsumer<PlayerStat...)`
-- L56 `set(source, p, BiConsumer<PlayerState, se...)`
-- L62 `get(source, p)`
-- L67 `room(source, p)`
-- L72 `setWalls(source, p, v)`
-- L79 `describeRoom(p)`
-- L98 `describe(p)`
+- L33 class `EquilibriumCommand` — Debug command: /equilibrium get|room [player] and /equilibrium set body|wetness|thirst|walls <value> [player].
+- L34 `EquilibriumCommand()`
+- L36 `register()`
+- L52 `value(name, min, max, BiConsumer<PlayerStat...)`
+- L59 `set(source, p, BiConsumer<PlayerState, se...)`
+- L65 `get(source, p)`
+- L70 `room(source, p)`
+- L75 `setWalls(source, p, v)`
+- L82 `describeRoom(p)`
+- L101 `describe(p)`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/mixin/`
 
+### `mod/src/main/java/com/equilibrium/mod/mixin/BottleItemMixin.java`
+Marks bottles filled at open water.
+<!-- auto -->
+- L16 class `BottleItemMixin` — Marks bottles filled at open water with its quality.
+- L18 `equilibrium$filled(bottle, p, filled, cir)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/CauldronMixin.java`
+Rain in a cauldron is as good as boiled.
+<!-- auto -->
+- L17 class `CauldronMixin` — Rain is as good as boiled water.
+- L19 `equilibrium$rain(state, level, pos, precipitation, ori...)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/FoodDataMixin.java`
+No natural healing when thirsty.
+<!-- auto -->
+- L13 class `FoodDataMixin` — A full stomach does not heal a thirsty player.
+- L15 `equilibrium$tooThirstyToHeal(heals, player)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/ItemStackMixin.java`
+Water bottles quench thirst; food will hook in here.
+<!-- auto -->
+- L16 class `ItemStackMixin` — Water bottles quench thirst.
+- L18 `equilibrium$drunk(level, entity, cir)`
+<!-- /auto -->
+
 ### `mod/src/main/java/com/equilibrium/mod/mixin/ServerLevelMixin.java`
 Tells Rooms about every changed block.
 <!-- auto -->
-- L14 class `ServerLevelMixin` — Fabric has no event for changed blocks.
-- L16 `equilibrium$blockChanged(pos, old, now, ci)`
+- L15 class `ServerLevelMixin` — Fabric has no event for changed blocks.
+- L17 `equilibrium$blockChanged(pos, old, now, ci)`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/net/`
+
+### `mod/src/main/java/com/equilibrium/mod/net/DrinkPayload.java`
+Client to server: wants a gulp by hand.
+<!-- auto -->
+- L10 record `DrinkPayload` — Client to server: the player wants to drink open water from the hand.
+- L14 `register()`
+- L16 `type()`
+<!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/net/StatePayload.java`
 Packet: the player's own body and wetness.
@@ -537,43 +732,58 @@ Packet: the player's own body and wetness.
 ### `mod/src/main/java/com/equilibrium/mod/player/PlayerState.java`
 Body and wetness of a player: saved attachment, repaired on load, gone on death.
 <!-- auto -->
-- L12 class `PlayerState` — A player's body temperature and wetness: saved with the player, gone when they die.
-- L30 `PlayerState(body, wetness)`
-- L35 `of(player)`
-- L38 `register()` — Loads the class, which registers the attachment.
-- L40 `body()`
-- L42 `wetness()`
-- L44 `setBody(v)`
-- L46 `setWetness(v)`
+- L16 class `PlayerState` — A player's body temperature, wetness and thirst: saved with the player, gone when they die.
+- L39 `PlayerState(body, wetness, thirst)`
+- L45 `of(player)`
+- L48 `register()` — Loads the class, which registers the attachment.
+- L50 `body()`
+- L52 `wetness()`
+- L55 `thirst()` — 0 (empty) to 20.
+- L57 `setBody(v)`
+- L59 `setWetness(v)`
+- L62 `gulpByHand(gameTime)` — Whether a gulp by hand may happen now: one per second.
+- L68 `setThirst(v)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/PlayerTicker.java`
 Updates each player once per second, sends changes to their client.
 <!-- auto -->
-- L16 class `PlayerTicker` — Updates every player once per second, spread over the ticks of that second.
-- L17 `PlayerTicker()`
-- L22 `register()`
-- L29 `tick(server)`
-- L35 `update(p, seconds)` — One update covering that many seconds.
-- L41 `apply(p, s, seconds)` — The same with given surroundings.
-- L51 `felt(p, s)`
-- L56 `target(p, s)` — The body temperature the player is heading for.
-- L61 `clothing(p)` — Plan 4 reads the armour.
-- L64 `active(p)` — Creative and spectator players keep their values and have no effects.
-- L67 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
-- L76 `resend(p)`
+- L19 class `PlayerTicker` — Updates every player once per second, spread over the ticks of that second.
+- L20 `PlayerTicker()`
+- L25 `register()`
+- L32 `tick(server)`
+- L38 `update(p, seconds)` — One update covering that many seconds.
+- L44 `apply(p, s, seconds)` — The same with given surroundings.
+- L55 `felt(p, s)`
+- L60 `target(p, s)` — The body temperature the player is heading for.
+- L64 `thirstPerMinute(p, s)`
+- L69 `clothing(p)` — Plan 5 reads the armour.
+- L72 `active(p)` — Creative and spectator players keep their values and have no effects.
+- L75 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
+- L86 `resend(p)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/player/Sickness.java`
+The illness effect.
+<!-- auto -->
+- L16 class `Sickness` — Illness from bad water: weaker hits, and thirst runs down twice as fast.
+- L17 `Sickness()`
+- L26 `register()` — Loads the class, which registers the effect.
+- L28 `of(p)`
+- L31 `start(p)` — Falling ill again restarts the time.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/StageEffects.java`
 Attribute modifiers, hunger, no sprinting and damage per body stage.
 <!-- auto -->
-- L18 class `StageEffects` — What each body stage does to the player: weaker, then slower, then damage.
-- L19 `StageEffects()`
-- L28 `severity(s)` — 0 fine, 1 cold or hot, 2 freezing or heat stroke, 3 critical.
-- L30 `apply(p, state, seconds)`
-- L44 `clear(p)`
-- L46 `modifiers(p, severity)`
-- L52 `set(p, attribute, amount)`
+- L19 class `StageEffects` — What each body stage does to the player: weaker, then slower, then damage.
+- L20 `StageEffects()`
+- L30 `severity(s)` — 0 fine, 1 cold or hot, 2 freezing or heat stroke, 3 critical.
+- L32 `apply(p, state, seconds)`
+- L48 `thirst(p, state, seconds)` — Damage while the bar is empty.
+- L56 `clear(p)`
+- L58 `modifiers(p, severity, thirsty)`
+- L66 `set(p, id, attribute, amount)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/Surroundings.java`
@@ -757,6 +967,116 @@ Rooms in use per level: lookup, scan limits, changed blocks, putting away.
 - L234 — changed blocks
 - L237 `changed(level, pos, old, now)` — Called for every block that changes on the server, so the usual answer has to be quick.
 - L252 `same(level, pos, a, b)` — Whether a scan would see no difference.
+<!-- /auto -->
+
+## `mod/src/main/java/com/equilibrium/mod/water/`
+
+### `mod/src/main/java/com/equilibrium/mod/water/CauldronWater.java`
+Quality of the water in each cauldron, saved with the chunk.
+<!-- auto -->
+- L23 class `CauldronWater` — What kind of water each cauldron holds, saved with its chunk.
+- L24 `CauldronWater()`
+- L38 `register()` — Loads the class, which registers the attachment.
+- L40 `get(level, pos)`
+- L42 `set(level, pos, q)`
+- L52 `level(s)`
+- L55 `changed(level, pos, old, now)` — Called for every changed block.
+- L63 `adding(l, pos, q, change)` — Runs something that may add water of a known kind.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/Drinking.java`
+Every gulp: points, illness, full bar, drinking by hand.
+<!-- auto -->
+- L21 class `Drinking` — Every gulp of water ends up here.
+- L22 `Drinking()`
+- L24 `register()`
+- L33 `refuses(p)` — A bar that looks full takes nothing.
+- L35 `gulp(p, q)`
+- L43 `makesIll(q, random)`
+- L46 `byHand(p)` — A gulp of open water from the hand, if the player really can: the client only asks.
+- L56 `handReady(p)` — Sneaking with an empty hand, and thirsty.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/ModItems.java`
+Registers the containers and the rest of the water package.
+<!-- auto -->
+- L11 class `ModItems` — The mod's items.
+- L12 `ModItems()`
+- L18 `waterskin(name, gulps)`
+- L20 `register()`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/Taps.java`
+Filling at cauldrons and wells, pouring bottles into cauldrons.
+<!-- auto -->
+- L30 class `Taps` — Blocks to fill bottles and our containers from: cauldrons (one gulp per level) and Farm & Charm's well (one...
+- L31 `Taps()`
+- L35 `register()`
+- L37 `use(p, level, hand, hit)`
+- L68 `pour(p, level, hand, pos, state, s)`
+- L78 `sound(level, pos, sound)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/TimberWell.java`
+The only class that touches Farm & Charm.
+<!-- auto -->
+- L9 class `TimberWell` — Farm & Charm's well.
+- L10 `TimberWell()`
+- L12 `hasWater(s)`
+- L14 `take(level, pos, s)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/Water.java`
+The water in an item: the only place that reads or changes it.
+<!-- auto -->
+- L20 class `Water` — The water inside an item.
+- L21 `Water()`
+- L35 `register()` — Loads the class, which registers the components.
+- L38 `name(q)` — The name used in saves and translation keys.
+- L41 `isContainer(s)` — Our containers, empty or not, and bottles of plain water.
+- L43 `isBottle(s)`
+- L47 `capacity(s)`
+- L49 `gulps(s)`
+- L52 `quality(s)` — Null when empty.
+- L55 `set(s, gulps, q)` — @param q ignored for 0 gulps.
+- L64 `add(s, gulps, q)` — Adds what fits and returns how much that was.
+- L72 `take(s)` — Takes one gulp out of one of our containers.
+- L78 `hasRoom(s)`
+- L81 `spoils(s, q)` — Whether that water would make worse what is already inside.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/WaterSources.java`
+Open water a player looks at and its quality.
+<!-- auto -->
+- L18 class `WaterSources` — Open water: where a player looks at it, and what it is like.
+- L19 `WaterSources()`
+- L23 `at(level, pos)`
+- L26 `lookedAt(p)` — The water source block the player looks at within reach, or null.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/WaterTooltip.java`
+Tooltip lines about the water, with the drop icon.
+<!-- auto -->
+- L13 class `WaterTooltip` — What the tooltip says about the water in an item.
+- L14 `WaterTooltip()`
+- L23 `lines(s)` — Empty if the item is no water container.
+- L35 `line(drop, amount, name)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/water/WaterskinItem.java`
+Waterskin, big waterskin, water bag.
+<!-- auto -->
+- L18 class `WaterskinItem` — Waterskin, big waterskin and water bag: they differ only in size.
+- L23 `WaterskinItem(capacity)`
+- L28 `capacity()`
+- L30 `use(level, p, hand)`
+- L50 `done(level, p, s, sound)`
+- L55 `finishUsingItem(s, level, entity)`
+- L60 `getUseDuration(s, entity)`
+- L62 `getUseAnimation(s)`
+- L64 `isBarVisible(s)`
+- L66 `getBarWidth(s)`
+- L68 `getBarColor(s)`
 <!-- /auto -->
 
 ## `mod/src/main/resources/`

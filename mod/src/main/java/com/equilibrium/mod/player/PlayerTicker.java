@@ -2,6 +2,7 @@ package com.equilibrium.mod.player;
 
 import com.equilibrium.core.Body;
 import com.equilibrium.core.Clothing;
+import com.equilibrium.core.Thirst;
 import com.equilibrium.core.Wetness;
 import com.equilibrium.mod.net.StatePayload;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -11,6 +12,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.player.Player;
 
 /** Updates every player once per second, spread over the ticks of that second. */
 public final class PlayerTicker {
@@ -44,6 +47,7 @@ public final class PlayerTicker {
         Clothing c = clothing(p);
         state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
         state.setBody(Body.step(state.body(), target(p, s), seconds / 60, c, s.inWater()));
+        state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
         StageEffects.apply(p, state, seconds);
         send(p, state);
     }
@@ -54,23 +58,29 @@ public final class PlayerTicker {
 
     /** The body temperature the player is heading for. */
     public static double target(ServerPlayer p, Surroundings s) {
-        return Body.target(felt(p, s), clothing(p), s.humidity(), true, s.air(), s.hotFloor());      // plan 3: hydrated
+        return Body.target(felt(p, s), clothing(p), s.humidity(), PlayerState.of(p).thirst() > 0, s.air(), s.hotFloor());
     }
 
-    /** Plan 4 reads the armour. */
+    public static double thirstPerMinute(ServerPlayer p, Surroundings s) {
+        return Thirst.perMinute(felt(p, s), s.humidity(), clothing(p), p.isSprinting(), Sickness.of(p));
+    }
+
+    /** Plan 5 reads the armour. */
     private static Clothing clothing(ServerPlayer p) { return Clothing.NONE; }
 
     /** Creative and spectator players keep their values and have no effects. */
-    private static boolean active(ServerPlayer p) { return p.isAlive() && !p.isCreative() && !p.isSpectator(); }
+    public static boolean active(Player p) { return p.isAlive() && !p.isCreative() && !p.isSpectator(); }
 
     /** Sends the state to the player's own client if it changed enough to show. */
     static void send(ServerPlayer p, PlayerState state) {
-        float body = (float) state.body(), wetness = (float) state.wetness();
-        if (Math.abs(body - state.sentBody) < BODY_STEP && Math.abs(wetness - state.sentWetness) < WETNESS_STEP) return;
+        float body = (float) state.body(), wetness = (float) state.wetness(), thirst = (float) state.thirst();
+        if (Math.abs(body - state.sentBody) < BODY_STEP && Math.abs(wetness - state.sentWetness) < WETNESS_STEP
+                && Thirst.shown(thirst) == Thirst.shown(state.sentThirst)) return;
         if (!ServerPlayNetworking.canSend(p, StatePayload.TYPE)) return;
-        ServerPlayNetworking.send(p, new StatePayload(body, wetness));
+        ServerPlayNetworking.send(p, new StatePayload(body, wetness, thirst));
         state.sentBody = body;
         state.sentWetness = wetness;
+        state.sentThirst = thirst;
     }
 
     public static void resend(ServerPlayer p) {

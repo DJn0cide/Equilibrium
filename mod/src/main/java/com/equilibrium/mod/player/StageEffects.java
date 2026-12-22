@@ -1,6 +1,7 @@
 package com.equilibrium.mod.player;
 
 import com.equilibrium.core.Body;
+import com.equilibrium.core.Thirst;
 import com.equilibrium.mod.Equilibrium;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -14,12 +15,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-/** What each body stage does to the player: weaker, then slower, then damage. Cold and heat work alike. */
+/** What each body stage does to the player: weaker, then slower, then damage. Cold and heat work alike; thirst comes on top. */
 public final class StageEffects {
     private StageEffects() {}
 
-    public static final ResourceLocation MODIFIER = Equilibrium.id("body_temperature");
-    static final ResourceKey<DamageType> COLD = ResourceKey.create(Registries.DAMAGE_TYPE, Equilibrium.id("cold")), HEAT = ResourceKey.create(Registries.DAMAGE_TYPE, Equilibrium.id("heat"));
+    public static final ResourceLocation MODIFIER = Equilibrium.id("body_temperature"), THIRST = Equilibrium.id("thirst");
+    static final ResourceKey<DamageType> COLD = ResourceKey.create(Registries.DAMAGE_TYPE, Equilibrium.id("cold")), HEAT = ResourceKey.create(Registries.DAMAGE_TYPE, Equilibrium.id("heat")),
+            DRY = ResourceKey.create(Registries.DAMAGE_TYPE, Equilibrium.id("thirst"));
     private static final double MINING = -0.25, ATTACK = -0.2, MOVEMENT = -0.2;
     private static final float HUNGER_PER_SECOND = 0.1f, DAMAGE = 1;
     private static final double SECONDS_PER_DAMAGE = 2;
@@ -31,7 +33,8 @@ public final class StageEffects {
         Body.Stage stage = Body.stage(state.body());
         int severity = severity(stage);
         boolean cold = stage.ordinal() < Body.Stage.NORMAL.ordinal();
-        modifiers(p, severity);
+        modifiers(p, severity, state.thirst() <= Thirst.WEAK);
+        thirst(p, state, seconds);
         if (severity >= 1 && cold) p.causeFoodExhaustion((float) (HUNGER_PER_SECOND * seconds));
         if (severity >= 2) p.setSprinting(false);
         if (severity < 3 || p.level().getDifficulty() == Difficulty.PEACEFUL) { state.criticalSeconds = 0; return; }
@@ -41,18 +44,29 @@ public final class StageEffects {
         if (hits > 0) p.hurt(p.damageSources().source(cold ? COLD : HEAT), hits * DAMAGE);
     }
 
-    static void clear(ServerPlayer p) { modifiers(p, 0); }
-
-    private static void modifiers(ServerPlayer p, int severity) {
-        set(p, Attributes.BLOCK_BREAK_SPEED, severity >= 1 ? MINING : 0);
-        set(p, Attributes.ATTACK_SPEED, severity >= 1 ? ATTACK : 0);
-        set(p, Attributes.MOVEMENT_SPEED, severity >= 2 ? MOVEMENT : 0);
+    /** Damage while the bar is empty. Peaceful keeps it full. */
+    private static void thirst(ServerPlayer p, PlayerState state, double seconds) {
+        if (state.thirst() > 0) { state.drySeconds = 0; return; }
+        state.drySeconds += seconds;
+        int hits = (int) (state.drySeconds / Thirst.SECONDS_PER_DAMAGE);
+        state.drySeconds -= hits * Thirst.SECONDS_PER_DAMAGE;
+        if (hits > 0) p.hurt(p.damageSources().source(DRY), hits * DAMAGE);
     }
 
-    private static void set(ServerPlayer p, Holder<Attribute> attribute, double amount) {
+    static void clear(ServerPlayer p) { modifiers(p, 0, false); }
+
+    private static void modifiers(ServerPlayer p, int severity, boolean thirsty) {
+        set(p, MODIFIER, Attributes.BLOCK_BREAK_SPEED, severity >= 1 ? MINING : 0);
+        set(p, MODIFIER, Attributes.ATTACK_SPEED, severity >= 1 ? ATTACK : 0);
+        set(p, MODIFIER, Attributes.MOVEMENT_SPEED, severity >= 2 ? MOVEMENT : 0);
+        set(p, THIRST, Attributes.BLOCK_BREAK_SPEED, thirsty ? MINING : 0);
+        set(p, THIRST, Attributes.MOVEMENT_SPEED, thirsty ? MOVEMENT : 0);
+    }
+
+    private static void set(ServerPlayer p, ResourceLocation id, Holder<Attribute> attribute, double amount) {
         AttributeInstance a = p.getAttribute(attribute);
-        if (a == null || a.hasModifier(MODIFIER) == (amount != 0)) return;       // each attribute has one fixed amount
-        if (amount == 0) a.removeModifier(MODIFIER);
-        else a.addTransientModifier(new AttributeModifier(MODIFIER, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (a == null || a.hasModifier(id) == (amount != 0)) return;       // each attribute has one fixed amount
+        if (amount == 0) a.removeModifier(id);
+        else a.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 }

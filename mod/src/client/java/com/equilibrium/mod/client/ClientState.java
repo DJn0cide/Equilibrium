@@ -1,22 +1,19 @@
 package com.equilibrium.mod.client;
 
-import com.equilibrium.core.Body;
 import com.equilibrium.mod.net.StatePayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import com.equilibrium.mod.player.PlayerState;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-/** The own player's values as last sent by the server. */
-public final class ClientState {
+/** Keeps the own player's {@link PlayerState} as last sent by the server, so shared code can read it on both sides. */
+final class ClientState {
     private ClientState() {}
 
-    private static float body = (float) Body.NORMAL, wetness;
-
     static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(StatePayload.TYPE, (payload, context) -> { body = payload.body(); wetness = payload.wetness(); });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { body = (float) Body.NORMAL; wetness = 0; });
+        ClientPlayNetworking.registerGlobalReceiver(StatePayload.TYPE, (payload, context) -> {
+            PlayerState s = PlayerState.of(context.player());
+            s.setBody(payload.body());
+            s.setWetness(payload.wetness());
+            s.setThirst(payload.thirst());
+        });
     }
-
-    public static float body() { return body; }
-
-    public static float wetness() { return wetness; }
 }

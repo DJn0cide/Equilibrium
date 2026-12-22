@@ -11,15 +11,17 @@ One line each. Don't reopen one without new facts. Design choices and their alte
 | 2026-12-22 | Ice and water only cool, fires only warm; 2 running water per room; rooms up to 4,000 cells; roof edge of 2 blocks is outdoors | plan 2, approved by the user |
 | 2026-12-22 | Data files find blocks by name pattern too | pack mods generate hundreds of blocks no tag can list |
 | 2026-12-22 | No warmth through the walls of a known room, in or out | consistent with rooms; an open door does not help |
+| 2026-12-22 | Water: raw 25%, boiled or from a clean source 5%, then filtered 0%, rolled per gulp; three leather containers; boiler and filterer are the only machines | user |
+| 2026-12-22 | Six plans instead of five: the machines get their own (4), food and armour move to 5, display and balance to 6; a simple thirst bar comes with thirst (3) | thirst can kill, so it must be visible from the start |
 | 2026-12-22 | Built in one session without subagents, step by step | user |
 
 ## Early checks (plan 1, task 7, 2026-12-22)
 | Question | Finding | Consequence |
 |---|---|---|
-| Overlays | A full-screen texture and a second bar row from `HudRenderCallback` draw correctly under Sodium and under Halcyon's raster mode (1280x720 test client, without the pack) | plan 5 uses `HudRenderCallback` |
+| Overlays | A full-screen texture and a second bar row from `HudRenderCallback` draw correctly under Sodium and under Halcyon's raster mode (1280x720 test client, without the pack) | plans 3 and 6 use `HudRenderCallback` |
 | Overlays with Halcyon's ray tracing on | The traced picture is copied over the finished frame: the vanilla hotbar disappears too | nothing to do here; Halcyon needs its HUD split first (its `docs/profiler/overlay.md`) |
-| Loom | `UseBlockCallback` with wool in hand catches the loom; an empty hand still opens the normal screen | plan 4: wool cloth this way |
-| Boiling | A campfire/furnace recipe with a `fabric:components` ingredient takes only water bottles, and its result keeps extra components | plan 3: boiling is plain recipe data, no mixin |
-| Pack stoves | All carry `#c:allows_cooking`; Candlelight's extend Farm & Charm's `StoveBlock` | plan 3: one `UseBlockCallback` on that tag. Read from the jars, not tried |
-| Timber well | Turns an empty bucket into a plain `minecraft:water_bucket`; ignores bottles | plan 3: mark the bucket clean after use, and add bottles and waterskins. Read from the jar, not tried |
-| Pack recipes | `farm_and_charm:water_bottles` holds only water buckets; HerbalBrews' `small_water_fill` takes any potion | plan 3: check that raw or salt water in these recipes does what the spec wants |
+| Loom | `UseBlockCallback` with wool in hand catches the loom; an empty hand still opens the normal screen | plan 5: wool cloth this way |
+| Boiling | A campfire/furnace recipe with a `fabric:components` ingredient takes only water bottles, and its result keeps extra components | not used: only the water boiler boils (user) |
+| Pack stoves | All carry `#c:allows_cooking`; Candlelight's extend Farm & Charm's `StoveBlock` | not used: only the water boiler boils (user) |
+| Timber well | Turns an empty bucket into a plain `minecraft:water_bucket`; ignores bottles | plan 3: fill bottles and waterskins from it; buckets can't be drunk from. It holds a limited level (`TimberWellBlock.hasWater`, `drink`). Read from the jar, not tried |
+| Pack recipes | `farm_and_charm:water_bottles` holds only water buckets; HerbalBrews' `small_water_fill` takes any potion | fine as it is: prepared drinks are always safe |

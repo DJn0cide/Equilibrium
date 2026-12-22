@@ -82,7 +82,10 @@ public final class Scenes implements ModInitializer {
         packFires(p, level, temperate);
         packMaterials();
         rainWaterFire(p, level, temperate);
+        WaterScenes.recipes(level);
+        WaterScenes.well(p, temperate);
         nether(p, server);
+        WaterScenes.nether(p);
         RoomScenes.nether(server.getLevel(Level.NETHER));
         go(p, level, temperate);
         cost(p, "temperate surface");
@@ -189,6 +192,7 @@ public final class Scenes implements ModInitializer {
             level.setDayTime((hour + 18) % 24 * 1000L);
             log(name + " " + at.toShortString() + " " + hour + ":00: " + EquilibriumCommand.describe(p));
         }
+        WaterScenes.day(p, name);
         return at;
     }
 
@@ -222,7 +226,7 @@ public final class Scenes implements ModInitializer {
             PlayerTicker.update(p, 1);
             t = System.nanoTime() - t;
             if (i >= 0) ns[i] = t;
-            if ((i & 63) == 0) { s.setBody(37); p.setHealth(p.getMaxHealth()); }
+            if ((i & 63) == 0) { s.setBody(37); s.setThirst(20); p.setHealth(p.getMaxHealth()); }
         }
         Arrays.sort(ns);
         double mean = Arrays.stream(ns).average().orElse(0) / 1000;
