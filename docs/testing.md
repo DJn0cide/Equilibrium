@@ -12,4 +12,4 @@
 - **Fixed scenes:** temperate, desert, jungle, polar, cellar, magma depth, Nether with and without an ice room. Write down seed, position, time and
   weather in `debug/<undertaking>/profile.md`.
 - `./gradlew :mod:runScenes -PwithGeoforge` runs them on a dedicated server with a simulated player and measures the cost on affinity `0xF` (grep `SCENE`).
-- Reports name the tests run, the ones skipped and why. Never wait for far terrain after a teleport. Close the client after tests.
+- Reports name the tests run, the ones skipped and why. Never wait for far terrain after a teleport. One client at a time, close only your own: see `CLAUDE.md`.
