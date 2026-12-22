@@ -20,6 +20,8 @@ public final class ModItems {
     public static void register() {
         Water.register();
         Drinking.register();
+        CauldronWater.register();
+        Taps.register();
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(tab -> CONTAINERS.forEach(tab::accept));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(tab -> CONTAINERS.forEach(tab::accept));
     }

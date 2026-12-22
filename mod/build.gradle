@@ -52,6 +52,8 @@ dependencies {
     implementation project(':core')
 
     modCompileOnly files(geoforgeJar)
+    // its well gives water
+    fileTree(new File(geoforge, 'libs/compat')).include('letsdo-farm_and_charm-*.jar', 'letsdo-foundation-*.jar').each { modCompileOnly files(it) }
     // -PwithGeoforge: Geoforge, its content mods and the performance mods
     if (project.hasProperty('withGeoforge')) {
         modLocalRuntime files(geoforgeJar)
