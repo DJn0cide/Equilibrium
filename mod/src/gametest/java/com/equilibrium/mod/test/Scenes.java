@@ -1,0 +1,204 @@
+package com.equilibrium.mod.test;
+
+import com.equilibrium.core.Climate;
+import com.equilibrium.mod.Equilibrium;
+import com.equilibrium.mod.climate.Climates;
+import com.equilibrium.mod.command.EquilibriumCommand;
+import com.equilibrium.mod.player.PlayerState;
+import com.equilibrium.mod.player.PlayerTicker;
+import com.equilibrium.mod.player.Surroundings;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Predicate;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * The fixed scenes of docs/testing.md on a real server: {@code ./gradlew :mod:runScenes -PwithGeoforge}. A simulated player visits each climate,
+ * the values are logged as "SCENE" lines, then the cost of an update is measured on 4 threads (affinity 0xF) and the server stops.
+ */
+public final class Scenes implements ModInitializer {
+    private static final int[] DEPTHS = {-170, -400, -450};
+    private static final int WARMUP = 20_000, SAMPLES = 10_000;
+
+    @Override public void onInitialize() {
+        if (!Boolean.getBoolean("equilibrium.scenes")) return;
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            int start = server.getTickCount() + 40;
+            ServerTickEvents.END_SERVER_TICK.register(s -> { if (s.getTickCount() == start) runAndStop(s); });
+        });
+    }
+
+    private static void runAndStop(MinecraftServer server) {
+        try {
+            run(server);
+            log("done");
+        } catch (Throwable t) {
+            Equilibrium.LOG.error("SCENE failed", t);
+        }
+        server.halt(false);
+    }
+
+    private static void run(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        level.setWeatherParameters(1_000_000, 0, false, false);
+        ServerPlayer p = TestPlayers.join(level, new BlockPos(0, 200, 0), GameType.SURVIVAL);
+        BlockPos temperate = visit(p, "temperate", c -> Math.abs(c.yearlyMean() - 13) < 1.5 && Math.abs(c.humidity() - 0.6) < 0.1);
+        visit(p, "desert", c -> c.yearlyMean() > 23 && c.humidity() < 0.2);
+        visit(p, "jungle", c -> c.yearlyMean() > 23 && c.humidity() > 0.8);
+        visit(p, "polar", c -> c.yearlyMean() < -18);
+        level.setDayTime(9000);
+        for (int y : DEPTHS) {
+            go(p, level, temperate.atY(y));
+            log("depth y " + y + ": " + EquilibriumCommand.describe(p));
+        }
+        packFires(p, level, temperate);
+        rainWaterFire(p, level, temperate);
+        nether(p, server);
+        go(p, level, temperate);
+        cost(p, "temperate surface");
+        go(p, level, temperate.atY(-450));
+        cost(p, "y -450");
+        TestPlayers.leave(p);
+    }
+
+    /** Every fire of the pack must warm a player next to it when it burns, and only then. Blocks that only sound like one are listed. */
+    private static void packFires(ServerPlayer p, ServerLevel level, BlockPos at) {
+        go(p, level, at);
+        int ok = 0;
+        for (var id : BuiltInRegistries.BLOCK.keySet()) {
+            if (id.getNamespace().equals("minecraft")) continue;
+            BlockState s = BuiltInRegistries.BLOCK.get(id).defaultBlockState();
+            if (!s.is(Surroundings.WARMS_NEARBY)) {
+                if (id.getPath().matches(".*(stove|oven|hearth|fireplace|brazier|kiln|campfire|bonfire|fire_?pit).*")) log("not a fire: " + id);
+                continue;
+            }
+            Property<?> lit = s.getProperties().stream().filter(x -> x.getName().equals("lit") || x.getName().equals("heat")).findFirst().orElseThrow(() -> new IllegalStateException(id + " would always burn"));
+            for (BlockState v : BuiltInRegistries.BLOCK.get(id).getStateDefinition().getPossibleStates()) {
+                String value = v.getValue(lit).toString();
+                boolean burning = !value.equalsIgnoreCase("false") && !value.equalsIgnoreCase("off");
+                if (warmth(p, level, at, v) > 0 != burning) throw new IllegalStateException(v + " burning: " + burning);
+            }
+            ok++;
+        }
+        log("pack fires that warm only while burning: " + ok);
+    }
+
+    private static double warmth(ServerPlayer p, ServerLevel level, BlockPos at, BlockState s) {
+        level.setBlock(at.east(2), s, 18);
+        double w = round(Surroundings.of(p).fireWarmth());
+        level.setBlock(at.east(2), Blocks.AIR.defaultBlockState(), 18);
+        return w;
+    }
+
+    private static void rainWaterFire(ServerPlayer p, ServerLevel level, BlockPos at) {
+        go(p, level, at);
+        PlayerState s = PlayerState.of(p);
+        level.setBlockAndUpdate(at.east(2), Blocks.CAMPFIRE.defaultBlockState());
+        log("campfire at 2 blocks: +" + round(Surroundings.of(p).fireWarmth()));
+        level.setBlockAndUpdate(at.east(2), Blocks.AIR.defaultBlockState());
+        level.setWeatherParameters(0, 1_000_000, true, false);
+        level.setRainLevel(1);
+        level.updateSkyBrightness();
+        s.setWetness(0);
+        for (int i = 0; i < 30; i++) PlayerTicker.update(p, 1);
+        log("30 s of rain: " + EquilibriumCommand.describe(p));
+        level.setWeatherParameters(1_000_000, 0, false, false);
+        level.setRainLevel(0);
+        s.setBody(37);
+        s.setWetness(0);
+    }
+
+    private static void nether(ServerPlayer p, MinecraftServer server) {
+        ServerLevel nether = server.getLevel(Level.NETHER);
+        BlockPos at = new BlockPos(0, 100, 0);
+        for (BlockPos b : BlockPos.betweenClosed(at.offset(-6, -4, -6), at.offset(6, 4, 6))) nether.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+        nether.setBlockAndUpdate(at.below(), Blocks.OBSIDIAN.defaultBlockState());
+        go(p, nether, at);
+        log("nether: " + EquilibriumCommand.describe(p));
+        for (int i = 0; i < 60; i++) p.tick();
+        PlayerState.of(p).setBody(37);
+        int seconds = 0;
+        while (p.getHealth() >= p.getMaxHealth() && seconds < 3600) { PlayerTicker.update(p, 1); seconds++; }
+        log("nether, first damage after " + round(seconds / 60.0) + " min");
+        p.setHealth(p.getMaxHealth());
+        PlayerState.of(p).setBody(37);
+    }
+
+    /** Goes to the nearest land with that climate and logs the warmest and the coldest hour. */
+    private static BlockPos visit(ServerPlayer p, String name, Predicate<Climate> wanted) {
+        ServerLevel level = p.server.overworld();
+        BlockPos at = find(level, wanted);
+        if (at == null) throw new IllegalStateException("no " + name + " land found");
+        go(p, level, at);
+        for (int hour : new int[]{15, 3}) {
+            level.setDayTime((hour + 18) % 24 * 1000L);
+            log(name + " " + at.toShortString() + " " + hour + ":00: " + EquilibriumCommand.describe(p));
+        }
+        return at;
+    }
+
+    private static BlockPos find(ServerLevel level, Predicate<Climate> wanted) {
+        for (int r = 0; r <= 1_000_000; r += 5000) for (int k = 0; k < 32; k++) {
+            int x = (int) (r * Math.cos(k * Math.PI / 16)), z = (int) (r * Math.sin(k * Math.PI / 16));
+            if (!wanted.test(Climates.at(level, new BlockPos(x, 64, z)))) continue;
+            int y = level.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+            if (y <= 66 || !wanted.test(Climates.at(level, new BlockPos(x, y, z)))) continue;
+            level.getChunk(x >> 4, z >> 4);
+            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
+            if (level.getFluidState(top.below()).isEmpty()) return top;
+        }
+        return null;
+    }
+
+    private static void go(ServerPlayer p, ServerLevel level, BlockPos at) {
+        p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        p.hasChangedDimension();            // what a client answers; players are invulnerable until then
+        if (p.serverLevel() != level || !p.isAlive() || !p.blockPosition().equals(at))
+            throw new IllegalStateException("could not go to " + level.dimension().location() + " " + at + ": at " + p.level().dimension().location() + " " + p.blockPosition() + ", alive " + p.isAlive() + ", removed " + p.getRemovalReason() + ", health " + p.getHealth() + ", mode " + p.gameMode.getGameModeForPlayer());
+    }
+
+    private static void cost(ServerPlayer p, String where) {
+        pinToFourThreads();
+        PlayerState s = PlayerState.of(p);
+        long[] ns = new long[SAMPLES];
+        if (!p.isAlive() || p.isCreative()) throw new IllegalStateException("the player is not being updated");
+        for (int i = -WARMUP; i < SAMPLES; i++) {
+            long t = System.nanoTime();
+            PlayerTicker.update(p, 1);
+            t = System.nanoTime() - t;
+            if (i >= 0) ns[i] = t;
+            if ((i & 63) == 0) { s.setBody(37); p.setHealth(p.getMaxHealth()); }
+        }
+        Arrays.sort(ns);
+        double mean = Arrays.stream(ns).average().orElse(0) / 1000;
+        log(String.format(Locale.ROOT, "cost, %s: mean %.1f us, median %.1f, p99 %.1f; 8 players = %.4f ms per tick", where, mean, ns[SAMPLES / 2] / 1000.0, ns[SAMPLES * 99 / 100] / 1000.0, mean * 8 / 20 / 1000));
+    }
+
+    private static void pinToFourThreads() {
+        try {
+            List<String> cmd = new ArrayList<>(List.of("powershell", "-NoProfile", "-Command", "(Get-Process -Id " + ProcessHandle.current().pid() + ").ProcessorAffinity = 15"));
+            if (new ProcessBuilder(cmd).inheritIO().start().waitFor() != 0) log("could not set the affinity");
+        } catch (Exception e) {
+            log("could not set the affinity: " + e.getMessage());
+        }
+    }
+
+    private static double round(double v) { return Math.round(v * 10) / 10.0; }
+
+    private static void log(String s) { Equilibrium.LOG.info("SCENE {}", s); }
+}

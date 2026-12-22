@@ -11,6 +11,8 @@
     "main": ["com.equilibrium.mod.Equilibrium"],
     "client": ["com.equilibrium.mod.client.EquilibriumClient"]
   },
+  "mixins": [{ "config": "equilibrium.client.mixins.json", "environment": "client" }],
+  "accessWidener": "equilibrium.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",

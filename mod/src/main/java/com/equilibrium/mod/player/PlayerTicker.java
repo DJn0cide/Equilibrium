@@ -1,0 +1,81 @@
+package com.equilibrium.mod.player;
+
+import com.equilibrium.core.Body;
+import com.equilibrium.core.Clothing;
+import com.equilibrium.core.Wetness;
+import com.equilibrium.mod.net.StatePayload;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Updates every player once per second, spread over the ticks of that second. */
+public final class PlayerTicker {
+    private PlayerTicker() {}
+
+    private static final int TICKS = 20;
+    private static final float BODY_STEP = 0.05f, WETNESS_STEP = 0.02f;
+
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(PlayerTicker::tick);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> resend(handler.player));
+        ServerPlayerEvents.AFTER_RESPAWN.register((before, after, alive) -> resend(after));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> resend(player));
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (!server.tickRateManager().runsNormally()) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if ((server.getTickCount() + p.getId()) % TICKS == 0) update(p, 1);
+    }
+
+    /** One update covering that many seconds. */
+    public static void update(ServerPlayer p, double seconds) {
+        if (active(p)) apply(p, Surroundings.of(p), seconds);
+        else StageEffects.clear(p);
+    }
+
+    /** The same with given surroundings. */
+    public static void apply(ServerPlayer p, Surroundings s, double seconds) {
+        if (!active(p)) { StageEffects.clear(p); return; }
+        PlayerState state = PlayerState.of(p);
+        Clothing c = clothing(p);
+        state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
+        state.setBody(Body.step(state.body(), target(p, s), seconds / 60, c, s.inWater()));
+        StageEffects.apply(p, state, seconds);
+        send(p, state);
+    }
+
+    public static double felt(ServerPlayer p, Surroundings s) {
+        return Body.felt(s.air(), s.inSun(), s.fireWarmth(), PlayerState.of(p).wetness(), s.humidity(), clothing(p));
+    }
+
+    /** The body temperature the player is heading for. */
+    public static double target(ServerPlayer p, Surroundings s) {
+        return Body.target(felt(p, s), clothing(p), s.humidity(), true, s.hotFloor());      // plan 3: hydrated
+    }
+
+    /** Plan 4 reads the armour. */
+    private static Clothing clothing(ServerPlayer p) { return Clothing.NONE; }
+
+    /** Creative and spectator players keep their values and have no effects. */
+    private static boolean active(ServerPlayer p) { return p.isAlive() && !p.isCreative() && !p.isSpectator(); }
+
+    /** Sends the state to the player's own client if it changed enough to show. */
+    static void send(ServerPlayer p, PlayerState state) {
+        float body = (float) state.body(), wetness = (float) state.wetness();
+        if (Math.abs(body - state.sentBody) < BODY_STEP && Math.abs(wetness - state.sentWetness) < WETNESS_STEP) return;
+        if (!ServerPlayNetworking.canSend(p, StatePayload.TYPE)) return;
+        ServerPlayNetworking.send(p, new StatePayload(body, wetness));
+        state.sentBody = body;
+        state.sentWetness = wetness;
+    }
+
+    public static void resend(ServerPlayer p) {
+        PlayerState state = PlayerState.of(p);
+        state.sentBody = Float.NaN;             // never within a step of anything
+        send(p, state);
+    }
+}

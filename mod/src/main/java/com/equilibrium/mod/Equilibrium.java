@@ -1,5 +1,10 @@
 package com.equilibrium.mod;
 
+import com.equilibrium.mod.climate.Climates;
+import com.equilibrium.mod.command.EquilibriumCommand;
+import com.equilibrium.mod.net.StatePayload;
+import com.equilibrium.mod.player.PlayerState;
+import com.equilibrium.mod.player.PlayerTicker;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -13,6 +18,11 @@ public final class Equilibrium implements ModInitializer {
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(MOD_ID, path); }
 
     @Override public void onInitialize() {
+        Climates.register();
+        PlayerState.register();
+        StatePayload.register();
+        PlayerTicker.register();
+        EquilibriumCommand.register();
         LOG.info("Equilibrium started");
     }
 }
