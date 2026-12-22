@@ -3,21 +3,12 @@
 PNG with transparency, no partly see-through edges except where noted. Placeholders with the same names are used until these arrive, so a file can simply be
 replaced. Paths are below `mod/src/main/resources/assets/equilibrium/textures/`.
 
-**Coloured or white?** Coloured, except the water layers of the containers: those are tinted by the game, so one drawing shows every water quality.
-
-## Plan 3: thirst and containers
+## Delivered by the user on 2026-12-22 (plan 3)
 | File | Size | What |
 |---|---|---|
-| `gui/sprites/hud/thirst_empty.png` | 9x9 | outline or dark background of one drop; always drawn first, the others go on top |
-| `gui/sprites/hud/thirst_full.png` | 9x9 | full drop, coloured (blue) |
-| `gui/sprites/hud/thirst_half.png` | 9x9 | only the **right** half filled: the bar empties from the left, like hunger |
-| `gui/sprites/hud/thirst_full_ill.png`, `thirst_half_ill.png` | 9x9 | the same in a sick colour (murky green) |
-| `item/waterskin.png`, `big_waterskin.png`, `water_bag.png` | 16x16 | the container itself, coloured; this is also how it looks empty |
-| `item/waterskin_water.png`, `big_waterskin_water.png`, `water_bag_water.png` | 16x16 | **white and greys**: only the pixels where water shows (a window, a wet patch, drops at the spout), same position as on the container. Tinted by quality: raw murky green, salt grey-blue, clean blue, filtered bright cyan |
-| `mob_effect/water_sickness.png` | 18x18 | illness icon, coloured |
-
-The thirst icons sit right above the hunger icons, so the same outline weight as vanilla's `food_empty` looks best. 1 pixel of space is not needed: icons are drawn
-8 pixels apart and overlap by one column, as in vanilla.
+| `gui/sprites/hud/thirst_empty.png`, `thirst_full.png`, `thirst_half.png`, `thirst_full_ill.png`, `thirst_half_ill.png` | 9x9 | the bar, also the drop in tooltips; the half ones are filled in their lower half |
+| `item/waterskin.png`, `big_waterskin.png`, `water_bag.png`, each also `_filled` | 16x16 | containers, empty and with water inside |
+| `mob_effect/water_sickness.png` | 18x18 | illness |
 
 ## Plan 4: machines
 Blocks (16x16 per face, coloured). The shape is still open, so wait with these until the blocks are designed.

@@ -14,7 +14,15 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `climate/GeoforgeClimate` | the only class that touches Geoforge, loaded only when it is present |
 | `climate/DimensionClimate` | `data/<ns>/equilibrium/dimension/<path>.json`, named after the dimension: `temperature`, `humidity`, `hot_floor`, `day_cycle` |
 | `climate/FallbackClimate` | biome temperature x 25 - 5, colder with height; no Geoforge |
-| `player/PlayerState` | body and wetness: saved attachment, invalid values repaired, not kept on death |
+| `core/Thirst`, `core/WaterQuality` | loss per minute, stages, bar position; salty, dirty, boiled, clean: worst first (spec 7) |
+| `player/PlayerState` | body, wetness, thirst: saved attachment, invalid values repaired, not kept on death. On the client: the own player's, as last sent |
+| `player/Sickness` | the illness effect |
+| `water/Water` | **the only place** that reads or changes the water in an item; bottles count as containers of one gulp, no mark = dirty |
+| `water/Drinking` | every gulp: points, illness, full bar, drinking by hand (server checks) |
+| `water/WaterSources` | open water a player looks at, salty by biome tag `salt_water` |
+| `water/CauldronWater` | quality per cauldron, saved with the chunk; unknown water counts as the open water there |
+| `water/Taps`, `water/TimberWell` | filling at cauldrons and the pack's well; `TimberWell` alone touches Farm & Charm |
+| `water/WaterskinItem`, `water/ModItems`, `water/WaterTooltip` | the three containers and what tooltips say; the drop is a glyph of `font/icons.json` |
 | `climate/Outdoors` | weather and time at a position before walls and roofs; `earlier` for catching up |
 | `core/Pull`, `core/RoomHeat` | room formulas (spec 4): air at once, walls slowly, solved exactly for any step |
 | `room/BlockGroups` | values for groups of blocks from data files: tag, then name pattern, then break sound |
@@ -25,12 +33,15 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `room/Room` | a scan plus its wall heat; `advance` reads doors and fires, catches up at most 72 h |
 | `room/RoomStore` | heat of rooms nobody uses, `data/equilibrium_rooms.dat`; recognises rooms by up to 16 cells |
 | `room/Rooms` | which room a player is in, all scan limits, changed blocks, putting rooms away after 60 s |
-| `mixin/ServerLevelMixin` | tells `Rooms` about every changed block |
+| `mixin/ServerLevelMixin` | tells `Rooms` and `CauldronWater` about every changed block |
+| `mixin/FoodDataMixin`, `ItemStackMixin`, `BottleItemMixin`, `CauldronMixin` | no healing when thirsty; bottles quench; filled bottles get marked; rain is boiled-grade |
 | `player/Surroundings` | air, sun, rain, water, fire, cover and room around a player |
 | `player/PlayerTicker` | one update per player per second; `update` reads the world, `apply` takes given surroundings (tests) |
 | `player/StageEffects` | modifiers, hunger, no sprinting, damage; `severity()` 0 to 3 |
-| `net/StatePayload`, `client/ClientState` | the own player's values on the client |
-| `command/EquilibriumCommand` | `/equilibrium get|room [player]`, `set body|wetness|walls <value> [player]` |
+| `net/StatePayload`, `client/ClientState` | the own player's values, written into its `PlayerState` on the client |
+| `net/DrinkPayload`, `client/HandDrinking` | asks for a gulp by hand |
+| `client/ThirstBar`, `client/ItemLooks` | the bar; filled models and tooltips |
+| `command/EquilibriumCommand` | `/equilibrium get|room [player]`, `set body|wetness|thirst|walls <value> [player]` |
 | `client/mixin/LocalPlayerMixin` | no sprinting from severity 2 |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
 | `mod/.../client/EquilibriumClient` | client entry point |
@@ -39,6 +50,10 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
+- The client never knows a cauldron's quality, so `Taps` must not decide on it there: if the sides disagree, the server also starts drinking.
+- Fabric's `UseBlockCallback` sends the click to the server only if the client returns `SUCCESS`.
+- Peaceful refills the bar like hunger, so tests with thirst need another difficulty.
+- Test players look straight ahead: `WaterGameTest.player` turns them down to the water at their feet.
 - Cover is counted from the sky down, so it is cheap in deep caves; leaves and water don't count.
 - Players can't be hurt for 60 ticks after joining; the test arena has a barrier roof unless `skyAccess = true`.
 - `Climates` is the only way to read the climate; `GeoforgeClimate` must not be referenced anywhere else, or the mod breaks without Geoforge.

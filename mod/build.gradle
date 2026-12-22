@@ -42,6 +42,15 @@ loom.runs {
         programArgs '--nogui', '--world', 'scenes'
         vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dequilibrium.scenes=true'
     }
+    // runViews: a client that takes screenshots of what the mod draws, then closes. Needs a world in run/saves/views
+    views {
+        client()
+        name 'Views'
+        source sourceSets.gametest
+        runDir 'run'
+        programArgs '--quickPlaySingleplayer', 'views', '--width', '1280', '--height', '720'
+        vmArgs '-Xms4G', '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational', '-Dequilibrium.views=true'
+    }
 }
 
 dependencies {

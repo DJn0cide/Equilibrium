@@ -8,5 +8,6 @@ public final class EquilibriumClient implements ClientModInitializer {
         ClientState.register();
         HandDrinking.register();
         ItemLooks.register();
+        ThirstBar.register();
     }
 }
