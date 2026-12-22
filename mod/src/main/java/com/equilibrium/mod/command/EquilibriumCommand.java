@@ -102,9 +102,9 @@ public final class EquilibriumCommand {
         Surroundings s = Surroundings.of(p);
         PlayerState state = PlayerState.of(p);
         int y = p.getBlockY();
-        return String.format(Locale.ROOT, "climate %.1f C (year %.1f), humidity %.2f, rock %.1f, air %.1f, felt %.1f%s%s%s, fire +%.1f%nbody %.2f -> %.2f, %s, wetness %.0f%%, thirst %.1f, losing %.2f per minute%s",
+        return String.format(Locale.ROOT, "climate %.1f C (year %.1f), humidity %.2f, rock %.1f, air %.1f, felt %.1f%s%s%s, fire +%.1f%nbody %.2f -> %.2f, %s, wetness %.0f%%, thirst %.1f, losing %.2f per minute%s, food %+.0f C for %.0f s",
                 s.climate().temperature(), s.climate().yearlyMean(), s.humidity(), Air.rock(s.climate(), y), s.air(), PlayerTicker.felt(p, s),
                 s.inSun() ? ", sun" : "", s.inRain() ? ", rain" : "", s.inWater() ? ", water" : "", s.fireWarmth(),
-                state.body(), PlayerTicker.target(p, s), Body.stage(state.body()), 100 * state.wetness(), state.thirst(), PlayerTicker.thirstPerMinute(p, s), Sickness.of(p) ? ", ill" : "");
+                state.body(), PlayerTicker.target(p, s), Body.stage(state.body()), 100 * state.wetness(), state.thirst(), PlayerTicker.thirstPerMinute(p, s), Sickness.of(p) ? ", ill" : "", state.warmth(), state.warmthSeconds());
     }
 }

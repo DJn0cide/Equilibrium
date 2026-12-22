@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "name": "Equilibrium tests",
   "environment": "*",
-  "entrypoints": { "client": ["com.equilibrium.mod.test.Views"], "main": ["com.equilibrium.mod.test.Scenes"], "fabric-gametest": ["com.equilibrium.mod.test.StartGameTest", "com.equilibrium.mod.test.ClimateGameTest", "com.equilibrium.mod.test.PlayerGameTest", "com.equilibrium.mod.test.MaterialGameTest", "com.equilibrium.mod.test.RoomScanGameTest", "com.equilibrium.mod.test.RoomHeatGameTest", "com.equilibrium.mod.test.RoomsGameTest", "com.equilibrium.mod.test.RoomPlayerGameTest", "com.equilibrium.mod.test.ThirstGameTest", "com.equilibrium.mod.test.WaterGameTest", "com.equilibrium.mod.test.WaterSourcesGameTest", "com.equilibrium.mod.test.MachineGameTest", "com.equilibrium.mod.test.KindsGameTest"] },
+  "entrypoints": { "client": ["com.equilibrium.mod.test.Views"], "main": ["com.equilibrium.mod.test.Scenes"], "fabric-gametest": ["com.equilibrium.mod.test.StartGameTest", "com.equilibrium.mod.test.ClimateGameTest", "com.equilibrium.mod.test.PlayerGameTest", "com.equilibrium.mod.test.MaterialGameTest", "com.equilibrium.mod.test.RoomScanGameTest", "com.equilibrium.mod.test.RoomHeatGameTest", "com.equilibrium.mod.test.RoomsGameTest", "com.equilibrium.mod.test.RoomPlayerGameTest", "com.equilibrium.mod.test.ThirstGameTest", "com.equilibrium.mod.test.WaterGameTest", "com.equilibrium.mod.test.WaterSourcesGameTest", "com.equilibrium.mod.test.MachineGameTest", "com.equilibrium.mod.test.KindsGameTest", "com.equilibrium.mod.test.EatingGameTest"] },
   "depends": { "equilibrium": "*" }
 }

@@ -48,12 +48,14 @@ public final class PlayerTicker {
         state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
         state.setBody(Body.step(state.body(), target(p, s), seconds / 60, c, s.inWater()));
         state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
+        state.passWarmth(seconds);
         StageEffects.apply(p, state, seconds);
         send(p, state);
     }
 
     public static double felt(ServerPlayer p, Surroundings s) {
-        return Body.felt(s.air(), s.inSun(), s.fireWarmth(), PlayerState.of(p).wetness(), s.humidity(), clothing(p));
+        PlayerState state = PlayerState.of(p);
+        return Body.felt(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), clothing(p)) + state.warmth();
     }
 
     /** The body temperature the player is heading for. */
