@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:boiled",
+  "display": {
+    "icon": {
+      "id": "equilibrium:water_filterer"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.filtered"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.filtered.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "filtered": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "filtered"
+      }
+    }
+  }
+}

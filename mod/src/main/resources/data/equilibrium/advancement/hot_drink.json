@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:fire",
+  "display": {
+    "icon": {
+      "id": "minecraft:mushroom_stew"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.hot_drink"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.hot_drink.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "hot_drink": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "hot_drink"
+      }
+    }
+  }
+}

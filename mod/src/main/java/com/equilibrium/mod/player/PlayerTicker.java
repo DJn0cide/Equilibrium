@@ -51,6 +51,7 @@ public final class PlayerTicker {
         state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
         state.passWarmth(seconds);
         StageEffects.apply(p, state, seconds);
+        Milestones.check(p, s);
         send(p, state);
     }
 

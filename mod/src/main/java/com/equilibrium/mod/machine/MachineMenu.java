@@ -1,5 +1,8 @@
 package com.equilibrium.mod.machine;
 
+import com.equilibrium.mod.player.Milestones;
+import com.equilibrium.mod.water.Water;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,6 +40,13 @@ public final class MachineMenu extends AbstractContainerMenu {
 
         @Override public boolean mayPlace(ItemStack s) { return machine.accepts(getContainerSlot(), s); }
 
+        /** Water that is done teaches the next step. */
+        @Override public void onTake(Player p, ItemStack s) {
+            super.onTake(p, s);
+            if (getContainerSlot() == 0 && p instanceof ServerPlayer sp && Water.isContainer(s) && Water.quality(s) == machine.makes())
+                Milestones.reach(sp, machine == Machine.BOILER ? "boiled" : "filtered");
+        }
+
         @Override public int getMaxStackSize() { return getContainerSlot() == 0 ? 1 : super.getMaxStackSize(); }
     }
 
@@ -57,7 +67,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (s.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         if (s.getCount() == before.getCount()) return ItemStack.EMPTY;
-        slot.onTake(p, s);
+        slot.onTake(p, before);
         return before;
     }
 }

@@ -1,0 +1,27 @@
+{
+  "parent": "equilibrium:sip",
+  "display": {
+    "icon": {
+      "id": "equilibrium:waterskin"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.waterskin"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.waterskin.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "waterskin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "equilibrium:waterskin"
+          }
+        ]
+      }
+    }
+  }
+}

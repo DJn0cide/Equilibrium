@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "meadow"
+      ]
+    }
+  ],
+  "parent": "equilibrium:deep",
+  "display": {
+    "icon": {
+      "id": "meadow:linen"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.linen"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.linen.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "linen": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "linen"
+      }
+    }
+  }
+}

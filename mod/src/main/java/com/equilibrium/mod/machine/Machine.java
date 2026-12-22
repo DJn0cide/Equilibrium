@@ -31,6 +31,9 @@ public enum Machine {
     private static final TagKey<Item> SAND = TagKey.create(Registries.ITEM, Equilibrium.id("filter_sand"));
     public static final TagKey<Item> FABRIC = TagKey.create(Registries.ITEM, Equilibrium.id("filter_fabric"));
 
+    /** The water it turns out. */
+    public WaterQuality makes() { return this == BOILER ? WaterQuality.BOILED : WaterQuality.CLEAN; }
+
     private final String id;
     private final int data;
     private final int[][] slots;

@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:cloth",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_chestplate"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.winter"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.winter.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "winter": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "winter"
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@ import com.equilibrium.mod.machine.ModBlocks;
 import com.equilibrium.mod.net.DrinkPayload;
 import com.equilibrium.mod.net.KindsPayload;
 import com.equilibrium.mod.net.StatePayload;
+import com.equilibrium.mod.player.Milestones;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Sickness;
@@ -41,6 +42,7 @@ public final class Equilibrium implements ModInitializer {
         KindsPayload.register();
         ModItems.register();
         ModBlocks.register();
+        Milestones.register();
         PlayerTicker.register();
         EquilibriumCommand.register();
         LOG.info("Equilibrium started");

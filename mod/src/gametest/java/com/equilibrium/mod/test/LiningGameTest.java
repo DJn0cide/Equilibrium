@@ -48,7 +48,7 @@ public final class LiningGameTest implements FabricGameTest {
         return h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid(s), h.getLevel()).map(r -> r.value().assemble(grid(s), h.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
     }
 
-    private static ItemStack lined(GameTestHelper h, Item piece, Item lining) {
+    static ItemStack lined(GameTestHelper h, Item piece, Item lining) {
         ItemStack s = craft(h, new ItemStack(piece), new ItemStack(lining));
         h.assertTrue(s.is(piece), "no lining " + piece + " with " + lining);
         return s;

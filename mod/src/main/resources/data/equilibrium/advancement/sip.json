@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.sip"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.sip.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "sip": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "sip"
+      }
+    }
+  }
+}

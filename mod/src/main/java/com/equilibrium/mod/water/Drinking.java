@@ -3,6 +3,7 @@ package com.equilibrium.mod.water;
 import com.equilibrium.core.Thirst;
 import com.equilibrium.core.WaterQuality;
 import com.equilibrium.mod.net.DrinkPayload;
+import com.equilibrium.mod.player.Milestones;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Sickness;
@@ -36,6 +37,7 @@ public final class Drinking {
         if (!PlayerTicker.active(p)) return;
         PlayerState state = PlayerState.of(p);
         state.setThirst(state.thirst() + q.points());
+        if (q == WaterQuality.DIRTY) Milestones.reach(p, "sip");
         if (makesIll(q, p.getRandom())) Sickness.start(p);
         PlayerTicker.resend(p);
     }

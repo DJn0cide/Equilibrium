@@ -1,6 +1,7 @@
 package com.equilibrium.mod.item;
 
 import com.equilibrium.core.Thirst;
+import com.equilibrium.mod.player.Milestones;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +36,7 @@ public final class Eating {
         PlayerState state = PlayerState.of(p);
         state.setThirst(state.thirst() + v.hydration());
         if (v.warmth() != 0) state.warm(v.warmth());
+        if (v.warmth() > 0) Milestones.warmed(p);
         PlayerTicker.resend(p);
     }
 
