@@ -50,6 +50,7 @@ public final class RoomScan {
     private static final Direction[] ALL = Direction.values();
 
     private final ServerLevel level;
+    private final BlockPos start;
     private Kind kind;
     private final LongOpenHashSet cells = new LongOpenHashSet(), open = new LongOpenHashSet();
     private final List<Link> links = new ArrayList<>();
@@ -65,11 +66,14 @@ public final class RoomScan {
     private boolean unloaded;
     private final BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
 
-    private RoomScan(ServerLevel level) { this.level = level; }
+    private RoomScan(ServerLevel level, BlockPos start) {
+        this.level = level;
+        this.start = start.immutable();
+    }
 
     public static RoomScan of(ServerLevel level, BlockPos start) {
-        RoomScan s = new RoomScan(level);
-        s.kind = s.spread(start);
+        RoomScan s = new RoomScan(level, start);
+        s.kind = s.spread();
         if (s.kind == Kind.ROOM) {
             s.lookBehindWalls();
             s.countSources();
@@ -79,6 +83,8 @@ public final class RoomScan {
     }
 
     public Kind kind() { return kind; }
+
+    public BlockPos start() { return start; }
 
     /** The room's air, or for an open space the part that was looked at. */
     public LongSet cells() { return cells; }
@@ -92,7 +98,7 @@ public final class RoomScan {
 
     public List<Source> sources() { return sources; }
 
-    private Kind spread(BlockPos start) {
+    private Kind spread() {
         BlockState first = state(start);
         if (unloaded) return Kind.UNLOADED;
         if (Materials.airtight(first) || first.isCollisionShapeFullBlock(level, start) || !first.getFluidState().isEmpty()) return Kind.BLOCKED;
