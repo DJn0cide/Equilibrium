@@ -1,6 +1,7 @@
 package com.equilibrium.mod.test;
 
 import com.equilibrium.mod.room.Room;
+import com.equilibrium.mod.room.RoomStore;
 import com.equilibrium.mod.room.Rooms;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.LevelResource;
 
 /** Which room a player is in, and when it is looked at again. The players are in creative, so only these tests ask. */
 public final class RoomsGameTest implements FabricGameTest {
@@ -159,6 +162,34 @@ public final class RoomsGameTest implements FabricGameTest {
             Room now = o.rooms.at(o.p);
             h.assertTrue(now != o.first && Math.abs(now.walls() - 33) < 0.5, "walls " + now.walls());
         }));
+    }
+
+    /** Through the real save file, with the room still in use. */
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 200, batch = "file")
+    public void saveFile(GameTestHelper h) {
+        Home o = new Home(h, Blocks.STONE_BRICKS);
+        o.done(o.found().thenExecute(() -> {
+            o.first.setWalls(33);
+            o.b.level.getDataStorage().save();
+            var server = o.b.level.getServer();
+            var file = server.getWorldPath(LevelResource.ROOT).resolve("data").toFile();
+            h.assertTrue(new java.io.File(file, "equilibrium_rooms.dat").isFile(), "file written");
+            RoomStore read = RoomStore.of(new DimensionDataStorage(file, server.getFixerUpper(), server.registryAccess()));
+            h.assertValueEqual(read.restore(o.first.scan(), -5, 0).walls(), 33.0, "walls from the file");
+        }));
+    }
+
+    /** Its chunks may be unloaded by then, with the fire in it. What it missed is caught up when someone is back. */
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 1500, batch = "unused")
+    public void unusedRoomIsPutAwayAsItWas(GameTestHelper h) {
+        Home o = new Home(h, Blocks.OAK_PLANKS);
+        long[] time = {0};
+        o.found().thenExecute(() -> { time[0] = o.first.time(); TestPlayers.leave(o.p); }).thenIdle(1150)
+                .thenExecute(() -> h.assertTrue(o.rooms.at(o.b.middle()) == o.first, "still there after 57 seconds"))
+                .thenIdle(100).thenExecute(() -> {
+                    h.assertTrue(o.rooms.at(o.b.middle()) == null, "put away after 62 seconds");
+                    h.assertValueEqual(o.first.time(), time[0], "its time");
+                }).thenSucceed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 300, batch = "limits")

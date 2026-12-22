@@ -15,11 +15,22 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `climate/DimensionClimate` | `data/<ns>/equilibrium/dimension/<path>.json`, named after the dimension: `temperature`, `humidity`, `hot_floor`, `day_cycle` |
 | `climate/FallbackClimate` | biome temperature x 25 - 5, colder with height; no Geoforge |
 | `player/PlayerState` | body and wetness: saved attachment, invalid values repaired, not kept on death |
-| `player/Surroundings` | air, sun, rain, water, fire and cover around a player. **Plan 2 puts rooms in here** |
+| `climate/Outdoors` | weather and time at a position before walls and roofs; `earlier` for catching up |
+| `core/Pull`, `core/RoomHeat` | room formulas (spec 4): air at once, walls slowly, solved exactly for any step |
+| `room/BlockGroups` | values for groups of blocks from data files: tag, then name pattern, then break sound |
+| `room/Materials`, `room/Material` | `data/<ns>/equilibrium/material/` (`u`, `c`, `airtight`) and `airtight/` (doors, windows) |
+| `room/HeatSources`, `room/HeatSource` | `data/<ns>/equilibrium/heat_source/`: `k`, `temperature` (none = evaporation, flowing only), `cools`, `fuelled`, `joined`, `max` |
+| `room/RoomScan`, `room/RoomShape` | flood fill, what is behind each wall, doors, sources; `outdoors` holds the roof edge rule |
+| `room/Doors` | anything with an `open` property |
+| `room/Room` | a scan plus its wall heat; `advance` reads doors and fires, catches up at most 72 h |
+| `room/RoomStore` | heat of rooms nobody uses, `data/equilibrium_rooms.dat`; recognises rooms by up to 16 cells |
+| `room/Rooms` | which room a player is in, all scan limits, changed blocks, putting rooms away after 60 s |
+| `mixin/ServerLevelMixin` | tells `Rooms` about every changed block |
+| `player/Surroundings` | air, sun, rain, water, fire, cover and room around a player |
 | `player/PlayerTicker` | one update per player per second; `update` reads the world, `apply` takes given surroundings (tests) |
 | `player/StageEffects` | modifiers, hunger, no sprinting, damage; `severity()` 0 to 3 |
 | `net/StatePayload`, `client/ClientState` | the own player's values on the client |
-| `command/EquilibriumCommand` | `/equilibrium get [player]`, `set body|wetness <value> [player]` |
+| `command/EquilibriumCommand` | `/equilibrium get|room [player]`, `set body|wetness|walls <value> [player]` |
 | `client/mixin/LocalPlayerMixin` | no sprinting from severity 2 |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
 | `mod/.../client/EquilibriumClient` | client entry point |
@@ -28,11 +39,15 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
-- Cover is counted from the sky down, so it is cheap in deep caves; leaves and water don't count. Until plan 2 a roof counts as cover.
+- Cover is counted from the sky down, so it is cheap in deep caves; leaves and water don't count.
 - Players can't be hurt for 60 ticks after joining; the test arena has a barrier roof unless `skyAccess = true`.
 - `Climates` is the only way to read the climate; `GeoforgeClimate` must not be referenced anywhere else, or the mod breaks without Geoforge.
 - A simulated player needs a connection that ignores disconnects (Cardinal Components kicks clients without its channels), and
   `hasChangedDimension()` after a portal trip, or it stays invulnerable. See `TestPlayers` and `Scenes`.
-- Pack fires: tag `equilibrium:warms_nearby`. Whether one burns is read from a property *named* `lit` or `heat`: Meadow's `lit` is not
+- Pack fires: `heat_source` tags. Whether one burns is read from a property *named* `lit` or `heat`: Meadow's `lit` is not
   `BlockStateProperties.LIT`, and Minecraft compares properties by identity. `Scenes` fails if a tagged pack block has neither.
+- Rooms: doors opening and fires going out need no new scan. Heads inside a block keep the last room only right next to it.
+- A room is put away without a last update: its chunks may be unloaded, and its fire would look out.
+- The closed test arena is a room: use `skyAccess = true` for outdoors, and `Built` for rooms (they float, so part of the floor counts as outdoors).
+- `Scenes` uses its own world `mod/run/scenes`; clean up what you build, or the next run measures it.
 - Our damage bypasses armour **and enchantments**: with Protection IV, natural healing outran it and the Nether was livable for good.

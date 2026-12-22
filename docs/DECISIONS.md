@@ -8,6 +8,9 @@ One line each. Don't reopen one without new facts. Design choices and their alte
 | 2026-12-22 | Room heat is stored per room, in V1 | climate must decide building materials (user) |
 | 2026-12-22 | Ice: regular nothing, running water a little, packed more, blue most | user |
 | 2026-12-22 | No clothing makes the Nether livable for good; blue ice linings buy time | user |
+| 2026-12-22 | Ice and water only cool, fires only warm; 2 running water per room; rooms up to 4,000 cells; roof edge of 2 blocks is outdoors | plan 2, approved by the user |
+| 2026-12-22 | Data files find blocks by name pattern too | pack mods generate hundreds of blocks no tag can list |
+| 2026-12-22 | No warmth through the walls of a known room, in or out | consistent with rooms; an open door does not help |
 | 2026-12-22 | Built in one session without subagents, step by step | user |
 
 ## Early checks (plan 1, task 7, 2026-12-22)

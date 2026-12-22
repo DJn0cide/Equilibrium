@@ -32,7 +32,7 @@ public final class Rooms {
     private static final int REACH = 4;
 
     private static final Map<ServerLevel, Rooms> LEVELS = new IdentityHashMap<>();
-    private static int lastScanTick = -1;
+    private static long lastScan = -1;
     private static long scans;
 
     private static final class Live {
@@ -77,7 +77,7 @@ public final class Rooms {
         });
         ServerWorldEvents.UNLOAD.register((server, level) -> {
             LEVELS.remove(level);                           // the store has saved the rooms in use along with the level
-            lastScanTick = -1;
+            lastScan = -1;
         });
     }
 
@@ -127,7 +127,7 @@ public final class Rooms {
             case BLOCKED -> { return l != null ? l : beside(eye, seen.last); }
             case OUTDOORS -> {}
         }
-        if (l != null) drop(l, now);
+        if (l != null) drop(l);
         return null;
     }
 
@@ -140,11 +140,11 @@ public final class Rooms {
 
     /** Null if another scan was made in this tick. */
     private RoomScan scan(BlockPos pos) {
-        int tick = level.getServer().getTickCount();
-        if (tick == lastScanTick) return null;
+        long now = level.getGameTime();                      // the same in all dimensions
+        if (now == lastScan) return null;
         RoomScan s = RoomScan.of(level, pos);
         if (!s.cells().isEmpty()) {                         // else it ended at the first block, which costs nothing
-            lastScanTick = tick;
+            lastScan = now;
             scans++;
         }
         return s;
@@ -171,7 +171,8 @@ public final class Rooms {
 
     private void advance(Live l, long now) { if (now - l.room.time() >= SECOND) l.room.advance(level, now, this::at); }
 
-    private void tick() {
+    /** Once per game tick. */
+    public void tick() {
         long now = level.getGameTime();
         if (!behindDoors.isEmpty()) {
             long pos = behindDoors.firstLong();
@@ -182,11 +183,11 @@ public final class Rooms {
                 if (s != null) {
                     behindDoors.removeFirstLong();
                     if (s.kind() == RoomScan.Kind.ROOM) add(s, now);
-                    else if (old != null && (s.kind() == RoomScan.Kind.OPEN_SPACE || s.kind() == RoomScan.Kind.OUTDOORS)) drop(old, now);
+                    else if (old != null && (s.kind() == RoomScan.Kind.OPEN_SPACE || s.kind() == RoomScan.Kind.OUTDOORS)) drop(old);
                 }
             }
         }
-        if (now % SECOND == 0) for (Live l : List.copyOf(live)) if (now - l.used > UNUSED) drop(l, now);
+        if (now % SECOND == 0) for (Live l : List.copyOf(live)) if (now - l.used > UNUSED) drop(l);
     }
 
     /** Takes the heat of the rooms it replaces. */
@@ -196,7 +197,7 @@ public final class Rooms {
             Live o = cells.get(i.nextLong());
             if (o != null) old.add(o);
         }
-        for (Live o : old) drop(o, now);
+        for (Live o : old) drop(o);
         Live l = new Live(store.restore(s, Room.settled(level, s), now), sections(s), now);
         live.add(l);
         for (LongIterator i = s.cells().iterator(); i.hasNext(); ) cells.put(i.nextLong(), l);
@@ -205,9 +206,8 @@ public final class Rooms {
         return l;
     }
 
-    /** Puts a room into the store. */
-    private void drop(Live l, long now) {
-        l.room.advance(level, now, this::at);
+    /** Puts a room into the store as it was last seen: its chunks may be gone by now, and it catches up when it is used again. */
+    private void drop(Live l) {
         live.remove(l);
         for (LongIterator i = l.room.scan().cells().iterator(); i.hasNext(); ) cells.remove(i.nextLong(), l);
         for (LongIterator i = l.sections.iterator(); i.hasNext(); ) {
@@ -218,7 +218,7 @@ public final class Rooms {
     }
 
     /** Puts all rooms into the store. */
-    public void forget() { for (Live l : List.copyOf(live)) drop(l, level.getGameTime()); }
+    public void forget() { for (Live l : List.copyOf(live)) drop(l); }
 
     private static LongOpenHashSet sections(RoomScan s) {
         LongOpenHashSet all = new LongOpenHashSet();

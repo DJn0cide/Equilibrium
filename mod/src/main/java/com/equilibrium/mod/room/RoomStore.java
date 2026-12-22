@@ -18,6 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.DimensionDataStorage;
 
 /**
  * The wall temperatures of rooms nobody is in, saved with the level. A room is recognised by up to 16 of its cells, so rebuilding, splitting
@@ -50,8 +51,10 @@ public final class RoomStore extends SavedData {
 
     public RoomStore() {}
 
-    public static RoomStore of(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RoomStore::new, RoomStore::load, null), "equilibrium_rooms");
+    public static RoomStore of(ServerLevel level) { return of(level.getDataStorage()); }
+
+    public static RoomStore of(DimensionDataStorage files) {
+        return files.computeIfAbsent(new SavedData.Factory<>(RoomStore::new, RoomStore::load, null), "equilibrium_rooms");
     }
 
     void setLive(Supplier<? extends Collection<Room>> rooms) { live = rooms; }

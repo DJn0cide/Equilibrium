@@ -172,7 +172,7 @@ public final class RoomScan {
             if (cells.contains(beyond)) continue;                               // furniture or a pillar
             double u = 1 / resistance;
             boolean out = open.contains(beyond) || outdoors(p.getX(), p.getY(), p.getZ());
-            double cover = out ? 0 : Surroundings.cover(level, p) / FULL_COVER;
+            double cover = out ? 0 : level.dimensionType().hasCeiling() ? 1 : Surroundings.cover(level, p) / FULL_COVER;
             if (layers == 1 && isDoor(firstState)) doors.add(new Door(firstPos, beyond, u, out, cover));
             else if (out) wallOut += u;
             else links.add(new Link(beyond, u, cover));
@@ -211,9 +211,8 @@ public final class RoomScan {
         if (sky(x, y, z)) return true;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             int dx = d.getStepX(), dz = d.getStepZ();
-            boolean near = sky(x + dx, y, z + dz), far = sky(x + 2 * dx, y, z + 2 * dz);
-            if (!far || !passes(x, y, z, d)) continue;
-            if (near) return true;
+            if (!sky(x + 2 * dx, y, z + 2 * dz) || !passes(x, y, z, d)) continue;
+            if (sky(x + dx, y, z + dz)) return true;
             Direction side = d.getClockWise();
             int nx = x + dx, nz = z + dz;
             if (sky(x + 3 * dx, y, z + 3 * dz) && passes(nx, y, nz, d) && passes(nx, y, nz, side) && passes(nx, y, nz, side.getOpposite())) return true;

@@ -68,9 +68,12 @@ public final class Scenes implements ModInitializer {
         level.setWeatherParameters(1_000_000, 0, false, false);
         ServerPlayer p = TestPlayers.join(level, new BlockPos(0, 200, 0), GameType.SURVIVAL);
         BlockPos temperate = visit(p, "temperate", c -> Math.abs(c.yearlyMean() - 13) < 1.5 && Math.abs(c.humidity() - 0.6) < 0.1);
-        visit(p, "desert", c -> c.yearlyMean() > 23 && c.humidity() < 0.2);
+        level.setDayTime(9000);
+        RoomScenes.houses(level, "temperate", temperate);
+        RoomScenes.underground(level, temperate);
+        RoomScenes.desertHouses(level, visit(p, "desert", c -> c.yearlyMean() > 23 && c.humidity() < 0.2));
         visit(p, "jungle", c -> c.yearlyMean() > 23 && c.humidity() > 0.8);
-        visit(p, "polar", c -> c.yearlyMean() < -18);
+        RoomScenes.houses(level, "polar", visit(p, "polar", c -> c.yearlyMean() < -18));
         level.setDayTime(9000);
         for (int y : DEPTHS) {
             go(p, level, temperate.atY(y));
@@ -80,12 +83,15 @@ public final class Scenes implements ModInitializer {
         packMaterials();
         rainWaterFire(p, level, temperate);
         nether(p, server);
+        RoomScenes.nether(server.getLevel(Level.NETHER));
         go(p, level, temperate);
         cost(p, "temperate surface");
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
         scanCost(level, temperate);
+        RoomScenes.village(level, temperate);
         TestPlayers.leave(p);
+        RoomScenes.finish();
     }
 
     /** Every fire of the pack must warm a player next to it when it burns, and only then. Blocks that only sound like one are listed. */
@@ -227,11 +233,16 @@ public final class Scenes implements ModInitializer {
         pinToFourThreads();
         Built small = Built.room(level, at.above(40), Blocks.OAK_PLANKS, 7, 3);
         scanCost(level, "7x7x3", small.middle(), Kind.ROOM);
-        scanCost(level, "20x20x10", Built.room(level, at.above(70), Blocks.OAK_PLANKS, 20, 10).middle(), Kind.ROOM);
+        small.clear();
+        Built hall = Built.room(level, at.above(70), Blocks.OAK_PLANKS, 20, 10);
+        scanCost(level, "20x20x10", hall.middle(), Kind.ROOM);
+        hall.clear();
         for (int i = 0; i < 4000; i++) {
             BlockPos b = at.offset((i * 7) % 48 - 24, -(i * 13) % 360 - 30, (i * 11) % 48 - 24);
             if (!level.getBlockState(b).isAir() || RoomScan.of(level, b).kind() != Kind.OPEN_SPACE) continue;
             scanCost(level, "cave at " + b.toShortString(), b, Kind.OPEN_SPACE);
+            noise();
+            RoomScenes.cost(level, at, b);
             return;
         }
         log("no cave found");
@@ -250,6 +261,20 @@ public final class Scenes implements ModInitializer {
         log(String.format(Locale.ROOT, "scan, %s: median %.2f ms, p99 %.2f, max %.2f", what, ns[500] / 1e6, ns[990] / 1e6, ns[999] / 1e6));
     }
 
+    /** The same number of runs of plain arithmetic: its outliers are the machine's, not ours. */
+    private static void noise() {
+        long[] ns = new long[1000];
+        long x = 1;
+        for (int i = -200; i < ns.length; i++) {
+            long t = System.nanoTime();
+            for (int k = 0; k < 1_500_000; k++) x = x * 6364136223846793005L + 1442695040888963407L ^ x >>> 17;
+            t = System.nanoTime() - t;
+            if (i >= 0) ns[i] = t;
+        }
+        Arrays.sort(ns);
+        log(String.format(Locale.ROOT, "plain arithmetic for comparison: median %.2f ms, p99 %.2f, max %.2f (%d)", ns[500] / 1e6, ns[990] / 1e6, ns[999] / 1e6, x & 1));
+    }
+
     private static void pinToFourThreads() {
         try {
             List<String> cmd = new ArrayList<>(List.of("powershell", "-NoProfile", "-Command", "(Get-Process -Id " + ProcessHandle.current().pid() + ").ProcessorAffinity = 15"));
@@ -261,5 +286,5 @@ public final class Scenes implements ModInitializer {
 
     private static double round(double v) { return Math.round(v * 10) / 10.0; }
 
-    private static void log(String s) { Equilibrium.LOG.info("SCENE {}", s); }
+    static void log(String s) { Equilibrium.LOG.info("SCENE {}", s); }
 }

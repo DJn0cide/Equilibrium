@@ -31,10 +31,24 @@ final class Built {
 
     static Built room(ServerLevel level, BlockPos in, Block walls, int width, int height) {
         Built b = new Built(level, in, width, height);
-        for (BlockPos p : BlockPos.betweenClosed(in.offset(-4, -6, -4), in.offset(width + 3, height + 5, width + 3))) b.put(p, Blocks.AIR.defaultBlockState());
+        b.clear();
         b.shell(0, walls);
         return b;
     }
+
+    /** Leaves nothing but air. */
+    void clear() { for (BlockPos p : BlockPos.betweenClosed(in.offset(-4, -6, -4), in.offset(width + 3, height + 5, width + 3))) put(p, Blocks.AIR.defaultBlockState()); }
+
+    /** The same dug out of solid stone. */
+    static Built cave(ServerLevel level, BlockPos in, int width, int height) {
+        Built b = new Built(level, in, width, height);
+        for (int out = 6; out >= 0; out--) b.shell(out, Blocks.STONE);
+        b.fill(Blocks.AIR);
+        return b;
+    }
+
+    /** Fills the inside. */
+    void fill(Block block) { for (BlockPos p : BlockPos.betweenClosed(in, in.offset(width - 1, height - 1, width - 1))) put(p, block.defaultBlockState()); }
 
     /** Fills the layer of blocks that many blocks outside the first wall. */
     void shell(int out, Block block) {
