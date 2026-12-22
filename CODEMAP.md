@@ -1314,7 +1314,7 @@ Mod metadata and entry points.
 ## `mod/src/main/resources/assets/equilibrium/blockstates/`
 
 ### `mod/src/main/resources/assets/equilibrium/blockstates/water_boiler.json`
-TODO: summary.
+Which model, turned how.
 
 ### `mod/src/main/resources/assets/equilibrium/blockstates/water_filterer.json`
-TODO: summary.
+Which model, turned how.
