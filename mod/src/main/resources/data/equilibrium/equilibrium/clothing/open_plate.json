@@ -1,0 +1,10 @@
+{
+  "insulation": 0,
+  "breathability": 4,
+  "materials": [
+    "armoroftheages:anubis",
+    "armoroftheages:pharaoh",
+    "armoroftheages:quetzalcoatl",
+    "armoroftheages:centurion"
+  ]
+}

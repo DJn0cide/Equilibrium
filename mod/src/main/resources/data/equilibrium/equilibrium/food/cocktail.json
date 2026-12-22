@@ -1,0 +1,12 @@
+{
+  "hydration": 4,
+  "warmth": -3,
+  "items": [
+    "beachparty:cocoa_cocktail",
+    "beachparty:coconut_cocktail",
+    "beachparty:honey_cocktail",
+    "beachparty:melon_cocktail",
+    "beachparty:pumpkin_cocktail",
+    "beachparty:sweetberries_cocktail"
+  ]
+}

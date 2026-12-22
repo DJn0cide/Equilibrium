@@ -1,0 +1,19 @@
+{
+  "hydration": 4,
+  "warmth": 5,
+  "items": [
+    "minecraft:beetroot_soup",
+    "minecraft:mushroom_stew",
+    "minecraft:rabbit_stew",
+    "minecraft:suspicious_stew",
+    "candlelight:mushroom_soup",
+    "candlelight:tomato_soup",
+    "farm_and_charm:barley_soup",
+    "farm_and_charm:goulash",
+    "farm_and_charm:oatmeal_with_strawberries",
+    "farm_and_charm:onion_soup",
+    "farm_and_charm:potato_soup",
+    "farm_and_charm:simple_tomato_soup",
+    "wok_and_bowl:noodle_bowl"
+  ]
+}

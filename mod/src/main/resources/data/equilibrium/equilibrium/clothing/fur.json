@@ -1,0 +1,11 @@
+{
+  "insulation": 16,
+  "breathability": 1,
+  "items": [
+    "alpinewhispers:winter_hat",
+    "meadow:fur_helmet",
+    "meadow:fur_chestplate",
+    "meadow:fur_leggings",
+    "meadow:fur_boots"
+  ]
+}

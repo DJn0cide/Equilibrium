@@ -2,8 +2,11 @@ package com.equilibrium.mod;
 
 import com.equilibrium.mod.climate.Climates;
 import com.equilibrium.mod.command.EquilibriumCommand;
+import com.equilibrium.mod.item.ClothingKinds;
+import com.equilibrium.mod.item.FoodKinds;
 import com.equilibrium.mod.machine.ModBlocks;
 import com.equilibrium.mod.net.DrinkPayload;
+import com.equilibrium.mod.net.KindsPayload;
 import com.equilibrium.mod.net.StatePayload;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
@@ -27,10 +30,13 @@ public final class Equilibrium implements ModInitializer {
         Climates.register();
         Materials.register();
         Rooms.register();
+        FoodKinds.register();
+        ClothingKinds.register();
         Sickness.register();
         PlayerState.register();
         StatePayload.register();
         DrinkPayload.register();
+        KindsPayload.register();
         ModItems.register();
         ModBlocks.register();
         PlayerTicker.register();

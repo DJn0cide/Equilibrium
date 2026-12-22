@@ -1,0 +1,16 @@
+{
+  "insulation": 0,
+  "breathability": 0,
+  "materials": [
+    "minecraft:iron",
+    "minecraft:gold",
+    "minecraft:diamond",
+    "minecraft:netherite",
+    "minecraft:turtle",
+    "galosphere:sterling",
+    "armoroftheages:iron_plate",
+    "armoroftheages:holy",
+    "armoroftheages:raijin",
+    "armoroftheages:exalted_aurum"
+  ]
+}

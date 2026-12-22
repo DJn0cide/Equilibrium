@@ -1,0 +1,17 @@
+{
+  "hydration": 4,
+  "warmth": 0,
+  "items": [
+    "minecraft:milk_bucket",
+    "minecraft:ominous_bottle",
+    "minecraft:potion",
+    "herbalbrews:flask",
+    "meadow:wooden_amethyst_milk_bucket",
+    "meadow:wooden_buffalo_milk_bucket",
+    "meadow:wooden_goat_milk_bucket",
+    "meadow:wooden_grain_milk_bucket",
+    "meadow:wooden_milk_bucket",
+    "meadow:wooden_sheep_milk_bucket",
+    "meadow:wooden_warped_milk_bucket"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "hydration": 1,
+  "warmth": 0,
+  "items": [
+    "minecraft:apple",
+    "minecraft:beetroot",
+    "minecraft:carrot",
+    "minecraft:chorus_fruit",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot",
+    "minecraft:honey_bottle",
+    "applewoodrebarked:apple_on_a_stick",
+    "applewoodrebarked:glazed_apple_on_a_stick",
+    "applewoodrebarked:golden_apple_on_a_stick",
+    "cornexpansion:corn_syrup",
+    "farm_and_charm:corn",
+    "farm_and_charm:onion",
+    "natures_spirit:coconut_half",
+    "natures_spirit:desert_turnip",
+    "natures_spirit:olives",
+    "vinery:apple_mash",
+    "vinery:cherry"
+  ]
+}

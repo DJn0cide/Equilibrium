@@ -1,0 +1,27 @@
+{
+  "hydration": 2,
+  "warmth": -1,
+  "items": [
+    "minecraft:glow_berries",
+    "minecraft:melon_slice",
+    "minecraft:sweet_berries",
+    "brewery:potato_salad",
+    "candlelight:beetroot_salad",
+    "candlelight:fresh_garden_salad",
+    "candlelight:harvest_plate",
+    "candlelight:salad",
+    "candlelight:tomato_mozzarella_salad",
+    "farm_and_charm:farmer_salad",
+    "farm_and_charm:lettuce",
+    "farm_and_charm:strawberry",
+    "farm_and_charm:tomato",
+    "vinery:jungle_grapes_red",
+    "vinery:jungle_grapes_white",
+    "vinery:red_grape",
+    "vinery:savanna_grapes_red",
+    "vinery:savanna_grapes_white",
+    "vinery:taiga_grapes_red",
+    "vinery:taiga_grapes_white",
+    "vinery:white_grape"
+  ]
+}
