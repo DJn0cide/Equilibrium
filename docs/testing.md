@@ -1,0 +1,15 @@
+# Testing
+
+| When | Run |
+|---|---|
+| Every step | `./gradlew build -q` (includes `:core:test`), about a minute |
+| Gameplay code | also `./gradlew :mod:runGameTest` (server tests, no client) |
+| Data files, pack changes | also the pack test (from plan 4): every food, drink and armour has values, no file names a missing item |
+| End of a plan | one run in the full suite in a Geoforge world: fixed scenes and cost, at most 10 minutes |
+
+- Test first for every formula. A bug gets a failing test before its fix.
+- Numbers before screenshots; screenshots only for visual changes.
+- **Fixed scenes:** temperate, desert, jungle, polar, cellar, magma depth, Nether with and without an ice room. Write down seed, position, time and
+  weather in `debug/<undertaking>/profile.md`.
+- Cost is measured on a dedicated server pinned to affinity `0xF`.
+- Reports name the tests run, the ones skipped and why. Never wait for far terrain after a teleport. Close the client after tests.

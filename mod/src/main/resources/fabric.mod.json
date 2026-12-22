@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "equilibrium",
+  "version": "${version}",
+  "name": "Equilibrium",
+  "description": "Body temperature, thirst and wetness, driven by the climate of the land you travel through.",
+  "authors": ["Equilibrium"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.equilibrium.mod.Equilibrium"],
+    "client": ["com.equilibrium.mod.client.EquilibriumClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "geoforge": "*" }
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "equilibrium-test",
+  "version": "1.0.0",
+  "name": "Equilibrium tests",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["com.equilibrium.mod.test.StartGameTest"] },
+  "depends": { "equilibrium": "*" }
+}

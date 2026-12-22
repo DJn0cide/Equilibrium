@@ -1,0 +1,56 @@
+plugins { id 'fabric-loom' version "${loom_version}" }
+
+base { archivesName = 'equilibrium' }
+repositories { mavenCentral() }
+
+// Geoforge and the pack, from its own checkout (build Geoforge first)
+def geoforge = file('../../ModCreation/mod')
+def geoforgeJar = new File(geoforge, 'build/libs/geoforge-0.1.0.jar')
+if (!geoforgeJar.exists()) throw new GradleException("Build Geoforge first: $geoforgeJar is missing")
+
+loom {
+    splitEnvironmentSourceSets()
+    mods { equilibrium { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+    runs {
+        // same memory and GC as Geoforge's runs, which mirror the real server and the play PC
+        server { vmArgs '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational' }
+        client { vmArgs '-Xms4G', '-Xmx12G', '-XX:+UseZGC', '-XX:+ZGenerational' }
+        configureEach {
+            if (project.hasProperty('cpus')) vmArg "-XX:ActiveProcessorCount=${project.property('cpus')}"
+        }
+    }
+}
+
+// src/gametest: server tests without a client, task runGameTest
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'equilibrium-test'
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation project(':core')
+
+    modCompileOnly files(geoforgeJar)
+    // -PwithGeoforge: Geoforge, its content mods and the performance mods
+    if (project.hasProperty('withGeoforge')) {
+        modLocalRuntime files(geoforgeJar)
+        fileTree(new File(geoforge, 'libs/compat')).include('*.jar', 'nested/*.jar').each { modLocalRuntime files(it) }
+        fileTree(new File(geoforge, 'libs/perf')).include('*.jar', 'nested/*.jar').exclude { it.name.contains('natives-math') }.each { modLocalRuntime files(it) }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+// Ship the pure-Java core inside the mod jar.
+jar { from(project(':core').sourceSets.main.output) }
