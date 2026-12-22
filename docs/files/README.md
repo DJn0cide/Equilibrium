@@ -14,8 +14,20 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `climate/GeoforgeClimate` | the only class that touches Geoforge, loaded only when it is present |
 | `climate/DimensionClimate` | `data/<ns>/equilibrium/dimension/<path>.json`, named after the dimension: `temperature`, `humidity`, `hot_floor`, `day_cycle` |
 | `climate/FallbackClimate` | biome temperature x 25 - 5, colder with height; no Geoforge |
+| `player/PlayerState` | body and wetness: saved attachment, invalid values repaired, not kept on death |
+| `player/Surroundings` | air, sun, rain, water, fire and cover around a player. **Plan 2 puts rooms in here** |
+| `player/PlayerTicker` | one update per player per second; `update` reads the world, `apply` takes given surroundings (tests) |
+| `player/StageEffects` | modifiers, hunger, no sprinting, damage; `severity()` 0 to 3 |
+| `net/StatePayload`, `client/ClientState` | the own player's values on the client |
+| `command/EquilibriumCommand` | `/equilibrium get [player]`, `set body|wetness <value> [player]` |
+| `client/mixin/LocalPlayerMixin` | no sprinting from severity 2 |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
 | `mod/.../client/EquilibriumClient` | client entry point |
 
 **Build:** `mod/build.gradle` compiles against `../ModCreation/mod/build/libs/geoforge-0.1.0.jar` (build Geoforge first) and with
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
+
+## Gotchas
+- Cover is counted from the sky down, so it is cheap in deep caves; leaves and water don't count. Until plan 2 a roof counts as cover.
+- Players can't be hurt for 60 ticks after joining; the test arena has a barrier roof unless `skyAccess = true`.
+- `Climates` is the only way to read the climate; `GeoforgeClimate` must not be referenced anywhere else, or the mod breaks without Geoforge.

@@ -129,12 +129,36 @@ Fabric module: Geoforge jar at compile time, `-PwithGeoforge` runs with the whol
 
 ## `mod/src/client/java/com/equilibrium/mod/client/`
 
+### `mod/src/client/java/com/equilibrium/mod/client/ClientState.java`
+Client copy of the own player's values.
+<!-- auto -->
+- L9 class `ClientState` — The own player's values as last sent by the server.
+- L10 `ClientState()`
+- L14 `register()`
+- L19 `body()`
+- L21 `wetness()`
+<!-- /auto -->
+
 ### `mod/src/client/java/com/equilibrium/mod/client/EquilibriumClient.java`
 Client entry point.
 <!-- auto -->
 - L6 class `EquilibriumClient` — Client entry point.
 - L7 `onInitializeClient()`
 <!-- /auto -->
+
+## `mod/src/client/java/com/equilibrium/mod/client/mixin/`
+
+### `mod/src/client/java/com/equilibrium/mod/client/mixin/LocalPlayerMixin.java`
+No sprinting while freezing or with heat stroke.
+<!-- auto -->
+- L14 class `LocalPlayerMixin` — No sprinting while freezing or with heat stroke.
+- L16 `equilibrium$tooWeakToSprint(cir)`
+<!-- /auto -->
+
+## `mod/src/client/resources/`
+
+### `mod/src/client/resources/equilibrium.client.mixins.json`
+Client mixin list.
 
 ## `mod/src/gametest/java/com/equilibrium/mod/test/`
 
@@ -147,11 +171,39 @@ Game tests: Nether, End and biome fallback.
 - L37 `vanillaOverworldFollowsTheBiome(h)`
 <!-- /auto -->
 
+### `mod/src/gametest/java/com/equilibrium/mod/test/PlayerGameTest.java`
+Game tests: stages, damage, respawn, relog, repair, time skip, creative, peaceful, fire, cover.
+<!-- auto -->
+- L24 class `PlayerGameTest` — Spec section 5 on real players, and the plan's review focus.
+- L26 `air(t, hotFloor)` — Surroundings with a given air temperature, nothing else going on.
+- L30 `slowed(p)`
+- L32 `weakened(p)`
+- L35 `coldPlayerFreezes(h)`
+- L53 `damageIsHalfAHeartEveryTwoSeconds(h)`
+- L64 `respawnStartsNormal(h)`
+- L80 `relogKeepsState(h)`
+- L93 `badSaveIsRepaired(h)`
+- L106 `timeSkipDoesNotMoveBody(h)`
+- L123 `creativeAndSpectatorAreFrozen(h)`
+- L137 `peacefulHasNoDamage(h)`
+- L154 `modifiersGoAway(h)`
+- L170 `litCampfireWarmsAndCoverCounts(h)`
+<!-- /auto -->
+
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
 Game test: loads on a server without Geoforge.
 <!-- auto -->
 - L10 class `StartGameTest` — The mod loads on a server without Geoforge or any other mod of the pack.
 - L12 `startsWithoutGeoforge(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/TestPlayers.java`
+Survival server players on a fake connection, for tests.
+<!-- auto -->
+- L17 class `TestPlayers` — Real server players on a fake connection (the game's own mock player is always in creative).
+- L18 `TestPlayers()`
+- L20 `join(h, mode)`
+- L34 `leave(p)`
 <!-- /auto -->
 
 ## `mod/src/gametest/resources/`
@@ -164,9 +216,9 @@ Metadata of the test mod: lists the game test classes.
 ### `mod/src/main/java/com/equilibrium/mod/Equilibrium.java`
 Entry point: `id()`, `LOG`, registrations.
 <!-- auto -->
-- L10 class `Equilibrium` — Entry point: registers everything the server side needs.
-- L14 `id(path)`
-- L16 `onInitialize()`
+- L14 class `Equilibrium` — Entry point: registers everything the server side needs.
+- L18 `id(path)`
+- L20 `onInitialize()`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/climate/`
@@ -212,10 +264,101 @@ The only class that touches Geoforge.
 - L10 `at(level, pos)`
 <!-- /auto -->
 
+## `mod/src/main/java/com/equilibrium/mod/command/`
+
+### `mod/src/main/java/com/equilibrium/mod/command/EquilibriumCommand.java`
+Debug command: get, set.
+<!-- auto -->
+- L23 class `EquilibriumCommand` — Debug command: /equilibrium get [player] and /equilibrium set body|wetness <value> [player].
+- L24 `EquilibriumCommand()`
+- L26 `register()`
+- L35 `value(name, min, max, BiConsumer<PlayerStat...)`
+- L42 `set(source, p, BiConsumer<PlayerState, se...)`
+- L48 `get(source, p)`
+- L53 `describe(p)`
+<!-- /auto -->
+
+## `mod/src/main/java/com/equilibrium/mod/net/`
+
+### `mod/src/main/java/com/equilibrium/mod/net/StatePayload.java`
+Packet: the player's own body and wetness.
+<!-- auto -->
+- L11 record `StatePayload` — Server to client: the receiving player's own values.
+- L16 `register()`
+- L18 `type()`
+<!-- /auto -->
+
+## `mod/src/main/java/com/equilibrium/mod/player/`
+
+### `mod/src/main/java/com/equilibrium/mod/player/PlayerState.java`
+Body and wetness of a player: saved attachment, repaired on load, gone on death.
+<!-- auto -->
+- L12 class `PlayerState` — A player's body temperature and wetness: saved with the player, gone when they die.
+- L30 `PlayerState(body, wetness)`
+- L35 `of(player)`
+- L38 `register()` — Loads the class, which registers the attachment.
+- L40 `body()`
+- L42 `wetness()`
+- L44 `setBody(v)`
+- L46 `setWetness(v)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/player/PlayerTicker.java`
+Updates each player once per second, sends changes to their client.
+<!-- auto -->
+- L16 class `PlayerTicker` — Updates every player once per second, spread over the ticks of that second.
+- L17 `PlayerTicker()`
+- L22 `register()`
+- L29 `tick(server)`
+- L35 `update(p, seconds)` — One update covering that many seconds.
+- L41 `apply(p, s, seconds)` — The same with given surroundings.
+- L51 `felt(p, s)`
+- L56 `target(p, s)` — The body temperature the player is heading for.
+- L61 `clothing(p)` — Plan 4 reads the armour.
+- L64 `active(p)` — Creative and spectator players keep their values and have no effects.
+- L67 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
+- L76 `resend(p)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/player/StageEffects.java`
+Attribute modifiers, hunger, no sprinting and damage per body stage.
+<!-- auto -->
+- L18 class `StageEffects` — What each body stage does to the player: weaker, then slower, then damage.
+- L19 `StageEffects()`
+- L28 `severity(s)` — 0 fine, 1 cold or hot, 2 freezing or heat stroke, 3 critical.
+- L30 `apply(p, state, seconds)`
+- L44 `clear(p)`
+- L46 `modifiers(p, severity)`
+- L52 `set(p, attribute, amount)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/player/Surroundings.java`
+Air, sun, rain, water, nearby fire and cover around a player. Plan 2 puts rooms in here.
+<!-- auto -->
+- L25 record `Surroundings` — Everything around a player that matters to the body.
+- L32 `of(player)`
+- L44 `hour(level)` — 0..24, 6 = sunrise.
+- L47 `cover(level, pos)` — Solid blocks between a position and the sky, at most 10.
+- L54 `fireWarmth(level, at)`
+<!-- /auto -->
+
 ## `mod/src/main/resources/`
 
 ### `mod/src/main/resources/fabric.mod.json`
 Mod metadata and entry points.
+
+## `mod/src/main/resources/data/equilibrium/damage_type/`
+
+### `mod/src/main/resources/data/equilibrium/damage_type/cold.json`
+Damage type.
+
+### `mod/src/main/resources/data/equilibrium/damage_type/heat.json`
+Damage type.
+
+## `mod/src/main/resources/data/equilibrium/tags/block/`
+
+### `mod/src/main/resources/data/equilibrium/tags/block/warms_nearby.json`
+Blocks that warm a player next to them (only when lit, if they can be).
 
 ## `mod/src/main/resources/data/minecraft/equilibrium/dimension/`
 
@@ -224,3 +367,11 @@ End: -5 degC.
 
 ### `mod/src/main/resources/data/minecraft/equilibrium/dimension/the_nether.json`
 Nether: 60 degC, dry, hot floor 41.5.
+
+## `mod/src/main/resources/data/minecraft/tags/damage_type/`
+
+### `mod/src/main/resources/data/minecraft/tags/damage_type/bypasses_armor.json`
+Our damage ignores armour.
+
+### `mod/src/main/resources/data/minecraft/tags/damage_type/no_knockback.json`
+Our damage does not push.
