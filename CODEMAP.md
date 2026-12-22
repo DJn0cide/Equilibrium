@@ -109,12 +109,12 @@ Salty, dirty, boiled, clean: illness chance, points per gulp, boiling and filter
 <!-- auto -->
 - L4 enum `WaterQuality` — What kind of water it is, worst first (spec section 7).
 - L5 `SALTY(0, -2)`
-- L9 `WaterQuality(illness, points)`
-- L15 `illness()` — Chance per gulp.
-- L18 `points()` — What a gulp does to the thirst bar.
-- L20 `boiled()`
-- L23 `filtered()` — The filter only helps against what is left after boiling.
-- L25 `worst(a, b)`
+- L12 `WaterQuality(illness, points)`
+- L18 `illness()` — Chance per gulp.
+- L21 `points()` — What a gulp does to the thirst bar.
+- L23 `boiled()`
+- L26 `filtered()` — The filter only helps against what is left after boiling.
+- L28 `worst(a, b)`
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Wetness.java`
@@ -224,8 +224,8 @@ Client copy of the own player's values.
 ### `mod/src/client/java/com/equilibrium/mod/client/EquilibriumClient.java`
 Client entry point.
 <!-- auto -->
-- L6 class `EquilibriumClient` — Client entry point.
-- L7 `onInitializeClient()`
+- L10 class `EquilibriumClient` — Client entry point.
+- L13 `onInitializeClient()`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/HandDrinking.java`
@@ -243,6 +243,21 @@ Filled or empty container model; water lines in tooltips.
 - L12 class `ItemLooks` — Containers look different with water inside, and tooltips tell what it is.
 - L13 `ItemLooks()`
 - L15 `register()`
+<!-- /auto -->
+
+### `mod/src/client/java/com/equilibrium/mod/client/MachineScreen.java`
+TODO: summary.
+<!-- auto -->
+- L13 class `MachineScreen` — The screen of both machines.
+- L17 record `Part` — A picture that shows a share of itself.
+- L18 `Part(name, x, y, width, height)`
+- L21 `shown(part, of)` — @param of 0 while there is nothing to show
+- L23 `fromBottom(g, left, top, part, of)`
+- L28 `fromTop(g, left, top, part, of)`
+- L36 `MachineScreen(menu, inventory, title)`
+- L41 `render(g, mouseX, mouseY, delta)`
+- L46 `renderBg(g, delta, mouseX, mouseY)`
+- L55 `renderTooltip(g, mouseX, mouseY)`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/ThirstBar.java`
@@ -298,6 +313,58 @@ Game tests: Nether, End and biome fallback.
 - L15 `netherIsSixtyAndDry(h)`
 - L27 `endIsCold(h)`
 - L37 `vanillaOverworldFollowsTheBiome(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/MachineGameTest.java`
+TODO: summary.
+<!-- auto -->
+- L42 class `MachineGameTest` — Spec section 7, machines.
+- L46 `place(h, block)`
+- L51 `run(e, ticks)`
+- L53 `bottle(q)`
+- L59 `water(h, e, gulps, q, what)`
+- L64 `craft(h, grid)`
+- L69 — boiler
+- L71 `boilerRecipe(h)` — ---- boiler
+- L78 `boilsPerGulp(h)`
+- L99 `coalDoesSixteen(h)`
+- L115 `boilerRefuses(h)`
+- L126 `swapLosesProgress(h)`
+- L142 `savedMidway(h)`
+- L156 `lavaGivesBucket(h)`
+- L167 `breakingDropsAll(h)`
+- L180 `boilerHoppers(h)`
+- L193 `boilerWarmsRoom(h)`
+- L206 — filterer
+- L208 `materials(e, count)` — ---- filterer Slots 1 to 3 with that many of each material.
+- L214 `left(e)`
+- L217 `filtererRecipe(h)`
+- L224 `filters(h)`
+- L246 `filtererNeedsEverything(h)`
+- L267 `filtererAccepts(h)`
+- L279 `rainNeedsOnlyFilter(h)`
+- L295 `filtererHoppers(h)`
+- L307 — screens
+- L308 `quickMove(p, s)` — ---- screens
+- L314 `open(h, p)` — Opens the machine by clicking the block.
+- L321 `menus(h)`
+- L349 `boilerMenu(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/MachineScenes.java`
+TODO: summary.
+<!-- auto -->
+- L28 class `MachineScenes` — The machine part of Scenes: recipes and fabrics of the pack, the way of the water, heat and cost.
+- L29 `MachineScenes()`
+- L34 `recipes(level)`
+- L43 `put(level, at, block)`
+- L48 `load(e, boiler)`
+- L56 `tick(e)`
+- L59 `chain(level, at)` — A bag of river water through both machines.
+- L78 `air(level, b, source)`
+- L85 `heat(level, at)`
+- L96 `cost(level, at)` — 100 working and 100 idle machines.
+- L110 `cost(machines, work)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/MaterialGameTest.java`
@@ -450,21 +517,21 @@ Unattended scene run on a real server: climates, depth, fire, rain, Nether time,
 - L48 `onInitialize()`
 - L56 `runAndStop(server)`
 - L66 `run(server)`
-- L101 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
-- L124 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
-- L144 `warmth(p, level, at, s)`
-- L151 `rainWaterFire(p, level, at)`
-- L169 `nether(p, server)`
-- L186 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L199 `find(level, wanted)`
-- L212 `go(p, level, at)`
-- L219 `cost(p, where)`
-- L236 `scanCost(level, at)`
-- L255 `scanCost(level, what, at, kind)`
-- L269 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
-- L282 `pinToFourThreads()`
-- L291 `round(v)`
-- L293 `log(s)`
+- L105 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L128 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
+- L148 `warmth(p, level, at, s)`
+- L155 `rainWaterFire(p, level, at)`
+- L173 `nether(p, server)`
+- L190 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L203 `find(level, wanted)`
+- L216 `go(p, level, at)`
+- L223 `cost(p, where)`
+- L240 `scanCost(level, at)`
+- L259 `scanCost(level, what, at, kind)`
+- L273 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
+- L286 `pinToFourThreads()`
+- L295 `round(v)`
+- L297 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
@@ -509,17 +576,25 @@ Losing water, stages, illness, saving, peaceful and creative.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Views.java`
 runViews: a client that takes screenshots of everything we draw and closes itself.
 <!-- auto -->
-- L29 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
-- L34 record `View` — @param setup runs on the server @param slot  hotbar slot whose item is used all the time, or -1
-- L35 `View(name, setup, items)`
-- L60 `run(p, commands)`
-- L64 `onInitializeClient()`
-- L71 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
-- L82 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
-- L87 `tick(mc)`
-- L115 class `Items` — Every container with its tooltip.
-- L116 `Items()`
-- L118 `render(g, mouseX, mouseY, delta)`
+- L39 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
+- L45 record `View` — @param setup  runs on the server @param slot   hotbar slot whose item is used all the time, or -1 @param cl...
+- L46 `View(name, setup, items)`
+- L48 `View(name, setup, items, slot, sneak)`
+- L50 `View(name, setup, client)`
+- L98 `machines(p, boiler, filterer)` — A clean platform with both machines in front of the player, facing that way.
+- L108 `at(p, from)`
+- L111 `filter(p)` — The filterer half way through a bag.
+- L120 `shiftClick(mc, hotbar)`
+- L126 `point(mc, slot)` — Puts the game's idea of the mouse on a slot, without moving the real one.
+- L133 `set(mc, field, value)`
+- L143 `run(p, commands)`
+- L147 `onInitializeClient()`
+- L154 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
+- L165 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
+- L170 `tick(mc)`
+- L201 class `Items` — Every container with its tooltip.
+- L202 `Items()`
+- L204 `render(g, mouseX, mouseY, delta)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/WaterGameTest.java`
@@ -561,6 +636,7 @@ Water use per climate, the pack's well and recipe clashes, part of Scenes.
 - L94 `water(level, parts, n)`
 - L98 `click(p, at, held)`
 - L107 `recipes(level)` — No pack recipe may take our patterns.
+- L112 `recipes(level, Item, grids)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/WaterSourcesGameTest.java`
@@ -593,9 +669,9 @@ Metadata of the test mod: lists the game test classes.
 ### `mod/src/main/java/com/equilibrium/mod/Equilibrium.java`
 Entry point: `id()`, `LOG`, registrations.
 <!-- auto -->
-- L19 class `Equilibrium` — Entry point: registers everything the server side needs.
-- L23 `id(path)`
-- L25 `onInitialize()`
+- L20 class `Equilibrium` — Entry point: registers everything the server side needs.
+- L24 `id(path)`
+- L26 `onInitialize()`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/climate/`
@@ -670,6 +746,153 @@ Debug command: get, set.
 - L75 `setWalls(source, p, v)`
 - L82 `describeRoom(p)`
 - L101 `describe(p)`
+<!-- /auto -->
+
+## `mod/src/main/java/com/equilibrium/mod/machine/`
+
+### `mod/src/main/java/com/equilibrium/mod/machine/BoilerBlock.java`
+TODO: summary.
+<!-- auto -->
+- L22 class `BoilerBlock` — A furnace in copper with a kettle on top.
+- L27 `BoilerBlock(p)`
+- L29 `codec()`
+- L31 `working()`
+- L33 `type()`
+- L35 `getShape(s, level, pos, c)`
+- L37 `animateTick(s, level, pos, random)`
+- L46 `spread(random)` — Somewhere over the water in the kettle.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/BoilerEntity.java`
+TODO: summary.
+<!-- auto -->
+- L15 class `BoilerEntity` — Boils dirty water.
+- L21 `BoilerEntity(pos, state)`
+- L24 `fuel()` — Ticks of fire left.
+- L26 `duration()`
+- L28 `power()`
+- L35 `light()`
+- L46 `finish()`
+- L48 `value(i)`
+- L50 `getSlotsForFace(side)`
+- L52 `loadAdditional(tag, registries)`
+- L58 `saveAdditional(tag, registries)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/FiltererBlock.java`
+TODO: summary.
+<!-- auto -->
+- L21 class `FiltererBlock` — A tub over a basin.
+- L28 `FiltererBlock(p)`
+- L30 `codec()`
+- L32 `working()`
+- L34 `type()`
+- L36 `getShape(s, level, pos, c)`
+- L38 `animateTick(s, level, pos, random)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/FiltererEntity.java`
+TODO: summary.
+<!-- auto -->
+- L10 class `FiltererEntity` — Cleans boiled water with sand, coal and fabric, which are used up only at the end.
+- L14 `FiltererEntity(pos, state)`
+- L16 `duration()`
+- L21 `finish()`
+- L26 `getSlotsForFace(side)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/Machine.java`
+TODO: summary.
+<!-- auto -->
+- L14 enum `Machine` — The two machines: where their slots are on the screen and what fits in them.
+- L16 `BOILER("water_boiler", 4, {{80, 17}, {80, 53}})` — Slot 1: fuel.
+- L17 `accepts(slot, s)`
+- L20 `FILTERER("water_filterer", 2, {{80, 53}, {53, ...)` — Slots 1 to 3: sand, block of coal, fabric.
+- L21 `accepts(slot, s)`
+- L37 `Machine(id, data, slots)`
+- L44 `id()` — Its name in the registries and asset files.
+- L46 `slots()`
+- L48 `x(slot)`
+- L50 `y(slot)`
+- L53 `data()` — How many numbers the screen needs.
+- L56 `accepts(slot, s)` — Whether that may be put there.
+- L58 `holds(s, q)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/MachineBlock.java`
+TODO: summary.
+<!-- auto -->
+- L27 class `MachineBlock` — What both machine blocks share: facing the player, opening the screen, dropping what is inside.
+- L30 `MachineBlock(p)`
+- L36 `working()` — True while the machine does something.
+- L38 `type()`
+- L40 `createBlockStateDefinition(StateDefinition.Builder<Block, b)`
+- L42 `getStateForPlacement(c)`
+- L44 `rotate(s, r)`
+- L46 `mirror(s, m)`
+- L48 `getRenderShape(s)`
+- L50 `isPathfindable(s, type)`
+- L52 `newBlockEntity(pos, s)`
+- L54 `getTicker(level, s, t)`
+- L58 `useWithoutItem(s, level, pos, p, hit)`
+- L63 `onRemove(s, level, pos, now, moved)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/MachineEntity.java`
+TODO: summary.
+<!-- auto -->
+- L22 class `MachineEntity` — What both machines share: slots, progress, hoppers, saving.
+- L31 `get(i)`
+- L33 `set(i, value)`
+- L35 `getCount()`
+- L38 `MachineEntity(type, pos, state, machine)`
+- L45 `duration()` — Ticks of work for what is inside, 0 if there is nothing to do.
+- L48 `power()` — Uses up what a tick of work needs.
+- L51 `finish()` — Changes the water in slot 0.
+- L53 `value(i)`
+- L55 `progress()`
+- L57 `tick(level, pos, state, e)`
+- L72 — slots
+- L73 `setItem(slot, s)` — ---- slots
+- L78 `canPlaceItem(slot, s)`
+- L80 `canPlaceItemThroughFace(slot, s, side)`
+- L83 `canTakeItemThroughFace(slot, s, side)` — Only what is finished, and empty buckets.
+- L85 `getContainerSize()`
+- L87 `getItems()`
+- L89 `setItems(to)`
+- L91 — screen
+- L92 `getDefaultName()` — ---- screen
+- L94 `createMenu(id, inv)`
+- L96 — saving
+- L97 `loadAdditional(tag, registries)` — ---- saving
+- L104 `saveAdditional(tag, registries)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/MachineMenu.java`
+TODO: summary.
+<!-- auto -->
+- L14 class `MachineMenu` — The screen's server side, for both machines.
+- L22 `MachineMenu(machine, id, inv)` — On the client: filled by the server.
+- L24 `MachineMenu(machine, id, inv, container, data)`
+- L35 class `MachineSlot`
+- L36 `MachineSlot(i)`
+- L38 `mayPlace(s)`
+- L40 `getMaxStackSize()`
+- L44 `data(i)` — See Machine for what the numbers are.
+- L46 `stillValid(p)`
+- L48 `quickMoveStack(p, index)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/machine/ModBlocks.java`
+TODO: summary.
+<!-- auto -->
+- L20 class `ModBlocks` — The mod's blocks, with their items, entities and menus.
+- L21 `ModBlocks()`
+- L34 `block(m, block)`
+- L40 `entity(m, of, block)`
+- L44 `registerMenu(m)`
+- L48 `menu(m)`
+- L55 `register()`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/mixin/`
@@ -1086,3 +1309,11 @@ Server mixins: ServerLevelMixin.
 
 ### `mod/src/main/resources/fabric.mod.json`
 Mod metadata and entry points.
+
+## `mod/src/main/resources/assets/equilibrium/blockstates/`
+
+### `mod/src/main/resources/assets/equilibrium/blockstates/water_boiler.json`
+TODO: summary.
+
+### `mod/src/main/resources/assets/equilibrium/blockstates/water_filterer.json`
+TODO: summary.

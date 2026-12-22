@@ -2,7 +2,12 @@ package com.equilibrium.mod.machine;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -28,4 +33,15 @@ public final class BoilerBlock extends MachineBlock {
     @Override protected BlockEntityType<BoilerEntity> type() { return ModBlocks.BOILER_ENTITY; }
 
     @Override protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext c) { return SHAPE; }
+
+    @Override public void animateTick(BlockState s, Level level, BlockPos pos, RandomSource random) {
+        if (!s.getValue(LIT)) return;
+        double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
+        level.addParticle(ParticleTypes.WHITE_SMOKE, x + spread(random), y + 1, z + spread(random), 0, 0.04, 0);
+        if (random.nextInt(10) == 0) level.playLocalSound(x, y, z, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1, 1, false);
+        if (random.nextInt(20) == 0) level.playLocalSound(x, y, z, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.4F, 1, false);
+    }
+
+    /** Somewhere over the water in the kettle. */
+    private static double spread(RandomSource random) { return (random.nextDouble() - 0.5) * 0.4; }
 }

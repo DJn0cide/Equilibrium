@@ -22,27 +22,27 @@ public final class ModBlocks {
 
     private static final int FURNACE_LIGHT = 13;
 
-    public static final BoilerBlock BOILER = block("water_boiler", new BoilerBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FURNACE).noOcclusion()
+    public static final BoilerBlock BOILER = block(Machine.BOILER, new BoilerBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FURNACE).noOcclusion()
             .lightLevel(s -> s.getValue(BoilerBlock.LIT) ? FURNACE_LIGHT : 0)));
-    public static final BlockEntityType<BoilerEntity> BOILER_ENTITY = entity("water_boiler", BoilerEntity::new, BOILER);
-    public static final MenuType<MachineMenu> BOILER_MENU = menu("water_boiler", Machine.BOILER);
+    public static final BlockEntityType<BoilerEntity> BOILER_ENTITY = entity(Machine.BOILER, BoilerEntity::new, BOILER);
+    public static final MenuType<MachineMenu> BOILER_MENU = registerMenu(Machine.BOILER);
 
-    public static final FiltererBlock FILTERER = block("water_filterer", new FiltererBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.COPPER).noOcclusion()));
-    public static final BlockEntityType<FiltererEntity> FILTERER_ENTITY = entity("water_filterer", FiltererEntity::new, FILTERER);
-    public static final MenuType<MachineMenu> FILTERER_MENU = menu("water_filterer", Machine.FILTERER);
+    public static final FiltererBlock FILTERER = block(Machine.FILTERER, new FiltererBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.COPPER).noOcclusion()));
+    public static final BlockEntityType<FiltererEntity> FILTERER_ENTITY = entity(Machine.FILTERER, FiltererEntity::new, FILTERER);
+    public static final MenuType<MachineMenu> FILTERER_MENU = registerMenu(Machine.FILTERER);
 
-    private static <B extends Block> B block(String name, B block) {
-        Registry.register(BuiltInRegistries.BLOCK, Equilibrium.id(name), block);
-        Registry.register(BuiltInRegistries.ITEM, Equilibrium.id(name), new BlockItem(block, new Item.Properties()));
+    private static <B extends Block> B block(Machine m, B block) {
+        Registry.register(BuiltInRegistries.BLOCK, Equilibrium.id(m.id()), block);
+        Registry.register(BuiltInRegistries.ITEM, Equilibrium.id(m.id()), new BlockItem(block, new Item.Properties()));
         return block;
     }
 
-    private static <E extends MachineEntity> BlockEntityType<E> entity(String name, BlockEntityType.BlockEntitySupplier<E> of, Block block) {
-        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Equilibrium.id(name), BlockEntityType.Builder.of(of, block).build(null));
+    private static <E extends MachineEntity> BlockEntityType<E> entity(Machine m, BlockEntityType.BlockEntitySupplier<E> of, Block block) {
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Equilibrium.id(m.id()), BlockEntityType.Builder.of(of, block).build(null));
     }
 
-    private static MenuType<MachineMenu> menu(String name, Machine machine) {
-        return Registry.register(BuiltInRegistries.MENU, Equilibrium.id(name), new MenuType<>((id, inv) -> new MachineMenu(machine, id, inv), FeatureFlags.VANILLA_SET));
+    private static MenuType<MachineMenu> registerMenu(Machine m) {
+        return Registry.register(BuiltInRegistries.MENU, Equilibrium.id(m.id()), new MenuType<>((id, inv) -> new MachineMenu(m, id, inv), FeatureFlags.VANILLA_SET));
     }
 
     static MenuType<MachineMenu> menu(Machine m) {

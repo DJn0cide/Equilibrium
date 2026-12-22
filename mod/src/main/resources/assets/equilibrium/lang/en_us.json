@@ -18,5 +18,11 @@
   "tooltip.equilibrium.salty": "Makes you thirstier",
   "message.equilibrium.worse_water": "This water is worse than what you carry. Sneak to mix it in.",
   "block.equilibrium.water_boiler": "Water Boiler",
-  "block.equilibrium.water_filterer": "Water Filterer"
+  "block.equilibrium.water_filterer": "Water Filterer",
+  "gui.equilibrium.water_boiler.slot0": "Dirty water, in anything you can drink from",
+  "gui.equilibrium.water_boiler.slot1": "Fuel",
+  "gui.equilibrium.water_filterer.slot0": "Boiled water, rain or well water",
+  "gui.equilibrium.water_filterer.slot1": "Sand",
+  "gui.equilibrium.water_filterer.slot2": "Block of coal",
+  "gui.equilibrium.water_filterer.slot3": "Wool or linen"
 }

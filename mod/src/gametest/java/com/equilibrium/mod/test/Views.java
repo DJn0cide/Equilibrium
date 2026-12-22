@@ -2,6 +2,11 @@ package com.equilibrium.mod.test;
 
 import com.equilibrium.core.WaterQuality;
 import com.equilibrium.mod.Equilibrium;
+import com.equilibrium.mod.machine.BoilerEntity;
+import com.equilibrium.mod.machine.FiltererEntity;
+import com.equilibrium.mod.machine.MachineEntity;
+import com.equilibrium.mod.machine.MachineMenu;
+import com.equilibrium.mod.machine.ModBlocks;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.water.ModItems;
 import com.equilibrium.mod.water.Water;
@@ -11,35 +16,47 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** Screenshots of everything the mod draws, in a copy of the scenes world: {@code ./gradlew :mod:runViews -PwithGeoforge}. Closes itself. */
 public final class Views implements ClientModInitializer {
     /**
-     * @param setup runs on the server
-     * @param slot  hotbar slot whose item is used all the time, or -1
+     * @param setup  runs on the server
+     * @param slot   hotbar slot whose item is used all the time, or -1
+     * @param client runs on the client a second later
      */
-    private record View(String name, Consumer<ServerPlayer> setup, boolean items, int slot, boolean sneak) {
+    private record View(String name, Consumer<ServerPlayer> setup, boolean items, int slot, boolean sneak, Consumer<Minecraft> client) {
         View(String name, Consumer<ServerPlayer> setup, boolean items) { this(name, setup, items, -1, false); }
+
+        View(String name, Consumer<ServerPlayer> setup, boolean items, int slot, boolean sneak) { this(name, setup, items, slot, sneak, null); }
+
+        View(String name, Consumer<ServerPlayer> setup, Consumer<Minecraft> client) { this(name, setup, false, -1, false, client); }
     }
 
-    private static final int LOADING = 200, WAIT = 50;
+    private static final int LOADING = 200, WAIT = 50, CLIENT = 20;
+    /** From the middle of the platform. */
+    private static final BlockPos BOILER = new BlockPos(-1, 250, 2), FILTERER = new BlockPos(1, 250, 2);
     private static final List<ItemStack> ITEMS = List.of(new ItemStack(ModItems.WATERSKIN), WaterGameTest.skin(ModItems.WATERSKIN, 5, WaterQuality.DIRTY), new ItemStack(ModItems.BIG_WATERSKIN),
             WaterGameTest.skin(ModItems.BIG_WATERSKIN, 9, WaterQuality.BOILED), new ItemStack(ModItems.WATER_BAG), WaterGameTest.skin(ModItems.WATER_BAG, 30, WaterQuality.CLEAN),
             WaterGameTest.skin(ModItems.WATERSKIN, 2, WaterQuality.SALTY), WaterGameTest.bottle());
-    private static final List<View> VIEWS = List.of(
+    private static final List<View> VIEWS = Stream.of(
             new View("full", p -> {
                 run(p, "gamemode survival", "effect clear @s", "fill ~-4 249 ~-4 ~4 249 ~4 minecraft:stone", "tp @s ~ 250 ~ 0 0", "time set 6000", "weather clear", "equilibrium set thirst 20", "equilibrium set body 37");
                 for (int i = 0; i < ITEMS.size(); i++) p.getInventory().setItem(i, ITEMS.get(i).copy());
@@ -53,9 +70,75 @@ public final class Views implements ClientModInitializer {
             new View("drink-by-hand", p -> run(p, "fill ~-4 249 ~-4 ~4 249 ~4 minecraft:stone", "fill ~-4 250 ~-4 ~4 250 ~4 minecraft:stone", "execute align xz positioned ~0.5 250 ~0.5 run tp @s ~ ~ ~ 0 90", "setblock ~ 250 ~ minecraft:water", "equilibrium set thirst 4"), false, 8, true),
             new View("drink-from-bag", p -> run(p, "setblock ~ 250 ~ minecraft:air", "effect clear @s", "equilibrium set thirst 4"), false, 5, false),
             new View("fill-at-cauldron", p -> run(p, "setblock ~ 249 ~ minecraft:water_cauldron[level=3]", "tp @s ~ 250 ~ 0 90", "equilibrium set thirst 20"), false, 2, false),
-            new View("fill-at-water", p -> run(p, "setblock ~ 249 ~ minecraft:stone", "setblock ~ 250 ~ minecraft:water", "tp @s ~ 250 ~ 0 90"), false, 0, false));
+            new View("fill-at-water", p -> run(p, "setblock ~ 249 ~ minecraft:stone", "setblock ~ 250 ~ minecraft:water", "tp @s ~ 250 ~ 0 90"), false, 0, false),
+            new View("machines-idle", p -> machines(p, "north", "north"), false),
+            new View("machines-working", p -> {
+                machines(p, "north", "north");
+                BoilerEntity b = at(p, BOILER);
+                b.setItem(0, WaterGameTest.skin(ModItems.WATER_BAG, 30, WaterQuality.DIRTY));
+                b.setItem(1, new ItemStack(net.minecraft.world.item.Items.COAL));
+                filter(p);
+            }, false),
+            new View("machines-turned", p -> machines(p, "east", "south"), false),
+            // screens with real clicks: shift-click from the hotbar, pointing at a slot
+            new View("boiler-empty", p -> { machines(p, "north", "north"); p.openMenu(Views.<BoilerEntity>at(p, BOILER)); }, mc -> point(mc, 0)),
+            new View("boiler-working", p -> {
+                machines(p, "north", "north");
+                p.getInventory().setItem(0, WaterGameTest.bottle());
+                p.getInventory().setItem(1, new ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 5));
+                p.openMenu(Views.<BoilerEntity>at(p, BOILER));
+            }, mc -> { shiftClick(mc, 0); shiftClick(mc, 1); }),
+            new View("filterer-empty", p -> { machines(p, "north", "north"); p.openMenu(Views.<FiltererEntity>at(p, FILTERER)); }, mc -> { shiftClick(mc, 1); point(mc, 3); }),
+            new View("filterer-working", p -> { machines(p, "north", "north"); filter(p); p.openMenu(Views.<FiltererEntity>at(p, FILTERER)); }, mc -> {}))
+            .filter(v -> System.getenv("EQ_VIEWS") == null || v.name.matches(System.getenv("EQ_VIEWS"))).toList();
 
     private static int ticks, view;
+
+    /** A clean platform with both machines in front of the player, facing that way. */
+    private static void machines(ServerPlayer p, String boiler, String filterer) {
+        p.closeContainer();
+        run(p, "gamemode survival", "effect clear @s", "time set 6000", "weather clear", "equilibrium set thirst 20", "equilibrium set body 37", "execute align xz positioned ~0.5 250 ~0.5 run tp @s ~ 250 ~ 0 35");
+        run(p, "fill ~-4 249 ~-4 ~4 249 ~4 minecraft:stone", "fill ~-4 250 ~-4 ~4 253 ~4 minecraft:air", "setblock ~-1 250 ~2 equilibrium:water_boiler[facing=" + boiler + "]", "setblock ~1 250 ~2 equilibrium:water_filterer[facing=" + filterer + "]");
+        for (int i = 0; i < ITEMS.size(); i++) p.getInventory().setItem(i, ITEMS.get(i).copy());
+        p.getInventory().setItem(7, new ItemStack(ModBlocks.BOILER));
+        p.getInventory().setItem(8, new ItemStack(ModBlocks.FILTERER));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends MachineEntity> E at(ServerPlayer p, BlockPos from) { return (E) p.level().getBlockEntity(from.offset(p.getBlockX(), 0, p.getBlockZ())); }
+
+    /** The filterer half way through a bag. */
+    private static void filter(ServerPlayer p) {
+        FiltererEntity f = at(p, FILTERER);
+        f.setItem(0, WaterGameTest.skin(ModItems.WATER_BAG, 30, WaterQuality.BOILED));
+        f.setItem(1, new ItemStack(net.minecraft.world.item.Items.SAND, 3));
+        f.setItem(2, new ItemStack(net.minecraft.world.item.Items.COAL_BLOCK, 2));
+        f.setItem(3, new ItemStack(net.minecraft.world.item.Items.WHITE_WOOL, 5));
+        run(p, "data merge block ~1 250 ~2 {progress:600}");
+    }
+
+    private static void shiftClick(Minecraft mc, int hotbar) {
+        MachineMenu m = (MachineMenu) mc.player.containerMenu;
+        mc.gameMode.handleInventoryMouseClick(m.containerId, m.machine.slots() + 27 + hotbar, 0, ClickType.QUICK_MOVE, mc.player);
+    }
+
+    /** Puts the game's idea of the mouse on a slot, without moving the real one. */
+    private static void point(Minecraft mc, int slot) {
+        Slot s = mc.player.containerMenu.getSlot(slot);
+        double scale = mc.getWindow().getGuiScale();
+        set(mc, "xpos", scale * ((mc.screen.width - 176) / 2 + s.x + 8));
+        set(mc, "ypos", scale * ((mc.screen.height - 166) / 2 + s.y + 8));
+    }
+
+    private static void set(Minecraft mc, String field, double value) {
+        try {
+            var f = MouseHandler.class.getDeclaredField(field);
+            f.setAccessible(true);
+            f.setDouble(mc.mouseHandler, value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     private static void run(ServerPlayer p, String... commands) {
         for (String c : commands) p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(), c);
@@ -101,12 +184,15 @@ public final class Views implements ClientModInitializer {
             mc.getSingleplayerServer().execute(() -> v.setup.accept(p));
             mc.gui.getChat().clearMessages(true);
             mc.setScreen(v.items ? new Items() : null);
+        } else if (t % WAIT == CLIENT && now.client != null) {
+            now.client.accept(mc);
         } else if (t % WAIT == WAIT - 1) {
             mc.gui.getChat().clearMessages(true);
             ServerPlayer p = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
             if (!p.isAlive()) { Equilibrium.LOG.error("VIEW {}: the player is dead", now.name); mc.stop(); return; }
             ItemStack held = p.getMainHandItem();
             Equilibrium.LOG.info("VIEW {}: thirst server {} client {}, holding {} with {} gulps of {}", now.name, PlayerState.of(p).thirst(), PlayerState.of(mc.player).thirst(), held, Water.gulps(held), Water.quality(held));
+            if (p.containerMenu instanceof MachineMenu m) Equilibrium.LOG.info("VIEW {}: slots {}, client {}, progress {} of {}", now.name, m.getItems().subList(0, m.machine.slots()), mc.player.containerMenu.getItems().subList(0, m.machine.slots()), m.data(0), m.data(1));
             Screenshot.grab(mc.gameDirectory, "eq-" + VIEWS.get(view++).name + ".png", mc.getMainRenderTarget(), c -> Equilibrium.LOG.info("VIEW {}", c.getString()));
         }
     }

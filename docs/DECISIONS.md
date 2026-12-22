@@ -14,6 +14,7 @@ One line each. Don't reopen one without new facts. Design choices and their alte
 | 2026-12-22 | Water: raw 25%, boiled or from a clean source 5%, then filtered 0%, rolled per gulp; three leather containers; boiler and filterer are the only machines | user |
 | 2026-12-22 | Six plans instead of five: the machines get their own (4), food and armour move to 5, display and balance to 6; a simple thirst bar comes with thirst (3) | thirst can kill, so it must be visible from the start |
 | 2026-12-22 | Built in one session without subagents, step by step | user |
+| 2026-12-22 | Machines: models in `docs/design/` from vanilla textures; the boiler's fire burns only while there is water to boil; hoppers take only finished containers; empty slots say what they want, as the pack has no recipe viewer | models and plan approved by the user |
 
 ## Early checks (plan 1, task 7, 2026-12-22)
 | Question | Finding | Consequence |
