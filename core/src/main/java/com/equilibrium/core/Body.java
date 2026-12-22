@@ -5,7 +5,9 @@ public final class Body {
     private Body() {}
 
     public static final double NORMAL = 37;
-    static final double SUN = 4, WET_CHILL = 12, ICE_COOLING = 3;
+    static final double SUN = 4, WET_CHILL = 12;
+    /** degC off felt temperature per lining of blue ice. */
+    public static final double ICE_COOLING = 3;
     static final double COMFORT_LOW = 10, COMFORT_HIGH = 27, LOW_PER_INSULATION = 1.5, HIGH_PER_INSULATION = 0.5, SWEAT = 8;
     static final double PER_DEGREE_COLD = 0.2, PER_DEGREE_HOT = 0.25;
     /** Air above which nothing protects for good where there is a hot floor. */

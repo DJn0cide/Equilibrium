@@ -4,6 +4,7 @@ import com.equilibrium.mod.climate.Climates;
 import com.equilibrium.mod.command.EquilibriumCommand;
 import com.equilibrium.mod.item.ClothingKinds;
 import com.equilibrium.mod.item.FoodKinds;
+import com.equilibrium.mod.item.Linings;
 import com.equilibrium.mod.machine.ModBlocks;
 import com.equilibrium.mod.net.DrinkPayload;
 import com.equilibrium.mod.net.KindsPayload;
@@ -32,6 +33,7 @@ public final class Equilibrium implements ModInitializer {
         Rooms.register();
         FoodKinds.register();
         ClothingKinds.register();
+        Linings.register();
         Sickness.register();
         PlayerState.register();
         StatePayload.register();

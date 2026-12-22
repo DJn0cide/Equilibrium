@@ -13,13 +13,22 @@ public final class Wearing {
 
     public static Clothing of(Player p) {
         double insulation = 0, breathability = 0;
+        int ice = 0;
         for (EquipmentSlot slot : SLOTS) {
-            ClothingValue v = value(p.getItemBySlot(slot));
+            ItemStack s = p.getItemBySlot(slot);
+            ClothingValue v = value(s);
+            Lining l = Linings.of(s);
+            if (l != null && l.ice()) ice++;
             insulation += v.insulation();
             breathability += v.breathability();
         }
-        return new Clothing(insulation, breathability, 0);
+        return new Clothing(insulation, breathability, ice);
     }
 
-    public static ClothingValue value(ItemStack s) { return ClothingKinds.of(s); }
+    /** One piece with its lining. */
+    public static ClothingValue value(ItemStack s) {
+        ClothingValue v = ClothingKinds.of(s);
+        Lining l = Linings.of(s);
+        return l == null ? v : new ClothingValue(Math.max(0, v.insulation() + l.insulation()), Math.max(0, v.breathability() + l.breathability()));
+    }
 }

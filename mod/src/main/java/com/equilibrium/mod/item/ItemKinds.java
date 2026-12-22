@@ -85,7 +85,7 @@ public final class ItemKinds<T> {
         for (Item item : BuiltInRegistries.ITEM) {
             T v = byId.get(BuiltInRegistries.ITEM.getKey(item));
             if (v == null) v = tagged(item);
-            if (v == null && item instanceof ArmorItem a) v = a.getMaterial().unwrapKey().map(ResourceKey::location).map(byMaterial::get).orElse(null);
+            if (v == null && ClothingKinds.isArmour(item) && item instanceof ArmorItem a) v = a.getMaterial().unwrapKey().map(ResourceKey::location).map(byMaterial::get).orElse(null);
             if (v != null) out.put(item, v);
         }
         return out;
