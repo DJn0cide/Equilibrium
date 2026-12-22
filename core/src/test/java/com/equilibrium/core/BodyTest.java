@@ -10,7 +10,7 @@ class BodyTest {
     static final Clothing LEATHER_WOOL = new Clothing(12, 3, 0), IRON = new Clothing(0, 0, 0);
 
     static double target(double air, boolean sun, double wet, double hum, Clothing c, boolean hydrated) {
-        return Body.target(Body.felt(air, sun, 0, wet, hum, c), c, hum, hydrated, Double.NaN);
+        return Body.target(Body.felt(air, sun, 0, wet, hum, c), c, hum, hydrated, air, Double.NaN);
     }
 
     @Test void winterNight() {
@@ -36,7 +36,7 @@ class BodyTest {
 
     /** Minutes from 37 to damage in the Nether (60 degC, humidity 0, hot floor 41.5). */
     static double netherMinutes(Clothing c) {
-        double t = Body.target(Body.felt(60, false, 0, 0, 0, c), c, 0, true, 41.5), b = 37, m = 0;
+        double t = Body.target(Body.felt(60, false, 0, 0, 0, c), c, 0, true, 60, 41.5), b = 37, m = 0;
         while (b <= 40.5 && m < 1000) { b = Body.step(b, t, 1 / 60.0, c, false); m += 1 / 60.0; }
         return m;
     }
@@ -51,6 +51,14 @@ class BodyTest {
     @Test void noClothingMakesTheNetherLivable() {
         for (int ins = 0; ins <= 28; ins += 4) for (int br = 0; br <= 8; br += 2) for (int ice = 0; ice <= 4; ice++)
             assertTrue(netherMinutes(new Clothing(ins, br, ice)) < 30, ins + "/" + br + "/" + ice);
+    }
+
+    /** The Nether kills whatever you wear, but not in a cooled room. */
+    @Test void hotFloorNeedsHotAir() {
+        Clothing ice = new Clothing(0, 0, 4);
+        assertTrue(Body.target(Body.felt(60, false, 0, 0, 0, ice), ice, 0, true, 60, 41.5) >= 41.5);
+        assertTrue(Body.target(20, ice, 0, true, 40.1, 41.5) >= 41.5);
+        assertEquals(37, Body.target(22, Clothing.NONE, 0, true, 22, 41.5), 1e-9);
     }
 
     @Test void iceSlowsWarmingOnly() {

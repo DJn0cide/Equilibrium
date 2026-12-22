@@ -98,6 +98,9 @@ public final class RoomScan {
 
     public List<Source> sources() { return sources; }
 
+    /** Whether a source at that position heats or cools this room. */
+    public boolean hasSource(BlockPos p) { return found.containsKey(p.asLong()); }
+
     private Kind spread() {
         BlockState first = state(start);
         if (unloaded) return Kind.UNLOADED;

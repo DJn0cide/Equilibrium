@@ -8,18 +8,26 @@ import com.equilibrium.core.Body;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Surroundings;
+import com.equilibrium.mod.room.Room;
+import com.equilibrium.mod.room.RoomScan;
+import com.equilibrium.mod.room.RoomShape;
+import com.equilibrium.mod.room.Rooms;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Debug command: {@code /equilibrium get [player]} and {@code /equilibrium set body|wetness <value> [player]}. */
+/** Debug command: {@code /equilibrium get|room [player]} and {@code /equilibrium set body|wetness|walls <value> [player]}. */
 public final class EquilibriumCommand {
     private EquilibriumCommand() {}
 
@@ -27,7 +35,13 @@ public final class EquilibriumCommand {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(literal("equilibrium").requires(s -> s.hasPermission(2))
                 .then(literal("get").executes(c -> get(c.getSource(), c.getSource().getPlayerOrException()))
                         .then(argument("player", EntityArgument.player()).executes(c -> get(c.getSource(), EntityArgument.getPlayer(c, "player")))))
+                .then(literal("room").executes(c -> room(c.getSource(), c.getSource().getPlayerOrException()))
+                        .then(argument("player", EntityArgument.player()).executes(c -> room(c.getSource(), EntityArgument.getPlayer(c, "player")))))
                 .then(literal("set")
+                        .then(literal("walls").then(argument("value", DoubleArgumentType.doubleArg(-60, 200))
+                                .executes(c -> setWalls(c.getSource(), c.getSource().getPlayerOrException(), DoubleArgumentType.getDouble(c, "value")))
+                                .then(argument("player", EntityArgument.player())
+                                        .executes(c -> setWalls(c.getSource(), EntityArgument.getPlayer(c, "player"), DoubleArgumentType.getDouble(c, "value"))))))
                         .then(value("body", PlayerState.MIN_BODY, PlayerState.MAX_BODY, PlayerState::setBody))
                         .then(value("wetness", 0, 1, PlayerState::setWetness)))));
     }
@@ -48,6 +62,37 @@ public final class EquilibriumCommand {
     private static int get(CommandSourceStack source, ServerPlayer p) {
         source.sendSuccess(() -> Component.literal(describe(p)), false);
         return 1;
+    }
+
+    private static int room(CommandSourceStack source, ServerPlayer p) {
+        source.sendSuccess(() -> Component.literal(describeRoom(p)), false);
+        return 1;
+    }
+
+    private static int setWalls(CommandSourceStack source, ServerPlayer p, double v) {
+        Room r = Rooms.of(p.serverLevel()).at(p);
+        if (r == null) { source.sendFailure(Component.literal("Not in a room")); return 0; }
+        r.setWalls(v);
+        return room(source, p);
+    }
+
+    public static String describeRoom(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Room r = Rooms.of(level).at(p);
+        if (r == null) {
+            BlockPos eye = BlockPos.containing(p.getEyePosition());
+            RoomScan s = RoomScan.of(level, eye);
+            return "no room: " + s.kind().name().toLowerCase(Locale.ROOT).replace('_', ' ') + (s.kind() == RoomScan.Kind.ROOM ? ", just found; try again in a second" : "");
+        }
+        RoomScan s = r.scan();
+        RoomShape a = s.shape();
+        Map<String, Integer> sources = new TreeMap<>();
+        for (RoomScan.Source x : s.sources()) sources.merge(x.type().id().getPath() + (r.burns(level, x) ? "" : " (out)"), 1, Integer::sum);
+        double u = a.wallOut();
+        for (RoomScan.Link l : s.links()) u += l.u();
+        for (RoomScan.Door d : s.doors()) u += d.u();
+        return String.format(Locale.ROOT, "room of %d blocks, %d wall faces (%d ground, the others let through %.2f on average), mean c %.1f, %d openings, door blocks %d of %d open%nsources %s%nwalls %.1f C, air %.1f, outside %.1f",
+                a.cells(), a.faces(), a.ground(), u / Math.max(1, a.faces() - a.ground()), a.heat() / Math.max(1, a.faces()), a.openings(), r.openDoors(level), s.doors().size(), sources, r.walls(), r.air(), r.outside());
     }
 
     public static String describe(ServerPlayer p) {

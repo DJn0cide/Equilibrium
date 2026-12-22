@@ -8,6 +8,8 @@ public final class Body {
     static final double SUN = 4, WET_CHILL = 12, ICE_COOLING = 3;
     static final double COMFORT_LOW = 10, COMFORT_HIGH = 27, LOW_PER_INSULATION = 1.5, HIGH_PER_INSULATION = 0.5, SWEAT = 8;
     static final double PER_DEGREE_COLD = 0.2, PER_DEGREE_HOT = 0.25;
+    /** Air above which nothing protects for good where there is a hot floor. */
+    public static final double HOT_FLOOR_AIR = 40;
     static final double MINUTES = 4, MINUTES_IN_WATER = 1, ICE_SLOWDOWN = 0.75;
 
     /** From coldest to hottest. */
@@ -29,13 +31,14 @@ public final class Body {
     /**
      * The body temperature these conditions lead to.
      *
-     * @param hotFloor lowest possible result where nothing protects for good (the Nether), or NaN
+     * @param air      degC around the player
+     * @param hotFloor lowest possible result in air above {@link #HOT_FLOOR_AIR} (the Nether), or NaN
      */
-    public static double target(double felt, Clothing c, double humidity, boolean hydrated, double hotFloor) {
+    public static double target(double felt, Clothing c, double humidity, boolean hydrated, double air, double hotFloor) {
         double low = comfortLow(c), high = comfortHigh(c, humidity, hydrated), t = NORMAL;
         if (felt < low) t = NORMAL - PER_DEGREE_COLD * (low - felt);
         else if (felt > high) t = NORMAL + PER_DEGREE_HOT * (felt - high);
-        return Double.isNaN(hotFloor) ? t : Math.max(t, hotFloor);
+        return Double.isNaN(hotFloor) || air <= HOT_FLOOR_AIR ? t : Math.max(t, hotFloor);
     }
 
     /** Body temperature after that many real minutes. Blue ice slows overheating, never recovery. */

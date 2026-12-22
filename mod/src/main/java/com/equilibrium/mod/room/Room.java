@@ -124,7 +124,13 @@ public final class Room {
         return new Conditions(a.openings(out, rock), a.losses(out, out + o.sunOnWalls(), rock, scan.shape()), fires, coolers);
     }
 
-    private static boolean burns(ServerLevel level, RoomScan.Source s) {
+    public int openDoors(ServerLevel level) {
+        int n = 0;
+        for (RoomScan.Door d : scan.doors()) { BlockState s = loaded(level, d.pos()); if (s != null && Doors.isOpen(s)) n++; }
+        return n;
+    }
+
+    public boolean burns(ServerLevel level, RoomScan.Source s) {
         for (int i = 0; i < s.blocks().size(); i++) {
             BlockState b = loaded(level, s.blocks().getLong(i));
             if (b != null && HeatSources.burning(b)) return true;

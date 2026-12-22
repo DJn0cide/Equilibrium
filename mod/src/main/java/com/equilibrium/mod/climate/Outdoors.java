@@ -36,6 +36,9 @@ public record Outdoors(Climate climate, int y, double hour, boolean raining, boo
 
     public double humidity() { return Air.humidity(climate.humidity(), raining); }
 
+    /** The same without rain. */
+    public double dryHumidity() { return climate.humidity(); }
+
     public boolean sunUp() { return clear && hour > 6 && hour < 18; }
 
     /** What the sun adds to outer walls. */

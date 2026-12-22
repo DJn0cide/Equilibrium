@@ -117,7 +117,7 @@ public final class Rooms {
     private Live find(BlockPos eye, Seen seen, long now) {
         Live l = cells.get(eye.asLong());
         if (l != null && (!l.changed || now - l.scanned < CHANGED)) return l;
-        if (l == null && now < seen.wait) return null;
+        if (now < seen.wait) return l != null ? l : beside(eye, seen.last);
         RoomScan s = scan(eye);
         if (s == null) return l != null ? l : beside(eye, seen.last);
         switch (s.kind()) {

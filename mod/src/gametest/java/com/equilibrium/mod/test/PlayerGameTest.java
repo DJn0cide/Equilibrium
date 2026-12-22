@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 public final class PlayerGameTest implements FabricGameTest {
     /** Surroundings with a given air temperature, nothing else going on. */
     private static Surroundings air(double t, double hotFloor) {
-        return new Surroundings(new Climate(t, t, 0.5, -400, -495), t, 0.5, false, false, false, 0, hotFloor);
+        return new Surroundings(new Climate(t, t, 0.5, -400, -495), t, 0.5, false, false, false, 0, hotFloor, null);
     }
 
     private static boolean slowed(ServerPlayer p) { return p.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(StageEffects.MODIFIER); }
@@ -147,7 +147,7 @@ public final class PlayerGameTest implements FabricGameTest {
         h.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE, batch = "time")
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, batch = "time")
     public void timeSkipDoesNotMoveBody(GameTestHelper h) {
         ServerPlayer p = TestPlayers.join(h, GameType.SURVIVAL);
         long day = h.getLevel().getDayTime();
