@@ -16,12 +16,15 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -63,6 +66,7 @@ public final class Scenes implements ModInitializer {
             go(p, level, temperate.atY(y));
             log("depth y " + y + ": " + EquilibriumCommand.describe(p));
         }
+        packFires(p, level, temperate);
         rainWaterFire(p, level, temperate);
         nether(p, server);
         go(p, level, temperate);
@@ -70,6 +74,35 @@ public final class Scenes implements ModInitializer {
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
         TestPlayers.leave(p);
+    }
+
+    /** Every fire of the pack must warm a player next to it when it burns, and only then. Blocks that only sound like one are listed. */
+    private static void packFires(ServerPlayer p, ServerLevel level, BlockPos at) {
+        go(p, level, at);
+        int ok = 0;
+        for (var id : BuiltInRegistries.BLOCK.keySet()) {
+            if (id.getNamespace().equals("minecraft")) continue;
+            BlockState s = BuiltInRegistries.BLOCK.get(id).defaultBlockState();
+            if (!s.is(Surroundings.WARMS_NEARBY)) {
+                if (id.getPath().matches(".*(stove|oven|hearth|fireplace|brazier|kiln|campfire|bonfire|fire_?pit).*")) log("not a fire: " + id);
+                continue;
+            }
+            Property<?> lit = s.getProperties().stream().filter(x -> x.getName().equals("lit") || x.getName().equals("heat")).findFirst().orElseThrow(() -> new IllegalStateException(id + " would always burn"));
+            for (BlockState v : BuiltInRegistries.BLOCK.get(id).getStateDefinition().getPossibleStates()) {
+                String value = v.getValue(lit).toString();
+                boolean burning = !value.equalsIgnoreCase("false") && !value.equalsIgnoreCase("off");
+                if (warmth(p, level, at, v) > 0 != burning) throw new IllegalStateException(v + " burning: " + burning);
+            }
+            ok++;
+        }
+        log("pack fires that warm only while burning: " + ok);
+    }
+
+    private static double warmth(ServerPlayer p, ServerLevel level, BlockPos at, BlockState s) {
+        level.setBlock(at.east(2), s, 18);
+        double w = round(Surroundings.of(p).fireWarmth());
+        level.setBlock(at.east(2), Blocks.AIR.defaultBlockState(), 18);
+        return w;
     }
 
     private static void rainWaterFire(ServerPlayer p, ServerLevel level, BlockPos at) {

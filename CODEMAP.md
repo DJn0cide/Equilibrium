@@ -174,38 +174,43 @@ Game tests: Nether, End and biome fallback.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/PlayerGameTest.java`
 Game tests: stages, damage, respawn, relog, repair, time skip, creative, peaceful, fire, cover.
 <!-- auto -->
-- L24 class `PlayerGameTest` — Spec section 5 on real players, and the plan's review focus.
-- L26 `air(t, hotFloor)` — Surroundings with a given air temperature, nothing else going on.
-- L30 `slowed(p)`
-- L32 `weakened(p)`
-- L35 `coldPlayerFreezes(h)`
-- L53 `damageIsHalfAHeartEveryTwoSeconds(h)`
-- L64 `respawnStartsNormal(h)`
-- L80 `relogKeepsState(h)`
-- L93 `badSaveIsRepaired(h)`
-- L106 `timeSkipDoesNotMoveBody(h)`
-- L123 `creativeAndSpectatorAreFrozen(h)`
-- L137 `peacefulHasNoDamage(h)`
-- L154 `modifiersGoAway(h)`
-- L170 `litCampfireWarmsAndCoverCounts(h)`
+- L30 class `PlayerGameTest` — Spec section 5 on real players, and the plan's review focus.
+- L32 `air(t, hotFloor)` — Surroundings with a given air temperature, nothing else going on.
+- L36 `slowed(p)`
+- L38 `weakened(p)`
+- L41 `coldPlayerFreezes(h)`
+- L59 `damageIsHalfAHeartEveryTwoSeconds(h)`
+- L71 `protectionDoesNotHelp(h)` — Otherwise natural healing outruns the damage, and a full set could live in the Nether.
+- L88 `returningFromTheEndKeepsState(h)` — Coming back from the End makes a new player entity, but nobody died.
+- L98 `commandSetsValues(h)`
+- L109 `respawnStartsNormal(h)`
+- L125 `relogKeepsState(h)`
+- L138 `badSaveIsRepaired(h)`
+- L151 `timeSkipDoesNotMoveBody(h)`
+- L168 `creativeAndSpectatorAreFrozen(h)`
+- L182 `peacefulHasNoDamage(h)`
+- L199 `modifiersGoAway(h)`
+- L215 `litCampfireWarmsAndCoverCounts(h)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Scenes.java`
 Unattended scene run on a real server: climates, depth, fire, rain, Nether time, cost of an update.
 <!-- auto -->
-- L31 class `Scenes` — The fixed scenes of docs/testing.md on a real server: ./gradlew :mod:runScenes -PwithGeoforge.
-- L35 `onInitialize()`
-- L43 `runAndStop(server)`
-- L53 `run(server)`
-- L75 `rainWaterFire(p, level, at)`
-- L93 `nether(p, server)`
-- L110 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L122 `find(level, wanted)`
-- L135 `go(p, level, at)`
-- L142 `cost(p, where)`
-- L159 `pinToFourThreads()`
-- L168 `round(v)`
-- L170 `log(s)`
+- L34 class `Scenes` — The fixed scenes of docs/testing.md on a real server: ./gradlew :mod:runScenes -PwithGeoforge.
+- L38 `onInitialize()`
+- L46 `runAndStop(server)`
+- L56 `run(server)`
+- L80 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L101 `warmth(p, level, at, s)`
+- L108 `rainWaterFire(p, level, at)`
+- L126 `nether(p, server)`
+- L143 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L155 `find(level, wanted)`
+- L168 `go(p, level, at)`
+- L175 `cost(p, where)`
+- L192 `pinToFourThreads()`
+- L201 `round(v)`
+- L203 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
@@ -359,11 +364,12 @@ Attribute modifiers, hunger, no sprinting and damage per body stage.
 ### `mod/src/main/java/com/equilibrium/mod/player/Surroundings.java`
 Air, sun, rain, water, nearby fire and cover around a player. Plan 2 puts rooms in here.
 <!-- auto -->
-- L25 record `Surroundings` — Everything around a player that matters to the body.
-- L32 `of(player)`
-- L44 `hour(level)` — 0..24, 6 = sunrise.
-- L47 `cover(level, pos)` — Solid blocks between a position and the sky, at most 10.
-- L54 `fireWarmth(level, at)`
+- L26 record `Surroundings` — Everything around a player that matters to the body.
+- L33 `of(player)`
+- L45 `hour(level)` — 0..24, 6 = sunrise.
+- L48 `cover(level, pos)` — Solid blocks between a position and the sky, at most 10.
+- L55 `fireWarmth(level, at)`
+- L67 `burns(s)` — Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak...
 <!-- /auto -->
 
 ## `mod/src/main/resources/`
@@ -396,6 +402,9 @@ Nether: 60 degC, dry, hot floor 41.5.
 
 ### `mod/src/main/resources/data/minecraft/tags/damage_type/bypasses_armor.json`
 Our damage ignores armour.
+
+### `mod/src/main/resources/data/minecraft/tags/damage_type/bypasses_enchantments.json`
+Protection does not reduce our damage.
 
 ### `mod/src/main/resources/data/minecraft/tags/damage_type/no_knockback.json`
 Our damage does not push.

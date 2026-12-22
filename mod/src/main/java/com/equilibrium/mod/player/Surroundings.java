@@ -4,6 +4,7 @@ import com.equilibrium.core.Air;
 import com.equilibrium.core.Climate;
 import com.equilibrium.mod.Equilibrium;
 import com.equilibrium.mod.climate.Climates;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,9 +57,18 @@ public record Surroundings(Climate climate, double air, double humidity, boolean
         BlockPos o = BlockPos.containing(at);
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-4, -2, -4), o.offset(4, 2, 4))) {
             BlockState s = level.getBlockState(p);
-            if (s.isAir() || !s.is(WARMS_NEARBY) || !s.getOptionalValue(BlockStateProperties.LIT).orElse(true)) continue;
+            if (s.isAir() || !s.is(WARMS_NEARBY) || !burns(s)) continue;
             nearest = Math.min(nearest, Math.sqrt(p.distToCenterSqr(at)));
         }
         return FIRE * Math.min(1, (FIRE_REACH - nearest) / (FIRE_REACH - FIRE_FULL));
+    }
+
+    /** Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak, lit). Lava has neither. */
+    private static boolean burns(BlockState s) {
+        for (Property<?> p : s.getProperties()) if (p.getName().equals("lit") || p.getName().equals("heat")) {
+            String v = s.getValue(p).toString().toLowerCase(Locale.ROOT);
+            return !v.equals("false") && !v.equals("off");
+        }
+        return true;
     }
 }

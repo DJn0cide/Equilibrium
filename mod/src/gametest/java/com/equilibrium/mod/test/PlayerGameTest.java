@@ -1,5 +1,11 @@
 package com.equilibrium.mod.test;
 
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.registries.Registries;
+import java.util.Map;
 import com.equilibrium.core.Body;
 import com.equilibrium.core.Climate;
 import com.equilibrium.mod.player.PlayerState;
@@ -56,6 +62,45 @@ public final class PlayerGameTest implements FabricGameTest {
         for (int i = 0; i < 10; i++) { p.invulnerableTime = 0; PlayerTicker.apply(p, air(60, 41.5), 1); }
         h.assertValueEqual(p.getHealth(), 15f, "health after 10 seconds");
         h.assertValueEqual(p.getLastDamageSource().getMsgId(), "equilibrium.heat", "cause of damage");
+        TestPlayers.leave(p);
+        h.succeed();
+    }
+
+    /** Otherwise natural healing outruns the damage, and a full set could live in the Nether. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void protectionDoesNotHelp(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, GameType.SURVIVAL);
+        var protection = h.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.PROTECTION);
+        for (var e : Map.of(EquipmentSlot.HEAD, Items.NETHERITE_HELMET, EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE, EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS, EquipmentSlot.FEET, Items.NETHERITE_BOOTS).entrySet()) {
+            ItemStack armour = new ItemStack(e.getValue());
+            armour.enchant(protection, 4);
+            p.setItemSlot(e.getKey(), armour);
+        }
+        PlayerState.of(p).setBody(42);
+        for (int i = 0; i < 10; i++) { p.invulnerableTime = 0; PlayerTicker.apply(p, air(60, 41.5), 1); }
+        h.assertValueEqual(p.getHealth(), 15f, "health after 10 seconds in Protection IV");
+        TestPlayers.leave(p);
+        h.succeed();
+    }
+
+    /** Coming back from the End makes a new player entity, but nobody died. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void returningFromTheEndKeepsState(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, GameType.SURVIVAL);
+        PlayerState.of(p).setBody(35.25);
+        ServerPlayer again = p.server.getPlayerList().respawn(p, true, Entity.RemovalReason.CHANGED_DIMENSION);
+        h.assertValueEqual(PlayerState.of(again).body(), 35.25, "body");
+        TestPlayers.leave(again);
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void commandSetsValues(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, GameType.SURVIVAL);
+        for (String c : new String[]{"equilibrium set body 35", "equilibrium set wetness 0.5", "equilibrium get"})
+            p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), c);
+        h.assertValueEqual(PlayerState.of(p).body(), 35.0, "body");
+        h.assertValueEqual(PlayerState.of(p).wetness(), 0.5, "wetness");
         TestPlayers.leave(p);
         h.succeed();
     }

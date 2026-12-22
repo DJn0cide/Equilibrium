@@ -33,3 +33,6 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 - `Climates` is the only way to read the climate; `GeoforgeClimate` must not be referenced anywhere else, or the mod breaks without Geoforge.
 - A simulated player needs a connection that ignores disconnects (Cardinal Components kicks clients without its channels), and
   `hasChangedDimension()` after a portal trip, or it stays invulnerable. See `TestPlayers` and `Scenes`.
+- Pack fires: tag `equilibrium:warms_nearby`. Whether one burns is read from a property *named* `lit` or `heat`: Meadow's `lit` is not
+  `BlockStateProperties.LIT`, and Minecraft compares properties by identity. `Scenes` fails if a tagged pack block has neither.
+- Our damage bypasses armour **and enchantments**: with Protection IV, natural healing outran it and the Nether was livable for good.
