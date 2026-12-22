@@ -10,6 +10,7 @@ Refresh after changing code: `python tools/codemap.py`. It keeps the summaries, 
 | Any formula or constant (air, depth heat, body, wetness) | `core/` |
 | Where the climate comes from | `mod/climate/` |
 | Player state, once-per-second update, effects | `mod/player/` |
+| Water boiler and filterer | `mod/machine/` |
 
 ## `/`
 
@@ -246,7 +247,7 @@ Filled or empty container model; water lines in tooltips.
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/MachineScreen.java`
-TODO: summary.
+The screen of both machines: flame, bubbles, drip, and what an empty slot wants.
 <!-- auto -->
 - L13 class `MachineScreen` — The screen of both machines.
 - L17 record `Part` — A picture that shows a share of itself.
@@ -316,7 +317,7 @@ Game tests: Nether, End and biome fallback.
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/MachineGameTest.java`
-TODO: summary.
+Tests of the boiler, the filterer, hoppers and menus; time is driven by hand.
 <!-- auto -->
 - L42 class `MachineGameTest` — Spec section 7, machines.
 - L46 `place(h, block)`
@@ -352,7 +353,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/MachineScenes.java`
-TODO: summary.
+Machine part of the scenes: pack recipes and fabrics, the way of the water, heat, cost.
 <!-- auto -->
 - L28 class `MachineScenes` — The machine part of Scenes: recipes and fabrics of the pack, the way of the water, heat and cost.
 - L29 `MachineScenes()`
@@ -751,7 +752,7 @@ Debug command: get, set.
 ## `mod/src/main/java/com/equilibrium/mod/machine/`
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/BoilerBlock.java`
-TODO: summary.
+Boiler block: `lit`, shape, steam and sounds.
 <!-- auto -->
 - L22 class `BoilerBlock` — A furnace in copper with a kettle on top.
 - L27 `BoilerBlock(p)`
@@ -764,7 +765,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/BoilerEntity.java`
-TODO: summary.
+Boils dirty water; fuel burns only while there is water to boil.
 <!-- auto -->
 - L15 class `BoilerEntity` — Boils dirty water.
 - L21 `BoilerEntity(pos, state)`
@@ -780,7 +781,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/FiltererBlock.java`
-TODO: summary.
+Filterer block: `filtering`, shape, drops and sounds.
 <!-- auto -->
 - L21 class `FiltererBlock` — A tub over a basin.
 - L28 `FiltererBlock(p)`
@@ -792,7 +793,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/FiltererEntity.java`
-TODO: summary.
+Cleans boiled water; materials are used up at the end.
 <!-- auto -->
 - L10 class `FiltererEntity` — Cleans boiled water with sand, coal and fabric, which are used up only at the end.
 - L14 `FiltererEntity(pos, state)`
@@ -802,7 +803,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/Machine.java`
-TODO: summary.
+The two machines as data: slot positions and what fits.
 <!-- auto -->
 - L14 enum `Machine` — The two machines: where their slots are on the screen and what fits in them.
 - L16 `BOILER("water_boiler", 4, {{80, 17}, {80, 53}})` — Slot 1: fuel.
@@ -820,7 +821,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/MachineBlock.java`
-TODO: summary.
+Shared block: facing, screen, dropping contents.
 <!-- auto -->
 - L27 class `MachineBlock` — What both machine blocks share: facing the player, opening the screen, dropping what is inside.
 - L30 `MachineBlock(p)`
@@ -839,7 +840,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/MachineEntity.java`
-TODO: summary.
+Shared slots, progress, hoppers, saving.
 <!-- auto -->
 - L22 class `MachineEntity` — What both machines share: slots, progress, hoppers, saving.
 - L31 `get(i)`
@@ -869,7 +870,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/MachineMenu.java`
-TODO: summary.
+The one menu of both machines.
 <!-- auto -->
 - L14 class `MachineMenu` — The screen's server side, for both machines.
 - L22 `MachineMenu(machine, id, inv)` — On the client: filled by the server.
@@ -884,7 +885,7 @@ TODO: summary.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/ModBlocks.java`
-TODO: summary.
+Registers blocks, items, entities and menus.
 <!-- auto -->
 - L20 class `ModBlocks` — The mod's blocks, with their items, entities and menus.
 - L21 `ModBlocks()`
