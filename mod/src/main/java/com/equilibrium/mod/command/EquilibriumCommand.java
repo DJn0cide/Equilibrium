@@ -5,8 +5,10 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.equilibrium.core.Air;
 import com.equilibrium.core.Body;
+import com.equilibrium.core.Thirst;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
+import com.equilibrium.mod.player.Sickness;
 import com.equilibrium.mod.player.Surroundings;
 import com.equilibrium.mod.room.Room;
 import com.equilibrium.mod.room.RoomScan;
@@ -27,7 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Debug command: {@code /equilibrium get|room [player]} and {@code /equilibrium set body|wetness|walls <value> [player]}. */
+/** Debug command: {@code /equilibrium get|room [player]} and {@code /equilibrium set body|wetness|thirst|walls <value> [player]}. */
 public final class EquilibriumCommand {
     private EquilibriumCommand() {}
 
@@ -43,7 +45,8 @@ public final class EquilibriumCommand {
                                 .then(argument("player", EntityArgument.player())
                                         .executes(c -> setWalls(c.getSource(), EntityArgument.getPlayer(c, "player"), DoubleArgumentType.getDouble(c, "value"))))))
                         .then(value("body", PlayerState.MIN_BODY, PlayerState.MAX_BODY, PlayerState::setBody))
-                        .then(value("wetness", 0, 1, PlayerState::setWetness)))));
+                        .then(value("wetness", 0, 1, PlayerState::setWetness))
+                        .then(value("thirst", 0, Thirst.MAX, PlayerState::setThirst)))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> value(String name, double min, double max, BiConsumer<PlayerState, Double> setter) {
@@ -99,9 +102,9 @@ public final class EquilibriumCommand {
         Surroundings s = Surroundings.of(p);
         PlayerState state = PlayerState.of(p);
         int y = p.getBlockY();
-        return String.format(Locale.ROOT, "climate %.1f C (year %.1f), humidity %.2f, rock %.1f, air %.1f, felt %.1f%s%s%s, fire +%.1f%nbody %.2f -> %.2f, %s, wetness %.0f%%",
+        return String.format(Locale.ROOT, "climate %.1f C (year %.1f), humidity %.2f, rock %.1f, air %.1f, felt %.1f%s%s%s, fire +%.1f%nbody %.2f -> %.2f, %s, wetness %.0f%%, thirst %.1f, losing %.2f per minute%s",
                 s.climate().temperature(), s.climate().yearlyMean(), s.humidity(), Air.rock(s.climate(), y), s.air(), PlayerTicker.felt(p, s),
                 s.inSun() ? ", sun" : "", s.inRain() ? ", rain" : "", s.inWater() ? ", water" : "", s.fireWarmth(),
-                state.body(), PlayerTicker.target(p, s), Body.stage(state.body()), 100 * state.wetness());
+                state.body(), PlayerTicker.target(p, s), Body.stage(state.body()), 100 * state.wetness(), state.thirst(), PlayerTicker.thirstPerMinute(p, s), Sickness.of(p) ? ", ill" : "");
     }
 }

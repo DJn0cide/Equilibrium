@@ -5,6 +5,7 @@ import com.equilibrium.mod.command.EquilibriumCommand;
 import com.equilibrium.mod.net.StatePayload;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
+import com.equilibrium.mod.player.Sickness;
 import com.equilibrium.mod.room.Materials;
 import com.equilibrium.mod.room.Rooms;
 import net.fabricmc.api.ModInitializer;
@@ -23,6 +24,7 @@ public final class Equilibrium implements ModInitializer {
         Climates.register();
         Materials.register();
         Rooms.register();
+        Sickness.register();
         PlayerState.register();
         StatePayload.register();
         PlayerTicker.register();

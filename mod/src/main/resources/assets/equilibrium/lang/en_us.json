@@ -2,5 +2,8 @@
   "death.attack.equilibrium.cold": "%1$s froze to death",
   "death.attack.equilibrium.cold.player": "%1$s froze to death while fighting %2$s",
   "death.attack.equilibrium.heat": "%1$s died of heat stroke",
-  "death.attack.equilibrium.heat.player": "%1$s died of heat stroke while fighting %2$s"
+  "death.attack.equilibrium.heat.player": "%1$s died of heat stroke while fighting %2$s",
+  "death.attack.equilibrium.thirst": "%1$s died of thirst",
+  "death.attack.equilibrium.thirst.player": "%1$s died of thirst while fighting %2$s",
+  "effect.equilibrium.water_sickness": "Water Sickness"
 }
