@@ -27,6 +27,101 @@ Pinned Minecraft, loader, Fabric API and Loom versions (same as Geoforge).
 ### `core/build.gradle`
 Pure Java module with JUnit 5.
 
+## `core/src/main/java/com/equilibrium/core/`
+
+### `core/src/main/java/com/equilibrium/core/Air.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L4 class `Air` — Air and rock temperature from the climate, time of day, rain and depth (spec section 3).
+- L5 `Air()`
+- L16 `dayOffset(hour, humidity, raining)` — What the time of day adds to the climate (degC).
+- L21 `humidity(humidity, raining)`
+- L26 `depthHeat(y, magmaY, lavaY)` — Heat from below (degC): even down to the first magma, then the curve by which Geoforge makes magma more com...
+- L32 `rock(c, y)` — Temperature of the ground, and of deep caves.
+- L37 `at(c, hour, raining, y, blocksBelowSurface)` — Air at a position that many blocks below the surface (0 or less = outdoors).
+- L42 `clamp01(v)`
+<!-- /auto -->
+
+### `core/src/main/java/com/equilibrium/core/Body.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L4 class `Body` — Felt temperature, comfort range and body temperature (spec sections 5 and 9).
+- L5 `Body()`
+- L14 enum `Stage` — From coldest to hottest.
+- L17 `felt(air, inSun, fireWarmth, wetness, humi...)` — @param fireWarmth degC from a fire next to the player
+- L21 `comfortLow(c)`
+- L24 `comfortHigh(c, humidity, hydrated)` — Sweating raises the limit: more in dry air and breathable clothes, not at all without water.
+- L34 `target(felt, c, humidity, hydrated, hotFloor)` — The body temperature these conditions lead to.
+- L42 `step(body, target, minutes, c, inWater)` — Body temperature after that many real minutes.
+- L48 `stage(body)`
+<!-- /auto -->
+
+### `core/src/main/java/com/equilibrium/core/Climate.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L12 record `Climate` — The climate at one position.
+<!-- /auto -->
+
+### `core/src/main/java/com/equilibrium/core/Clothing.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L10 record `Clothing` — What a player wears, all pieces added up.
+- L15 `breathing()` — 0..1
+<!-- /auto -->
+
+### `core/src/main/java/com/equilibrium/core/Wetness.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L4 class `Wetness` — How wet the player is, 0..1 (spec section 6).
+- L5 `Wetness()`
+- L11 `step(wetness, seconds, inWater, inRain, ai...)`
+<!-- /auto -->
+
+## `core/src/test/java/com/equilibrium/core/`
+
+### `core/src/test/java/com/equilibrium/core/AirTest.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L8 class `AirTest` — Spec section 3.
+- L9 `dayOffsetPeaksAtThree()`
+- L10 `assertEquals(12.1, Air.dayOffset(15, 0.1, false)`
+- L12 `assertEquals(4.9, Air.dayOffset(15, 0.9, false)`
+- L15 `rainHalvesTheSwingAndCools()`
+- L18 `assertEquals(0.95, Air.humidity(0.95, true)`
+- L22 `depthHeatFollowsMagma()`
+- L26 `assertEquals(47, Air.depthHeat(-435, -340, -435)`
+- L29 `undergroundLosesTheDaySwing()`
+- L32 `assertEquals(16.8, Air.at(c, 15, false, 63, 5)`
+- L36 `winterCaveUsesTheYearlyMean()`
+<!-- /auto -->
+
+### `core/src/test/java/com/equilibrium/core/BodyTest.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L9 class `BodyTest` — Spec section 5 checks and the Nether table in section 9.
+- L12 `target(air, sun, wet, hum, c, hydrated)`
+- L16 `winterNight()`
+- L22 `desertAfternoon()`
+- L29 `comfortIsExactlyNormal()`
+- L33 `fireWarms()`
+- L38 `netherMinutes(c)` — Minutes from 37 to damage in the Nether (60 degC, humidity 0, hot floor 41.5).
+- L44 `iceBuysTimeInTheNether()`
+- L51 `noClothingMakesTheNetherLivable()`
+- L56 `iceSlowsWarmingOnly()`
+- L60 `assertEquals(Body.step(34, 37, 1, IRON, false)`
+- L63 `stepSizeDoesNotMatter()`
+- L69 `waterWorksFaster()`
+- L74 `stageBorders()`
+<!-- /auto -->
+
+### `core/src/test/java/com/equilibrium/core/WetnessTest.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L8 class `WetnessTest` — Spec section 6.
+- L11 `waterSoaksAtOnceAndRainInAMinute()`
+- L17 `dryingTakesTwoToTenMinutes()`
+<!-- /auto -->
+
 ## `mod/`
 
 ### `mod/build.gradle`
@@ -42,6 +137,15 @@ Client entry point.
 <!-- /auto -->
 
 ## `mod/src/gametest/java/com/equilibrium/mod/test/`
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/ClimateGameTest.java`
+Unit tests of the class it is named after, with the numbers from the spec.
+<!-- auto -->
+- L13 class `ClimateGameTest` — Climate without Geoforge: dimension files, then the biome.
+- L15 `netherIsSixtyAndDry(h)`
+- L27 `endIsCold(h)`
+- L37 `vanillaOverworldFollowsTheBiome(h)`
+<!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
 Game test: loads on a server without Geoforge.

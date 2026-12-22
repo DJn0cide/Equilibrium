@@ -5,6 +5,11 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 
 | File | Job |
 |---|---|
+| `core/Climate` | the climate at one position (record) |
+| `core/Air` | air and rock temperature: day offset, rain, depth heat (spec 3) |
+| `core/Clothing` | insulation, breathability, ice linings; an empty slot is fully breathable |
+| `core/Body` | felt temperature, comfort range, target, step, stages (spec 5, 9). Blue ice slows only overheating |
+| `core/Wetness` | soaking and drying (spec 6) |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
 | `mod/.../client/EquilibriumClient` | client entry point |
 
