@@ -227,6 +227,9 @@ public final class RoomScan {
         return b != null && !stops(b, m, d.getOpposite());
     }
 
+    /** Nothing solid above; leaves don't count. */
+    static boolean openToSky(ServerLevel level, BlockPos p) { return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) <= p.getY(); }
+
     /** False where nothing is loaded. */
     private boolean sky(int x, int y, int z) {
         LevelChunk c = chunk(x >> 4, z >> 4);

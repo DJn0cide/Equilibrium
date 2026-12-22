@@ -56,6 +56,9 @@ public final class RoomStore extends SavedData {
 
     void setLive(Supplier<? extends Collection<Room>> rooms) { live = rooms; }
 
+    /** The heat of rooms in use changes all the time. */
+    @Override public boolean isDirty() { return super.isDirty() || !live.get().isEmpty(); }
+
     public int size() { return entries.size(); }
 
     /** Puts a room away. */
