@@ -1,5 +1,6 @@
 {
   "values": [
-    "equilibrium:water_boiler"
+    "equilibrium:water_boiler",
+    "equilibrium:water_filterer"
   ]
 }

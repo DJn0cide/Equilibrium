@@ -3,7 +3,10 @@ package com.equilibrium.mod.test;
 import com.equilibrium.core.WaterQuality;
 import com.equilibrium.mod.machine.BoilerBlock;
 import com.equilibrium.mod.machine.BoilerEntity;
+import com.equilibrium.mod.machine.FiltererBlock;
+import com.equilibrium.mod.machine.FiltererEntity;
 import com.equilibrium.mod.machine.MachineEntity;
+import com.equilibrium.mod.machine.MachineMenu;
 import com.equilibrium.mod.machine.ModBlocks;
 import com.equilibrium.mod.room.HeatSources;
 import com.equilibrium.mod.room.Room;
@@ -16,6 +19,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,10 +30,13 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Spec section 7, machines. Time is driven by hand: each test runs within one server tick. */
 public final class MachineGameTest implements FabricGameTest {
@@ -190,6 +200,163 @@ public final class MachineGameTest implements FabricGameTest {
         h.assertFalse(r.burns(b.level, scan.sources().get(0)), "idle");
         b.put(2, 0, 2, ModBlocks.BOILER.defaultBlockState().setValue(BoilerBlock.LIT, true));
         h.assertTrue(r.burns(b.level, scan.sources().get(0)), "boiling");
+        h.succeed();
+    }
+
+    // ---- filterer
+    /** Slots 1 to 3 with that many of each material. */
+    private static void materials(FiltererEntity e, int count) {
+        e.setItem(1, new ItemStack(Items.SAND, count));
+        e.setItem(2, new ItemStack(Items.COAL_BLOCK, count));
+        e.setItem(3, new ItemStack(Items.WHITE_WOOL, count));
+    }
+
+    private static List<Integer> left(FiltererEntity e) { return List.of(e.getItem(1).getCount(), e.getItem(2).getCount(), e.getItem(3).getCount()); }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filtererRecipe(GameTestHelper h) {
+        Item m = Items.COPPER_INGOT, s = Items.COBBLESTONE;
+        h.assertTrue(craft(h, m, Items.BARREL, m, s, Items.CAULDRON, s, m, s, m).is(ModBlocks.FILTERER.asItem()), "barrel, cauldron, cobblestone, copper");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filters(GameTestHelper h) {
+        FiltererEntity e = place(h, ModBlocks.FILTERER);
+        materials(e, 2);
+        e.setItem(0, WaterGameTest.skin(ModItems.WATER_BAG, 30, WaterQuality.BOILED));
+        run(e, 1199);
+        water(h, e, 30, WaterQuality.BOILED, "1199 ticks");
+        h.assertValueEqual(left(e), List.of(2, 2, 2), "used up only at the end");
+        h.assertTrue(e.getBlockState().getValue(FiltererBlock.FILTERING), "shows that it works");
+        run(e, 1);
+        water(h, e, 30, WaterQuality.CLEAN, "1200 ticks");
+        h.assertValueEqual(left(e), List.of(1, 1, 1), "materials");
+        h.assertFalse(e.getBlockState().getValue(FiltererBlock.FILTERING), "done");
+        run(e, 1300);
+        h.assertValueEqual(left(e), List.of(1, 1, 1), "clean water is not filtered again");
+        e.setItem(0, bottle(WaterQuality.BOILED));
+        run(e, 1200);
+        water(h, e, 1, WaterQuality.CLEAN, "a bottle takes as long");
+        h.assertValueEqual(left(e), List.of(0, 0, 0), "all used");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filtererNeedsEverything(GameTestHelper h) {
+        FiltererEntity e = place(h, ModBlocks.FILTERER);
+        for (int slot = 1; slot <= 3; slot++) {
+            materials(e, 1);
+            e.setItem(slot, ItemStack.EMPTY);
+            e.setItem(0, bottle(WaterQuality.BOILED));
+            run(e, 10);
+            h.assertValueEqual(e.progress(), 0, "without slot " + slot);
+        }
+        materials(e, 1);
+        run(e, 600);
+        h.assertValueEqual(e.progress(), 600, "half way");
+        ItemStack sand = e.removeItem(1, 1);
+        run(e, 1);
+        e.setItem(1, sand);
+        h.assertValueEqual(e.progress(), 0, "progress lost");
+        h.assertValueEqual(left(e), List.of(1, 1, 1), "nothing used");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filtererAccepts(GameTestHelper h) {
+        FiltererEntity e = place(h, ModBlocks.FILTERER);
+        for (WaterQuality q : List.of(WaterQuality.SALTY, WaterQuality.DIRTY, WaterQuality.CLEAN)) h.assertFalse(e.canPlaceItem(0, bottle(q)), q + " water");
+        h.assertFalse(e.canPlaceItem(0, new ItemStack(ModItems.WATERSKIN)), "empty");
+        h.assertTrue(e.canPlaceItem(0, bottle(WaterQuality.BOILED)), "boiled");
+        h.assertTrue(e.canPlaceItem(1, new ItemStack(Items.SAND)) && e.canPlaceItem(1, new ItemStack(Items.RED_SAND)) && !e.canPlaceItem(1, new ItemStack(Items.GRAVEL)), "sand");
+        h.assertTrue(e.canPlaceItem(2, new ItemStack(Items.COAL_BLOCK)) && !e.canPlaceItem(2, new ItemStack(Items.COAL)), "coal block");
+        h.assertTrue(e.canPlaceItem(3, new ItemStack(Items.RED_WOOL)) && !e.canPlaceItem(3, new ItemStack(Items.RED_CARPET)), "fabric");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void rainNeedsOnlyFilter(GameTestHelper h) {
+        FiltererEntity e = place(h, ModBlocks.FILTERER);
+        BlockPos cauldron = new BlockPos(5, 2, 3), at = h.absolutePos(cauldron);
+        h.setBlock(cauldron, Blocks.CAULDRON);
+        for (int i = 0; i < 5000 && !h.getBlockState(cauldron).is(Blocks.WATER_CAULDRON); i++) {
+            var s = h.getBlockState(cauldron);
+            s.getBlock().handlePrecipitation(s, h.getLevel(), at, Biome.Precipitation.RAIN);
+        }
+        ServerPlayer p = WaterGameTest.player(h, 20, new ItemStack(ModItems.WATERSKIN));
+        p.gameMode.useItemOn(p, h.getLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+        h.assertTrue(e.canPlaceItem(0, p.getMainHandItem()), "rain: " + Water.quality(p.getMainHandItem()));
+        TestPlayers.leave(p);
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filtererHoppers(GameTestHelper h) {
+        FiltererEntity e = place(h, ModBlocks.FILTERER);
+        for (ItemStack s : List.of(new ItemStack(Items.WHITE_WOOL), new ItemStack(Items.COAL_BLOCK), new ItemStack(Items.SAND), bottle(WaterQuality.BOILED)))
+            h.assertTrue(HopperBlockEntity.addItem(null, e, s, Direction.NORTH).isEmpty(), "from the side: " + s);
+        h.assertValueEqual(left(e), List.of(1, 1, 1), "each in its own slot");
+        h.assertValueEqual(e.getSlotsForFace(Direction.DOWN).length, 1, "only the container leaves below");
+        h.assertFalse(e.canTakeItemThroughFace(0, e.getItem(0), Direction.DOWN), "not before it is done");
+        run(e, 1200);
+        h.assertTrue(e.canTakeItemThroughFace(0, e.getItem(0), Direction.DOWN), "clean water leaves");
+        h.succeed();
+    }
+
+    // ---- screens
+    private static void quickMove(ServerPlayer p, ItemStack s) {
+        p.getInventory().setItem(20, s);
+        for (Slot slot : p.containerMenu.slots) if (slot.container == p.getInventory() && slot.getContainerSlot() == 20) p.containerMenu.clicked(slot.index, 0, ClickType.QUICK_MOVE, p);
+    }
+
+    /** Opens the machine by clicking the block. */
+    private static MachineMenu open(GameTestHelper h, ServerPlayer p) {
+        BlockPos at = h.absolutePos(AT);
+        p.gameMode.useItemOn(p, h.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+        return (MachineMenu) p.containerMenu;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void menus(GameTestHelper h) {
+        FiltererEntity e = place(h, ModBlocks.FILTERER);
+        ServerPlayer a = WaterGameTest.player(h, 20, ItemStack.EMPTY), b = WaterGameTest.player(h, 20, ItemStack.EMPTY);
+        MachineMenu first = open(h, a), second = open(h, b);
+        quickMove(a, new ItemStack(Items.WHITE_WOOL, 3));
+        quickMove(a, new ItemStack(Items.SAND, 64));
+        quickMove(a, new ItemStack(Items.COAL_BLOCK, 2));
+        h.assertValueEqual(left(e), List.of(64, 2, 3), "shift-click finds the slot");
+        quickMove(a, bottle(WaterQuality.DIRTY));
+        h.assertTrue(e.getItem(0).isEmpty(), "dirty water stays out");
+        quickMove(a, bottle(WaterQuality.BOILED));
+        quickMove(a, bottle(WaterQuality.BOILED));
+        h.assertValueEqual(e.getItem(0).getCount(), 1, "one container");
+        h.assertTrue(second.getSlot(0).getItem() == first.getSlot(0).getItem(), "both see the same");
+        first.clicked(0, 0, ClickType.PICKUP, a);
+        second.clicked(0, 0, ClickType.PICKUP, b);
+        h.assertTrue(Water.isContainer(first.getCarried()) && second.getCarried().isEmpty(), "only one gets it");
+        h.assertTrue(first.stillValid(a), "open");
+        h.getLevel().destroyBlock(h.absolutePos(AT), true);
+        h.assertFalse(first.stillValid(a) || second.stillValid(b), "closed when broken");
+        h.assertItemEntityCountIs(Items.SAND, AT, 2, 64);
+        h.assertItemEntityCountIs(ModBlocks.FILTERER.asItem(), AT, 2, 1);
+        TestPlayers.leave(a);
+        TestPlayers.leave(b);
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void boilerMenu(GameTestHelper h) {
+        BoilerEntity e = place(h, ModBlocks.BOILER);
+        ServerPlayer p = WaterGameTest.player(h, 20, ItemStack.EMPTY);
+        MachineMenu m = open(h, p);
+        quickMove(p, new ItemStack(Items.LAVA_BUCKET));
+        quickMove(p, WaterGameTest.skin(ModItems.WATERSKIN, 2, WaterQuality.DIRTY));
+        run(e, 50);
+        h.assertValueEqual(List.of(m.data(0), m.data(1), m.data(2), m.data(3)), List.of(50, 200, 19950, 20000), "numbers for the screen");
+        m.clicked(1, 0, ClickType.QUICK_MOVE, p);
+        h.assertTrue(e.getItem(1).isEmpty() && p.getInventory().contains(new ItemStack(Items.BUCKET)), "the bucket comes back");
+        TestPlayers.leave(p);
         h.succeed();
     }
 }

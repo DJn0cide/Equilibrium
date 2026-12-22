@@ -1,8 +1,13 @@
 package com.equilibrium.mod.machine;
 
 import com.equilibrium.core.WaterQuality;
+import com.equilibrium.mod.Equilibrium;
 import com.equilibrium.mod.water.Water;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 /** The two machines: where their slots are on the screen and what fits in them. Slot 0 is always the water container. */
@@ -10,7 +15,20 @@ public enum Machine {
     /** Slot 1: fuel. Data: progress, duration, fuel left, fuel of the last item. */
     BOILER(4, new int[][] {{80, 17}, {80, 53}}) {
         @Override public boolean accepts(int slot, ItemStack s) { return slot == 0 ? holds(s, WaterQuality.DIRTY) : AbstractFurnaceBlockEntity.isFuel(s); }
+    },
+    /** Slots 1 to 3: sand, block of coal, fabric. Data: progress, duration. */
+    FILTERER(2, new int[][] {{80, 53}, {53, 17}, {80, 17}, {107, 17}}) {
+        @Override public boolean accepts(int slot, ItemStack s) {
+            return switch (slot) {
+                case 0 -> holds(s, WaterQuality.BOILED);
+                case 1 -> s.is(SAND);
+                case 2 -> s.is(Items.COAL_BLOCK);
+                default -> s.is(FABRIC);
+            };
+        }
     };
+
+    private static final TagKey<Item> SAND = TagKey.create(Registries.ITEM, Equilibrium.id("filter_sand")), FABRIC = TagKey.create(Registries.ITEM, Equilibrium.id("filter_fabric"));
 
     private final int data;
     private final int[][] slots;
