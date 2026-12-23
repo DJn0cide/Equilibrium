@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.equilibrium.mod.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ItemStackTooltipMixin", "LocalPlayerMixin"],
+  "client": ["ContainerScreenAccessor", "ItemStackTooltipMixin", "LocalPlayerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

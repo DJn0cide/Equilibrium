@@ -15,6 +15,7 @@ final class ClientState {
             s.setBody(payload.body());
             s.setWetness(payload.wetness());
             s.setThirst(payload.thirst());
+            s.setStatus(payload.status().orElse(null));
         });
         ClientPlayNetworking.registerGlobalReceiver(KindsPayload.TYPE, (payload, context) -> payload.apply());
     }

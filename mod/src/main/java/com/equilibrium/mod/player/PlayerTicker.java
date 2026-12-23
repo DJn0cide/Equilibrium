@@ -7,6 +7,7 @@ import com.equilibrium.core.Wetness;
 import com.equilibrium.mod.ModRules;
 import com.equilibrium.mod.item.Wearing;
 import com.equilibrium.mod.net.StatePayload;
+import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -53,6 +54,8 @@ public final class PlayerTicker {
         state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
         state.passWarmth(seconds);
         StageEffects.apply(p, state, seconds);
+        state.setStatus(Status.of(p, s));
+        Warnings.show(p);
         Milestones.check(p, s);
         send(p, state);
     }
@@ -78,12 +81,13 @@ public final class PlayerTicker {
     static void send(ServerPlayer p, PlayerState state) {
         float body = (float) state.body(), wetness = (float) state.wetness(), thirst = (float) state.thirst();
         if (Math.abs(body - state.sentBody) < BODY_STEP && Math.abs(wetness - state.sentWetness) < WETNESS_STEP
-                && Thirst.shown(thirst) == Thirst.shown(state.sentThirst)) return;
+                && Thirst.shown(thirst) == Thirst.shown(state.sentThirst) && (state.status() == null || !state.status().differs(state.sentStatus))) return;
         if (!ServerPlayNetworking.canSend(p, StatePayload.TYPE)) return;
-        ServerPlayNetworking.send(p, new StatePayload(body, wetness, thirst));
+        ServerPlayNetworking.send(p, new StatePayload(body, wetness, thirst, Optional.ofNullable(state.status())));
         state.sentBody = body;
         state.sentWetness = wetness;
         state.sentThirst = thirst;
+        state.sentStatus = state.status();
     }
 
     public static void resend(ServerPlayer p) {

@@ -15,6 +15,7 @@ public final class EquilibriumClient implements ClientModInitializer {
         HandDrinking.register();
         ItemLooks.register();
         ThirstBar.register();
+        BodyIcon.register();
         MenuScreens.register(ModBlocks.BOILER_MENU, MachineScreen::new);
         MenuScreens.register(ModBlocks.FILTERER_MENU, MachineScreen::new);
         ColorProviderRegistry.BLOCK.register((state, level, pos, tint) -> level == null || pos == null ? PLAIN_WATER : BiomeColors.getAverageWaterColor(level, pos), ModBlocks.BOILER, ModBlocks.FILTERER);
