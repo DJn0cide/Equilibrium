@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:fire",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_door"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.room"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.room.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "room": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "room"
+      }
+    }
+  }
+}

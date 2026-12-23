@@ -1,0 +1,27 @@
+{
+  "parent": "equilibrium:waterskin",
+  "display": {
+    "icon": {
+      "id": "equilibrium:big_waterskin"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.big_waterskin"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.big_waterskin.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "big_waterskin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "equilibrium:big_waterskin"
+          }
+        ]
+      }
+    }
+  }
+}

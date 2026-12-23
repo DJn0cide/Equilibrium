@@ -48,14 +48,14 @@ Felt temperature, comfort range, target, step and stages (spec 5, 9).
 <!-- auto -->
 - L4 class `Body` — Felt temperature, comfort range and body temperature (spec sections 5 and 9).
 - L5 `Body()`
-- L16 enum `Stage` — From coldest to hottest.
-- L19 `felt(air, inSun, fireWarmth, wetness, humi...)` — @param fireWarmth degC from a fire next to the player
-- L23 `comfortLow(c)`
-- L26 `sweatFrom(c)` — The upper limit without sweating.
-- L29 `comfortHigh(c, humidity, hydrated)` — Sweating raises the limit: more in dry air and breathable clothes, not at all without water.
-- L40 `target(felt, c, humidity, hydrated, air, hot...)` — The body temperature these conditions lead to.
-- L48 `step(body, target, minutes, c, inWater)` — Body temperature after that many real minutes.
-- L54 `stage(body)`
+- L18 enum `Stage` — From coldest to hottest.
+- L21 `felt(air, inSun, fireWarmth, wetness, humi...)` — @param fireWarmth degC from a fire next to the player
+- L25 `comfortLow(c)`
+- L28 `sweatFrom(c)` — The upper limit without sweating.
+- L31 `comfortHigh(c, humidity, hydrated)` — Sweating raises the limit: more in dry air and breathable clothes, not at all without water.
+- L42 `target(felt, c, humidity, hydrated, air, hot...)` — The body temperature these conditions lead to.
+- L50 `step(body, target, minutes, c, inWater)` — Body temperature after that many real minutes.
+- L56 `stage(body)`
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Climate.java`
@@ -217,9 +217,9 @@ Fabric module: Geoforge jar at compile time, `-PwithGeoforge` runs with the whol
 ### `mod/src/client/java/com/equilibrium/mod/client/ClientState.java`
 Client copy of the own player's values.
 <!-- auto -->
-- L8 class `ClientState` — Keeps the own player's PlayerState as last sent by the server, so shared code can read it on both sides.
-- L9 `ClientState()`
-- L11 `register()`
+- L9 class `ClientState` — Keeps the own player's PlayerState as last sent by the server, so shared code can read it on both sides.
+- L10 `ClientState()`
+- L12 `register()`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/EquilibriumClient.java`
@@ -241,9 +241,10 @@ Asks the server for a gulp of open water while sneaking with an empty hand.
 ### `mod/src/client/java/com/equilibrium/mod/client/ItemLooks.java`
 Filled or empty container model; water lines in tooltips.
 <!-- auto -->
-- L12 class `ItemLooks` — Containers look different with water inside, and tooltips tell what it is.
-- L13 `ItemLooks()`
-- L15 `register()`
+- L17 class `ItemLooks` — Containers look different with water inside, and tooltips tell what it is.
+- L18 `ItemLooks()`
+- L20 `register()`
+- L25 `withOurs(stack, lines)` — The lines of a tooltip with ours right below the name.
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/MachineScreen.java`
@@ -273,6 +274,13 @@ Draws the thirst bar above hunger.
 <!-- /auto -->
 
 ## `mod/src/client/java/com/equilibrium/mod/client/mixin/`
+
+### `mod/src/client/java/com/equilibrium/mod/client/mixin/ItemStackTooltipMixin.java`
+Adds our lines to every tooltip, whatever other mods do.
+<!-- auto -->
+- L16 class `ItemStackTooltipMixin` — Our tooltip lines.
+- L18 `equilibrium$lines(context, player, flag, original)`
+<!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/mixin/LocalPlayerMixin.java`
 No sprinting while freezing or with heat stroke.
@@ -314,6 +322,96 @@ Game tests: Nether, End and biome fallback.
 - L15 `netherIsSixtyAndDry(h)`
 - L27 `endIsCold(h)`
 - L37 `vanillaOverworldFollowsTheBiome(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/ClothingGameTest.java`
+Tests of armour values and their effect.
+<!-- auto -->
+- L22 class `ClothingGameTest` — Spec section 9: armour keeps heat in or lets it out.
+- L27 `wearing(h, pieces)`
+- L33 `open(air, humidity, sun)`
+- L39 `near(h, got, want, by, what)`
+- L42 `sets(h)`
+- L52 `target(h)`
+- L64 `changesAtOnce(h)`
+- L77 `tooltip(h)`
+- L85 `text(s)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/EatingGameTest.java`
+Tests of eating and drinking.
+<!-- auto -->
+- L31 class `EatingGameTest` — Spec section 8: food and drink quench, dry, warm and cool.
+- L35 `hungry(h, thirst, held)`
+- L41 `thirst(p)`
+- L43 `warmth(p)`
+- L45 `near(h, got, want, what)`
+- L47 `bite(p, at)`
+- L52 `drinks(h)`
+- L68 `lastOfStack(h)` — The stack is empty once the last one is eaten, but it still counts.
+- L85 `bottleOnlyOnce(h)`
+- L95 `replaces(h)`
+- L106 `staysOnTheBar(h)`
+- L118 `thirstyButNotHungry(h)` — With a full stomach, something watery still goes down while the bar has room; bread does not.
+- L133 `cake(h)`
+- L148 `saved(h)`
+- L160 `creative(h)`
+- L170 `tooltip(h)`
+- L182 `text(s)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/ItemScenes.java`
+Scenes with the pack: all food, bites, recipes, outfits.
+<!-- auto -->
+- L37 class `ItemScenes` — Food, armour and linings with the whole pack.
+- L38 `ItemScenes()`
+- L40 `none(bad, what)`
+- L43 `complete()` — Every food, drink and wearable has values, and the files name nothing that is gone.
+- L54 `reset(p, at, food)`
+- L65 `got(p, v)`
+- L71 `eatEverything(p, at)` — Finishes every food and drink of the pack once: quenching ones on a full stomach, the others hungry.
+- L96 `bites(p, at)` — A bite of every block that has bites, cuts or servings.
+- L126 `tableSet(p, at)` — A hot dish and a dry one, served on Candlelight's table set.
+- L151 `recipes(level)` — No recipe of the pack uses a piece of armour and a lining, or lined armour and shears.
+- L172 `outfit(level, armour, lining)` — Four pieces, lined; null if the pack lacks them.
+- L187 `wear(p, outfit)`
+- L192 `outfits(p, where)` — Where the body is heading in each outfit, here and now.
+- L207 `dress(p)` — What the cost is measured in: the most there is to add up.
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/KindsGameTest.java`
+Tests of food and clothing values and their packet.
+<!-- auto -->
+- L28 class `KindsGameTest` — Spec sections 8 and 9: values of food and clothing.
+- L29 `food(h, s, hydration, warmth)`
+- L33 `clothing(h, s, insulation, breathability)`
+- L38 `missing(namespace)` — Foods, drinks and wearables of this namespace (null: all) without a listed kind.
+- L53 `values(h)`
+- L66 `pieces(h)`
+- L79 `tagAndOrder(h)` — The test mod tags a stick and an apple as soup, and lists the apple a second time.
+- L87 `payload(h)`
+- L99 `vanillaComplete(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/LiningGameTest.java`
+Tests of linings, shears and the loom.
+<!-- auto -->
+- L43 class `LiningGameTest` — Spec section 9: linings, and wool cloth from the loom.
+- L44 `grid(s)`
+- L47 `craft(h, s)` — Empty if there is no such recipe.
+- L51 `lined(h, piece, lining)`
+- L57 `wearing(h, set, lining)`
+- L63 `same(h, got, want, what)`
+- L66 `lines(h)`
+- L77 `keepsEverything(h)` — Everything else on the piece survives, both ways.
+- L91 `whatFits(h)`
+- L105 `unlines(h)`
+- L119 `ice(h)` — Spec: 24 minutes in the Nether until damage.
+- L132 `atLoom(h, held, mode)`
+- L141 `cloths(p)`
+- L144 `loom(h)`
+- L159 `clothFilters(h)`
+- L165 `tooltip(h)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/MachineGameTest.java`
@@ -380,6 +478,29 @@ Materials, airtight blocks and heat sources from the data files; bad files are s
 - L35 `is(h, Blocks.DIRT, 0.8, 6)`
 - L40 `airtight(h)`
 - L47 `heatSources(h)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/MilestoneGameTest.java`
+Tests of the achievements.
+<!-- auto -->
+- L44 class `MilestoneGameTest` — The achievements that teach the mod.
+- L45 `has(p, id)`
+- L51 `not(h, p, id, why)`
+- L53 `reached(h, p, id)`
+- L55 `join(h)`
+- L59 `tree(h)` — Without the pack: everything but linen, which needs Meadow.
+- L79 `items(h)`
+- L95 `water(h)`
+- L117 `fill(p, at)`
+- L122 `click(p, at)`
+- L127 `take(h, p, machine, q, how)` — Takes a container with that water out of a machine.
+- L138 `machines(h)`
+- L153 `at(air, fire, room)`
+- L158 `warmth(h)`
+- L177 `inside(b, wallsAboveOutside)` — A room whose walls have that temperature, seen from inside.
+- L188 `rooms(h)`
+- L212 `clothes(h)`
+- L230 `heat(h)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/PlayerGameTest.java`
@@ -507,8 +628,8 @@ Which room a player is in, rescans and their limits, putting away, the save file
 - L169 `saveFile(h)` — Through the real save file, with the room still in use.
 - L184 `unusedRoomIsPutAwayAsItWas(h)` — Its chunks may be unloaded by then, with the fire in it.
 - L196 `manyChangesFewScans(h)`
-- L206 `cavesAreRarelyScanned(h)`
-- L211 `eachTick(h.startSequence()`
+- L207 `cavesAreRarelyScanned(h)`
+- L213 `eachTick(h.startSequence()`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Scenes.java`
@@ -518,21 +639,21 @@ Unattended scene run on a real server: climates, depth, fire, rain, Nether time,
 - L48 `onInitialize()`
 - L56 `runAndStop(server)`
 - L66 `run(server)`
-- L105 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
-- L128 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
-- L148 `warmth(p, level, at, s)`
-- L155 `rainWaterFire(p, level, at)`
-- L173 `nether(p, server)`
-- L190 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L203 `find(level, wanted)`
-- L216 `go(p, level, at)`
-- L223 `cost(p, where)`
-- L240 `scanCost(level, at)`
-- L259 `scanCost(level, what, at, kind)`
-- L273 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
-- L286 `pinToFourThreads()`
-- L295 `round(v)`
-- L297 `log(s)`
+- L112 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L135 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
+- L155 `warmth(p, level, at, s)`
+- L162 `rainWaterFire(p, level, at)`
+- L180 `nether(p, server)`
+- L197 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L211 `find(level, wanted)`
+- L224 `go(p, level, at)`
+- L231 `cost(p, where)`
+- L248 `scanCost(level, at)`
+- L267 `scanCost(level, what, at, kind)`
+- L281 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
+- L294 `pinToFourThreads()`
+- L303 `round(v)`
+- L305 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
@@ -549,12 +670,13 @@ Survival server players on a fake connection, for tests.
 - L21 `TestPlayers()`
 - L23 `join(h, mode)`
 - L25 `join(level, pos, mode)`
-- L38 `leave(p)`
-- L41 class `DeafConnection` — Swallows everything: mods of the pack disconnect clients that don't answer (Cardinal Components).
-- L42 `DeafConnection()`
-- L44 `send(packet, listener, flush)`
-- L46 `disconnect(details)`
-- L48 `handleDisconnection()`
+- L39 `leaveAll(level)` — Sends home the players other tests left behind.
+- L41 `leave(p)`
+- L44 class `DeafConnection` — Swallows everything: mods of the pack disconnect clients that don't answer (Cardinal Components).
+- L45 `DeafConnection()`
+- L47 `send(packet, listener, flush)`
+- L49 `disconnect(details)`
+- L51 `handleDisconnection()`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/ThirstGameTest.java`
@@ -577,25 +699,30 @@ Losing water, stages, illness, saving, peaceful and creative.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Views.java`
 runViews: a client that takes screenshots of everything we draw and closes itself.
 <!-- auto -->
-- L39 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
-- L45 record `View` — @param setup  runs on the server @param slot   hotbar slot whose item is used all the time, or -1 @param cl...
-- L46 `View(name, setup, items)`
-- L48 `View(name, setup, items, slot, sneak)`
-- L50 `View(name, setup, client)`
-- L98 `machines(p, boiler, filterer)` — A clean platform with both machines in front of the player, facing that way.
-- L108 `at(p, from)`
-- L111 `filter(p)` — The filterer half way through a bag.
-- L120 `shiftClick(mc, hotbar)`
-- L126 `point(mc, slot)` — Puts the game's idea of the mouse on a slot, without moving the real one.
-- L133 `set(mc, field, value)`
-- L143 `run(p, commands)`
-- L147 `onInitializeClient()`
-- L154 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
-- L165 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
-- L170 `tick(mc)`
-- L201 class `Items` — Every container with its tooltip.
-- L202 `Items()`
-- L204 `render(g, mouseX, mouseY, delta)`
+- L49 class `Views` — Screenshots of everything the mod draws, in a copy of the scenes world: ./gradlew :mod:runViews -PwithGeofo...
+- L55 record `View` — @param setup  runs on the server @param slot   hotbar slot whose item is used all the time, or -1 @param cl...
+- L56 `View(name, setup, items)`
+- L58 `View(name, setup, items, slot, sneak)`
+- L60 `View(name, setup, client)`
+- L117 `stacks(ids)`
+- L119 `lined(armour, lining)`
+- L126 `tooltips(mc)` — Every item with values must say so, whatever other mods do to its tooltip.
+- L140 `achievements(mc)`
+- L147 `machines(p, boiler, filterer)` — A clean platform with both machines in front of the player, facing that way.
+- L157 `at(p, from)`
+- L160 `filter(p)` — The filterer half way through a bag.
+- L169 `shiftClick(mc, hotbar)`
+- L175 `point(mc, slot)` — Puts the game's idea of the mouse on a slot, without moving the real one.
+- L182 `set(mc, field, value)`
+- L192 `run(p, commands)`
+- L196 `onInitializeClient()`
+- L203 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
+- L214 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
+- L219 `tick(mc)`
+- L252 class `Items` — Items with their tooltips.
+- L256 `Items(items)`
+- L258 `Items(items, columns, rowHeight)`
+- L265 `render(g, mouseX, mouseY, delta)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/WaterGameTest.java`
@@ -670,9 +797,9 @@ Metadata of the test mod: lists the game test classes.
 ### `mod/src/main/java/com/equilibrium/mod/Equilibrium.java`
 Entry point: `id()`, `LOG`, registrations.
 <!-- auto -->
-- L20 class `Equilibrium` — Entry point: registers everything the server side needs.
-- L24 `id(path)`
-- L26 `onInitialize()`
+- L25 class `Equilibrium` — Entry point: registers everything the server side needs.
+- L29 `id(path)`
+- L31 `onInitialize()`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/climate/`
@@ -737,16 +864,153 @@ Weather and time at a position, before walls and roofs.
 ### `mod/src/main/java/com/equilibrium/mod/command/EquilibriumCommand.java`
 Debug command: get, set.
 <!-- auto -->
-- L33 class `EquilibriumCommand` — Debug command: /equilibrium get|room [player] and /equilibrium set body|wetness|thirst|walls <value> [player].
-- L34 `EquilibriumCommand()`
-- L36 `register()`
-- L52 `value(name, min, max, BiConsumer<PlayerStat...)`
-- L59 `set(source, p, BiConsumer<PlayerState, se...)`
-- L65 `get(source, p)`
-- L70 `room(source, p)`
-- L75 `setWalls(source, p, v)`
-- L82 `describeRoom(p)`
-- L101 `describe(p)`
+- L35 class `EquilibriumCommand` — Debug command: /equilibrium get|room [player] and /equilibrium set body|wetness|thirst|walls <value> [player].
+- L36 `EquilibriumCommand()`
+- L38 `register()`
+- L54 `value(name, min, max, BiConsumer<PlayerStat...)`
+- L61 `set(source, p, BiConsumer<PlayerState, se...)`
+- L67 `get(source, p)`
+- L72 `room(source, p)`
+- L77 `setWalls(source, p, v)`
+- L84 `describeRoom(p)`
+- L103 `describe(p)`
+<!-- /auto -->
+
+## `mod/src/main/java/com/equilibrium/mod/item/`
+
+### `mod/src/main/java/com/equilibrium/mod/item/ClothingKinds.java`
+Values of armour pieces without lining; what counts as armour.
+<!-- auto -->
+- L8 class `ClothingKinds` — How warm and airy clothes are: data/<ns>/equilibrium/clothing/*.json.
+- L9 `ClothingKinds()`
+- L14 `register()` — Loads the class, which starts listening for data packs.
+- L17 `isArmour(item)` — Armour for players, not for horses and wolves.
+- L20 `of(s)` — Of one piece, without its lining.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/ClothingTooltip.java`
+Tooltip lines of clothes, lining materials and wool.
+<!-- auto -->
+- L12 class `ClothingTooltip` — What the tooltip says about clothes, and about what clothes are lined with.
+- L13 `ClothingTooltip()`
+- L16 `lines(s)` — Empty for anything that counts like an empty slot and is no lining.
+- L27 `cooling()`
+- L30 `changes(l)` — Only what the lining changes.
+- L38 `line(key, args)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/ClothingValue.java`
+Insulation and breathability of one piece.
+<!-- auto -->
+- L10 record `ClothingValue` — Insulation and breathability of one piece.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/Eating.java`
+What food does to the body, from the hand, a block or a table set.
+<!-- auto -->
+- L17 class `Eating` — What food and drink do to the body, whether from the hand or from a dish on the table.
+- L18 `Eating()`
+- L21 class `AtBlock` — A player using a block.
+- L26 `AtBlock(player, dish)`
+- L34 `eaten(p, v)`
+- L44 `wants(p, s)` — Whether the player may eat it on a full stomach, because it quenches their thirst.
+- L49 `startUsing(p, s)`
+- L53 `stopUsing(b)`
+- L60 `served(s)` — The block being used gave out this dish.
+- L66 `fed(f)` — Food went into this stomach.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/FoodKinds.java`
+Values of foods and drinks.
+<!-- auto -->
+- L7 class `FoodKinds` — What foods and drinks do besides feeding: data/<ns>/equilibrium/food/*.json.
+- L8 `FoodKinds()`
+- L13 `register()` — Loads the class, which starts listening for data packs.
+- L16 `of(s)` — Null if it has no values.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/FoodTooltip.java`
+Tooltip lines of food: drops and warmth.
+<!-- auto -->
+- L16 class `FoodTooltip` — What the tooltip says about food and drink: drops of the thirst bar, and warmth.
+- L17 `FoodTooltip()`
+- L22 `lines(s)` — Empty if it does neither.
+- L36 `signed(v)` — With its sign, and decimals only if there are any.
+- L38 `plain(v)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/FoodValue.java`
+Hydration and warmth of one helping.
+<!-- auto -->
+- L15 record `FoodValue` — What one helping does.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/ItemKinds.java`
+Values for kinds of items from data files: by id, item tag, then armour material.
+<!-- auto -->
+- L37 class `ItemKinds` — Values for kinds of items: data/<ns>/equilibrium/<folder>/<kind>.json.
+- L38 record `Kind`
+- L40 record `Match`
+- L53 `ItemKinds(name, Function<ResourceLocation, codec)` — @param codec for the file's values, given the kind's id
+- L64 `of(item)` — Null if no kind has the item.
+- L66 `table()`
+- L73 `receive(Map<Item, t)` — On a client: the server's values.
+- L76 `listed()` — Every id the files name, whether it exists or not.
+- L78 `build()`
+- L94 `tagged(item)`
+- L99 `load(name, manager)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/Lining.java`
+What a lining changes on one piece.
+<!-- auto -->
+- L14 record `Lining` — What a lining changes on one piece of armour.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/LiningRecipe.java`
+Crafting: armour plus lining material.
+<!-- auto -->
+- L12 class `LiningRecipe` — A piece of armour and a lining material, anywhere in the grid.
+- L13 `LiningRecipe(category)`
+- L15 `matches(in, level)`
+- L17 `assemble(in, registries)`
+- L30 `canCraftInDimensions(width, height)`
+- L32 `getSerializer()`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/Linings.java`
+Lining component, its data, wool cloth on the loom.
+<!-- auto -->
+- L23 class `Linings` — Linings of armour: data/<ns>/equilibrium/lining/*.json, whose items are what goes into the crafting grid.
+- L24 `Linings()`
+- L37 `register()`
+- L51 `makesCloth(s)` — Linen counts as wool, but lines armour as it is.
+- L54 `material(armour)` — The item sewn in, or air.
+- L60 `of(armour)` — The lining in a piece, or null.
+- L63 `set(armour, material)` — Null takes it out.
+- L68 `isLined(s)`
+- L71 `fits(s)` — Armour that takes a lining.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/UnliningRecipe.java`
+Crafting: lined armour plus shears gives both back.
+<!-- auto -->
+- L14 class `UnliningRecipe` — Lined armour and shears: the lining stays in the grid, the shears wear a little.
+- L15 `UnliningRecipe(category)`
+- L17 `matches(in, level)`
+- L19 `assemble(in, registries)`
+- L33 `getRemainingItems(in)`
+- L47 `canCraftInDimensions(width, height)`
+- L49 `getSerializer()`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/item/Wearing.java`
+The four armour slots as one Clothing.
+<!-- auto -->
+- L9 class `Wearing` — What the four armour slots do together.
+- L10 `Wearing()`
+- L14 `of(p)`
+- L29 `value(s)` — One piece with its lining.
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/machine/`
@@ -810,14 +1074,15 @@ The two machines as data: slot positions and what fits.
 - L17 `accepts(slot, s)`
 - L20 `FILTERER("water_filterer", 2, {{80, 53}, {53, ...)` — Slots 1 to 3: sand, block of coal, fabric.
 - L21 `accepts(slot, s)`
-- L37 `Machine(id, data, slots)`
-- L44 `id()` — Its name in the registries and asset files.
-- L46 `slots()`
-- L48 `x(slot)`
-- L50 `y(slot)`
-- L53 `data()` — How many numbers the screen needs.
-- L56 `accepts(slot, s)` — Whether that may be put there.
-- L58 `holds(s, q)`
+- L35 `makes()` — The water it turns out.
+- L41 `Machine(id, data, slots)`
+- L48 `id()` — Its name in the registries and asset files.
+- L50 `slots()`
+- L52 `x(slot)`
+- L54 `y(slot)`
+- L57 `data()` — How many numbers the screen needs.
+- L60 `accepts(slot, s)` — Whether that may be put there.
+- L62 `holds(s, q)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/MachineBlock.java`
@@ -872,16 +1137,17 @@ Shared slots, progress, hoppers, saving.
 ### `mod/src/main/java/com/equilibrium/mod/machine/MachineMenu.java`
 The one menu of both machines.
 <!-- auto -->
-- L14 class `MachineMenu` — The screen's server side, for both machines.
-- L22 `MachineMenu(machine, id, inv)` — On the client: filled by the server.
-- L24 `MachineMenu(machine, id, inv, container, data)`
-- L35 class `MachineSlot`
-- L36 `MachineSlot(i)`
-- L38 `mayPlace(s)`
-- L40 `getMaxStackSize()`
-- L44 `data(i)` — See Machine for what the numbers are.
-- L46 `stillValid(p)`
-- L48 `quickMoveStack(p, index)`
+- L17 class `MachineMenu` — The screen's server side, for both machines.
+- L25 `MachineMenu(machine, id, inv)` — On the client: filled by the server.
+- L27 `MachineMenu(machine, id, inv, container, data)`
+- L38 class `MachineSlot`
+- L39 `MachineSlot(i)`
+- L41 `mayPlace(s)`
+- L44 `onTake(p, s)` — Water that is done teaches the next step.
+- L50 `getMaxStackSize()`
+- L54 `data(i)` — See Machine for what the numbers are.
+- L56 `stillValid(p)`
+- L58 `quickMoveStack(p, index)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/ModBlocks.java`
@@ -915,15 +1181,23 @@ Rain in a cauldron is as good as boiled.
 ### `mod/src/main/java/com/equilibrium/mod/mixin/FoodDataMixin.java`
 No natural healing when thirsty.
 <!-- auto -->
-- L13 class `FoodDataMixin` — A full stomach does not heal a thirsty player.
-- L15 `equilibrium$tooThirstyToHeal(heals, player)`
+- L16 class `FoodDataMixin` — A full stomach does not heal a thirsty player.
+- L18 `equilibrium$tooThirstyToHeal(heals, player)`
+- L21 `equilibrium$fed(nutrition, saturation, ci)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/ItemMixin.java`
+Thirsty players may eat and drink on a full stomach.
+<!-- auto -->
+- L14 class `ItemMixin` — Thirsty players may drink tea or eat a melon on a full stomach.
+- L16 `equilibrium$orThirsty(can, true)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/mixin/ItemStackMixin.java`
 Water bottles quench thirst; food will hook in here.
 <!-- auto -->
-- L16 class `ItemStackMixin` — Water bottles quench thirst.
-- L18 `equilibrium$drunk(level, entity, cir)`
+- L19 class `ItemStackMixin` — Food, drinks and water bottles count once finished, while the last one is still in the stack.
+- L21 `equilibrium$drunk(level, entity, cir)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/mixin/ServerLevelMixin.java`
@@ -931,6 +1205,20 @@ Tells Rooms about every changed block.
 <!-- auto -->
 - L15 class `ServerLevelMixin` — Fabric has no event for changed blocks.
 - L17 `equilibrium$blockChanged(pos, old, now, ci)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/ServerPlayerGameModeMixin.java`
+Notices food eaten from a block.
+<!-- auto -->
+- L17 class `ServerPlayerGameModeMixin` — Notices dishes and cakes eaten where they stand.
+- L19 `equilibrium$eatFromBlock(p, level, s, hand, hit, use)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/TableStorageMixin.java`
+Tells which dish left a Let's Do table set.
+<!-- auto -->
+- L14 class `TableStorageMixin` — Candlelight's table sets hold any dish; this tells which one was just taken off.
+- L16 `equilibrium$served(slot, cir)`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/net/`
@@ -943,6 +1231,18 @@ Client to server: wants a gulp by hand.
 - L16 `type()`
 <!-- /auto -->
 
+### `mod/src/main/java/com/equilibrium/mod/net/KindsPayload.java`
+Sends food, clothing and lining values to clients.
+<!-- auto -->
+- L23 record `KindsPayload` — Server to client, on joining and after /reload: the values of food, clothing and linings, which only the se...
+- L26 `table(FoodValue.STREAM)`
+- L28 `table(StreamCodec<RegistryFriendlyByteBuf, ...)`
+- L32 `register()`
+- L37 `current()`
+- L40 `apply()` — On the client.
+- L46 `type()`
+<!-- /auto -->
+
 ### `mod/src/main/java/com/equilibrium/mod/net/StatePayload.java`
 Packet: the player's own body and wetness.
 <!-- auto -->
@@ -953,38 +1253,56 @@ Packet: the player's own body and wetness.
 
 ## `mod/src/main/java/com/equilibrium/mod/player/`
 
+### `mod/src/main/java/com/equilibrium/mod/player/Milestones.java`
+Events for the achievements that teach the mod.
+<!-- auto -->
+- L24 class `Milestones` — Events for the achievements in data/equilibrium/advancement, which teach the mod step by step: criterion eq...
+- L25 `Milestones()`
+- L29 record `Event`
+- L34 class `Trigger`
+- L35 `codec()`
+- L37 `reach(p, event)`
+- L43 `register()` — Loads the class, which registers the criterion.
+- L46 `reach(p, event)` — Does nothing if the player has it already.
+- L49 `check(p, s)` — Steps about where the player is and what they wear.
+- L76 `warmed(p)` — Food or drink that warms, while the body is too cold.
+<!-- /auto -->
+
 ### `mod/src/main/java/com/equilibrium/mod/player/PlayerState.java`
 Body and wetness of a player: saved attachment, repaired on load, gone on death.
 <!-- auto -->
-- L16 class `PlayerState` — A player's body temperature, wetness and thirst: saved with the player, gone when they die.
-- L39 `PlayerState(body, wetness, thirst)`
-- L45 `of(player)`
-- L48 `register()` — Loads the class, which registers the attachment.
-- L50 `body()`
-- L52 `wetness()`
-- L55 `thirst()` — 0 (empty) to 20.
-- L57 `setBody(v)`
-- L59 `setWetness(v)`
-- L62 `gulpByHand(gameTime)` — Whether a gulp by hand may happen now: one per second.
-- L68 `setThirst(v)`
+- L16 class `PlayerState` — A player's body temperature, wetness, thirst and warmth from food: saved with the player, gone when they die.
+- L44 `PlayerState(body, wetness, thirst, warmth, warmth...)`
+- L52 `of(player)`
+- L55 `register()` — Loads the class, which registers the attachment.
+- L57 `body()`
+- L59 `wetness()`
+- L62 `thirst()` — 0 (empty) to 20.
+- L65 `warmth()` — degC food and drink add to felt temperature right now; negative if they cool.
+- L67 `warmthSeconds()`
+- L70 `warm(degrees)` — Starts anew, replacing what was left.
+- L75 `passWarmth(seconds)`
+- L77 `setBody(v)`
+- L79 `setWetness(v)`
+- L82 `gulpByHand(gameTime)` — Whether a gulp by hand may happen now: one per second.
+- L88 `setThirst(v)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/PlayerTicker.java`
 Updates each player once per second, sends changes to their client.
 <!-- auto -->
-- L19 class `PlayerTicker` — Updates every player once per second, spread over the ticks of that second.
-- L20 `PlayerTicker()`
-- L25 `register()`
-- L32 `tick(server)`
-- L38 `update(p, seconds)` — One update covering that many seconds.
-- L44 `apply(p, s, seconds)` — The same with given surroundings.
-- L55 `felt(p, s)`
-- L60 `target(p, s)` — The body temperature the player is heading for.
-- L64 `thirstPerMinute(p, s)`
-- L69 `clothing(p)` — Plan 5 reads the armour.
-- L72 `active(p)` — Creative and spectator players keep their values and have no effects.
-- L75 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
-- L86 `resend(p)`
+- L20 class `PlayerTicker` — Updates every player once per second, spread over the ticks of that second.
+- L21 `PlayerTicker()`
+- L26 `register()`
+- L33 `tick(server)`
+- L39 `update(p, seconds)` — One update covering that many seconds.
+- L45 `apply(p, s, seconds)` — The same with given surroundings.
+- L58 `felt(p, s)`
+- L64 `target(p, s)` — The body temperature the player is heading for.
+- L68 `thirstPerMinute(p, s)`
+- L73 `active(p)` — Creative and spectator players keep their values and have no effects.
+- L76 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
+- L87 `resend(p)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/Sickness.java`
@@ -1097,8 +1415,9 @@ A scanned room and the heat in its walls; catches up after absence.
 - L114 `sheltered(cover)` — A loft keeps some heat; a cave or the Nether does not.
 - L116 `conditions(a, o, someoneHere)`
 - L127 `openDoors(level)`
-- L133 `burns(level, s)`
-- L141 `loaded(level, pos)`
+- L134 `runs(level, cooling)` — Whether any fire burns in here, or anything cools.
+- L139 `burns(level, s)`
+- L147 `loaded(level, pos)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/RoomScan.java`
@@ -1211,34 +1530,34 @@ Quality of the water in each cauldron, saved with the chunk.
 ### `mod/src/main/java/com/equilibrium/mod/water/Drinking.java`
 Every gulp: points, illness, full bar, drinking by hand.
 <!-- auto -->
-- L21 class `Drinking` — Every gulp of water ends up here.
-- L22 `Drinking()`
-- L24 `register()`
-- L33 `refuses(p)` — A bar that looks full takes nothing.
-- L35 `gulp(p, q)`
-- L43 `makesIll(q, random)`
-- L46 `byHand(p)` — A gulp of open water from the hand, if the player really can: the client only asks.
-- L56 `handReady(p)` — Sneaking with an empty hand, and thirsty.
+- L22 class `Drinking` — Every gulp of water ends up here.
+- L23 `Drinking()`
+- L25 `register()`
+- L34 `refuses(p)` — A bar that looks full takes nothing.
+- L36 `gulp(p, q)`
+- L45 `makesIll(q, random)`
+- L48 `byHand(p)` — A gulp of open water from the hand, if the player really can: the client only asks.
+- L58 `handReady(p)` — Sneaking with an empty hand, and thirsty.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/water/ModItems.java`
 Registers the containers and the rest of the water package.
 <!-- auto -->
-- L11 class `ModItems` — The mod's items.
-- L12 `ModItems()`
-- L18 `waterskin(name, gulps)`
-- L20 `register()`
+- L12 class `ModItems` — The mod's items.
+- L13 `ModItems()`
+- L22 `waterskin(name, gulps)`
+- L24 `register()`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/water/Taps.java`
 Filling at cauldrons and wells, pouring bottles into cauldrons.
 <!-- auto -->
-- L30 class `Taps` — Blocks to fill bottles and our containers from: cauldrons (one gulp per level) and Farm & Charm's well (one...
-- L31 `Taps()`
-- L35 `register()`
-- L37 `use(p, level, hand, hit)`
-- L68 `pour(p, level, hand, pos, state, s)`
-- L78 `sound(level, pos, sound)`
+- L32 class `Taps` — Blocks to fill bottles and our containers from: cauldrons (one gulp per level) and Farm & Charm's well (one...
+- L33 `Taps()`
+- L37 `register()`
+- L39 `use(p, level, hand, hit)`
+- L71 `pour(p, level, hand, pos, state, s)`
+- L81 `sound(level, pos, sound)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/water/TimberWell.java`
@@ -1285,6 +1604,8 @@ Tooltip lines about the water, with the drop icon.
 - L14 `WaterTooltip()`
 - L23 `lines(s)` — Empty if the item is no water container.
 - L35 `line(drop, amount, name)`
+- L38 `drops(amount)` — A blue drop and an amount.
+- L40 `icon(drop, amount)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/water/WaterskinItem.java`

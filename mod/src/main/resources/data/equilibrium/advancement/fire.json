@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.fire"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.fire.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "fire": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "fire"
+      }
+    }
+  }
+}

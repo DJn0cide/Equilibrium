@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:cooled",
+  "display": {
+    "icon": {
+      "id": "minecraft:blue_ice"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.ice_lining"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.ice_lining.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ice_lining": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "ice_lining"
+      }
+    }
+  }
+}

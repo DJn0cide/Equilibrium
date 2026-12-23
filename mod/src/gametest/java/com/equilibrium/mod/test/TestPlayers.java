@@ -35,6 +35,9 @@ final class TestPlayers {
         return p;
     }
 
+    /** Sends home the players other tests left behind. For tests that count scans, each alone in its batch. */
+    static void leaveAll(net.minecraft.server.level.ServerLevel level) { for (ServerPlayer p : java.util.List.copyOf(level.players())) leave(p); }
+
     static void leave(ServerPlayer p) { p.server.getPlayerList().remove(p); }
 
     /** Swallows everything: mods of the pack disconnect clients that don't answer (Cardinal Components). */

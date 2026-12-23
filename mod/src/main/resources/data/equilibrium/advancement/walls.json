@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:room",
+  "display": {
+    "icon": {
+      "id": "minecraft:bricks"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.walls"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.walls.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "walls": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "walls"
+      }
+    }
+  }
+}

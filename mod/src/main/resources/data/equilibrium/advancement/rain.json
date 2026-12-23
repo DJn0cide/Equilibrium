@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:waterskin",
+  "display": {
+    "icon": {
+      "id": "minecraft:cauldron"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.rain"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.rain.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "rain": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "rain"
+      }
+    }
+  }
+}

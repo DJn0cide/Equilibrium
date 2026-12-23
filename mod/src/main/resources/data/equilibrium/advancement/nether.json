@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:ice_lining",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.nether"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.nether.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "nether": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "nether"
+      }
+    }
+  }
+}

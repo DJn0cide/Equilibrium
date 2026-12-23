@@ -1,0 +1,27 @@
+{
+  "parent": "equilibrium:fire",
+  "display": {
+    "icon": {
+      "id": "equilibrium:wool_cloth"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.cloth"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.cloth.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "cloth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "equilibrium:wool_cloth"
+          }
+        ]
+      }
+    }
+  }
+}

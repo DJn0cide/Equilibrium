@@ -2,6 +2,8 @@ package com.equilibrium.mod.test;
 
 import com.equilibrium.core.WaterQuality;
 import com.equilibrium.mod.Equilibrium;
+import com.equilibrium.mod.item.ClothingTooltip;
+import com.equilibrium.mod.item.FoodTooltip;
 import com.equilibrium.mod.machine.BoilerEntity;
 import com.equilibrium.mod.machine.FiltererEntity;
 import com.equilibrium.mod.machine.MachineEntity;
@@ -14,6 +16,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -27,13 +30,20 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 
 /** Screenshots of everything the mod draws, in a copy of the scenes world: {@code ./gradlew :mod:runViews -PwithGeoforge}. Closes itself. */
 public final class Views implements ClientModInitializer {
@@ -89,10 +99,49 @@ public final class Views implements ClientModInitializer {
                 p.openMenu(Views.<BoilerEntity>at(p, BOILER));
             }, mc -> { shiftClick(mc, 0); shiftClick(mc, 1); }),
             new View("filterer-empty", p -> { machines(p, "north", "north"); p.openMenu(Views.<FiltererEntity>at(p, FILTERER)); }, mc -> { shiftClick(mc, 1); point(mc, 3); }),
-            new View("filterer-working", p -> { machines(p, "north", "north"); filter(p); p.openMenu(Views.<FiltererEntity>at(p, FILTERER)); }, mc -> {}))
+            new View("filterer-working", p -> { machines(p, "north", "north"); filter(p); p.openMenu(Views.<FiltererEntity>at(p, FILTERER)); }, mc -> {}),
+            new View("tips-food", ServerPlayer::closeContainer, mc -> { tooltips(mc); mc.setScreen(new Items(stacks("herbalbrews:green_tea", "minecraft:mushroom_stew", "minecraft:melon_slice", "minecraft:bread", "vinery:red_wine", "vinery:red_grapejuice", "minecraft:cake", "farm_and_charm:goulash"))); }),
+            new View("tips-clothes", ServerPlayer::closeContainer, mc -> mc.setScreen(new Items(List.of(lined("minecraft:leather_boots", "equilibrium:wool_cloth"), new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE), lined("minecraft:iron_chestplate", "minecraft:blue_ice")), 1, 80))),
+            new View("tips-linings", ServerPlayer::closeContainer, mc -> mc.setScreen(new Items(stacks("equilibrium:wool_cloth", "minecraft:rabbit_hide", "minecraft:blue_ice", "meadow:linen", "minecraft:red_wool"), 1, 45))),
+            new View("achievements", p -> run(p, "advancement revoke @s everything", "advancement grant @s only equilibrium:root", "advancement grant @s only equilibrium:sip", "advancement grant @s only equilibrium:waterskin", "advancement grant @s only equilibrium:fire"), Views::achievements),
+            // from the hand, with real key presses
+            new View("drink-tea", p -> {
+                p.closeContainer();
+                run(p, "advancement grant @s only equilibrium:waterskin", "equilibrium set thirst 4", "tp @s ~ 250 ~ 0 -60");
+                p.getInventory().setItem(3, stacks("herbalbrews:green_tea").getFirst());
+            }, false, 3, false))
             .filter(v -> System.getenv("EQ_VIEWS") == null || v.name.matches(System.getenv("EQ_VIEWS"))).toList();
 
     private static int ticks, view;
+
+    private static List<ItemStack> stacks(String... ids) { return Stream.of(ids).map(i -> new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(i)))).toList(); }
+
+    private static ItemStack lined(String armour, String lining) {
+        CraftingInput in = CraftingInput.of(2, 1, stacks(armour, lining));
+        var level = Minecraft.getInstance().level;
+        return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level).orElseThrow().value().assemble(in, level.registryAccess());
+    }
+
+    /** Every item with values must say so, whatever other mods do to its tooltip. */
+    private static void tooltips(Minecraft mc) {
+        List<String> silent = new ArrayList<>();
+        int ok = 0;
+        for (var item : BuiltInRegistries.ITEM) {
+            ItemStack s = new ItemStack(item);
+            List<Component> ours = new ArrayList<>(FoodTooltip.lines(s));
+            ours.addAll(ClothingTooltip.lines(s));
+            if (ours.isEmpty()) continue;
+            if (s.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).containsAll(ours)) ok++;
+            else silent.add(item.toString());
+        }
+        Equilibrium.LOG.info("VIEW tooltips of {} items say it; silent: {}", ok, silent);
+    }
+
+    private static void achievements(Minecraft mc) {
+        ClientAdvancements a = mc.player.connection.getAdvancements();
+        mc.setScreen(new AdvancementsScreen(a));
+        a.setSelectedTab(a.get(Equilibrium.id("root")), true);
+    }
 
     /** A clean platform with both machines in front of the player, facing that way. */
     private static void machines(ServerPlayer p, String boiler, String filterer) {
@@ -183,11 +232,13 @@ public final class Views implements ClientModInitializer {
             ServerPlayer p = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
             mc.getSingleplayerServer().execute(() -> v.setup.accept(p));
             mc.gui.getChat().clearMessages(true);
-            mc.setScreen(v.items ? new Items() : null);
+            mc.setScreen(v.items ? new Items(ITEMS) : null);
         } else if (t % WAIT == CLIENT && now.client != null) {
             now.client.accept(mc);
-        } else if (t % WAIT == WAIT - 1) {
+        } else if (t % WAIT == WAIT - 2) {          // a frame before the picture
             mc.gui.getChat().clearMessages(true);
+            mc.getToasts().clear();
+        } else if (t % WAIT == WAIT - 1) {
             ServerPlayer p = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
             if (!p.isAlive()) { Equilibrium.LOG.error("VIEW {}: the player is dead", now.name); mc.stop(); return; }
             ItemStack held = p.getMainHandItem();
@@ -197,17 +248,27 @@ public final class Views implements ClientModInitializer {
         }
     }
 
-    /** Every container with its tooltip. */
+    /** Items with their tooltips. */
     private static final class Items extends Screen {
-        Items() { super(Component.empty()); }
+        private final List<ItemStack> items;
+        private final int columns, rowHeight;
+
+        Items(List<ItemStack> items) { this(items, 2, 56); }
+
+        Items(List<ItemStack> items, int columns, int rowHeight) {
+            super(Component.empty());
+            this.items = items;
+            this.columns = columns;
+            this.rowHeight = rowHeight;
+        }
 
         @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
             g.fill(0, 0, width, height, 0xFF8B8B8B);
-            for (int i = 0; i < ITEMS.size(); i++) {
-                int x = 10 + i % 2 * width / 2, y = 20 + i / 2 * 56;
-                g.renderItem(ITEMS.get(i), x, y);
-                g.renderItemDecorations(font, ITEMS.get(i), x, y);
-                g.renderTooltip(font, ITEMS.get(i), x + 14, y + 12);
+            for (int i = 0; i < items.size(); i++) {
+                int x = 10 + i % columns * width / columns, y = 20 + i / columns * rowHeight;
+                g.renderItem(items.get(i), x, y);
+                g.renderItemDecorations(font, items.get(i), x, y);
+                g.renderTooltip(font, items.get(i), x + 14, y + 12);
             }
         }
     }

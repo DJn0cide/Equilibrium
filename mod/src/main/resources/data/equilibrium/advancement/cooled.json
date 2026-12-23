@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:deep",
+  "display": {
+    "icon": {
+      "id": "minecraft:packed_ice"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.cooled"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.cooled.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "cooled": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "cooled"
+      }
+    }
+  }
+}

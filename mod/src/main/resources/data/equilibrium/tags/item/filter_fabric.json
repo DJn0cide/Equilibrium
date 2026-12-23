@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:wool",
+    "equilibrium:wool_cloth",
     {
       "id": "furniture:canvas",
       "required": false

@@ -17,7 +17,7 @@ public final class WaterTooltip {
     static final int BLUE = 0x45A3BB, GREEN = 0x5C9E12;
     private static final Style ICONS = Style.EMPTY.withFont(Equilibrium.id("icons")).withColor(ChatFormatting.WHITE);
     /** Points of the bar per drop icon. */
-    private static final int PER_DROP = 2;
+    public static final int PER_DROP = 2;
 
     /** Empty if the item is no water container. */
     public static List<Component> lines(ItemStack s) {
@@ -32,7 +32,12 @@ public final class WaterTooltip {
         return List.of(first, Component.translatable("tooltip.equilibrium.illness", (int) Math.round(100 * q.illness())).withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static MutableComponent line(String drop, String amount, Component name) {
-        return Component.empty().withStyle(ChatFormatting.GRAY).append(Component.literal(drop).withStyle(ICONS)).append(" " + amount + " ").append(name);
+    private static MutableComponent line(String drop, String amount, Component name) { return icon(drop, amount).append(" ").append(name); }
+
+    /** A blue drop and an amount. */
+    public static MutableComponent drops(String amount) { return icon(BLUE_DROP, amount); }
+
+    private static MutableComponent icon(String drop, String amount) {
+        return Component.empty().withStyle(ChatFormatting.GRAY).append(Component.literal(drop).withStyle(ICONS)).append(" " + amount);
     }
 }

@@ -1,0 +1,28 @@
+{
+  "insulation": 2,
+  "breathability": 7,
+  "items": [
+    "vinery:winemaker_apron",
+    "vinery:winemaker_leggings",
+    "vinery:winemaker_boots",
+    "candlelight:cooking_hat",
+    "candlelight:chefs_jacket",
+    "candlelight:chefs_pants",
+    "candlelight:chefs_boots",
+    "candlelight:dress",
+    "candlelight:shirt",
+    "candlelight:formal_shirt",
+    "candlelight:trousers_and_vest",
+    "brewery:brewfest_hat",
+    "brewery:brewfest_hat_red",
+    "brewery:brewfest_regalia",
+    "brewery:brewfest_trousers",
+    "brewery:brewfest_boots",
+    "brewery:brewfest_dress",
+    "brewery:brewfest_blouse",
+    "brewery:brewfest_shoes",
+    "herbalbrews:witch_hat",
+    "herbalbrews:top_hat",
+    "farm_and_charm:dungarees"
+  ]
+}

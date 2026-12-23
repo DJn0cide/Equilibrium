@@ -1,11 +1,13 @@
 package com.equilibrium.mod.water;
 
 import com.equilibrium.core.WaterQuality;
+import com.equilibrium.mod.player.Milestones;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -59,6 +61,7 @@ final class Taps {
         } else {
             used = Water.add(s, well ? Water.capacity(s) : levels, q);
         }
+        if (q == WaterQuality.BOILED && p instanceof ServerPlayer sp) Milestones.reach(sp, "rain");
         if (well) TimberWell.take(level, pos, state);
         else level.setBlockAndUpdate(pos, levels == used ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LayeredCauldronBlock.LEVEL, levels - used));
         sound(level, pos, SoundEvents.BOTTLE_FILL);

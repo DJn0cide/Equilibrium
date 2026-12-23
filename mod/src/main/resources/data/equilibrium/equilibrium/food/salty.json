@@ -1,0 +1,26 @@
+{
+  "hydration": -2,
+  "warmth": 0,
+  "items": [
+    "minecraft:rotten_flesh",
+    "brewery:pretzel",
+    "brewery:sausage",
+    "candlelight:mozzarella",
+    "farm_and_charm:cooked_bacon",
+    "galosphere:preserved_flesh",
+    "galosphere:salted_jerky",
+    "meadow:amethyst_cheese_slice",
+    "meadow:buffalo_cheese_slice",
+    "meadow:cheese_roll",
+    "meadow:cheese_sandwich",
+    "meadow:cheese_slice",
+    "meadow:cheese_stick",
+    "meadow:goat_cheese_slice",
+    "meadow:grain_cheese_slice",
+    "meadow:sausage_with_cheese",
+    "meadow:sheep_cheese_slice",
+    "meadow:warped_cheese_slice",
+    "natures_spirit:cheese_bucket",
+    "wok_and_bowl:cured_meat"
+  ]
+}

@@ -130,6 +130,12 @@ public final class Room {
         return n;
     }
 
+    /** Whether any fire burns in here, or anything cools. */
+    public boolean runs(ServerLevel level, boolean cooling) {
+        for (RoomScan.Source s : scan.sources()) if (s.type().cools() == cooling && burns(level, s)) return true;
+        return false;
+    }
+
     public boolean burns(ServerLevel level, RoomScan.Source s) {
         for (int i = 0; i < s.blocks().size(); i++) {
             BlockState b = loaded(level, s.blocks().getLong(i));

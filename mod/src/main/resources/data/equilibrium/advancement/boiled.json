@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:rain",
+  "display": {
+    "icon": {
+      "id": "equilibrium:water_boiler"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.boiled"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.boiled.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "boiled": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "boiled"
+      }
+    }
+  }
+}

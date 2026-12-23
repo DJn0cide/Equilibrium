@@ -1,0 +1,8 @@
+{
+  "insulation": 4,
+  "breathability": 5,
+  "materials": [
+    "minecraft:leather",
+    "armoroftheages:japanese_light"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "hydration": -1,
+  "warmth": 3,
+  "items": [
+    "brewery:beer_barley",
+    "brewery:beer_haley",
+    "brewery:beer_hops",
+    "brewery:beer_nettle",
+    "brewery:beer_oat",
+    "brewery:beer_wheat",
+    "vinery:apple_cider",
+    "vinery:kelp_cider",
+    "vinery:mead"
+  ]
+}

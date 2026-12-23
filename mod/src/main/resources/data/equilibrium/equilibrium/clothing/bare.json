@@ -1,0 +1,24 @@
+{
+  "insulation": 0,
+  "breathability": 8,
+  "items": [
+    "minecraft:elytra",
+    "friendsandfoes:wildfire_crown",
+    "vinery:straw_hat",
+    "candlelight:flower_crown",
+    "candlelight:necktie",
+    "lilis_lucky_lures:anglers_hat",
+    "beachparty:beach_hat",
+    "beachparty:sunglasses",
+    "beachparty:rubber_ring_blue",
+    "beachparty:rubber_ring_pink",
+    "beachparty:rubber_ring_stripped",
+    "beachparty:rubber_ring_pelican",
+    "beachparty:rubber_ring_axolotl",
+    "beachparty:trunks",
+    "beachparty:bikini",
+    "beachparty:crocs",
+    "beachparty:swim_wings",
+    "armoroftheages:bamboo_hat"
+  ]
+}

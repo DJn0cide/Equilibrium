@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.root"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.root.desc"
+    },
+    "background": "minecraft:textures/block/packed_mud.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "root": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

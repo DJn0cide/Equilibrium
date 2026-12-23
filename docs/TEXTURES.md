@@ -25,8 +25,12 @@ The player's inventory is always at 8, 84 (3 rows of 9) and 8, 142 (hotbar).
 | `gui/container/water_filterer.png` | sand 53, 17; coal block 80, 17; fabric 107, 17; container 80, 53 |
 | `gui/sprites/container/water_filterer/drip.png` | 8x16 at 84, 35; appears from the top down while filtering |
 
+## Plan 5: food and armour
+| File | Size | What |
+|---|---|---|
+| `item/wool_cloth.png` | 16x16 | folded wool cloth, coloured (placeholder in use) |
+
 ## Later
 | File | Size | What |
 |---|---|---|
-| wool cloth (plan 5) | 16x16 | item, coloured |
 | frost edge, heat edge, droplets (plan 6) | 512x288, stretched to the screen | transparent, soft edges allowed, empty centre. Frost and droplets coloured; the heat edge **white**, so its colour can follow the stage |

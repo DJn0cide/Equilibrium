@@ -1,0 +1,22 @@
+{
+  "hydration": 6,
+  "warmth": 6,
+  "items": [
+    "farm_and_charm:nettle_tea",
+    "farm_and_charm:nettle_tea_cup",
+    "farm_and_charm:ribwort_tea",
+    "farm_and_charm:ribwort_tea_cup",
+    "farm_and_charm:strawberry_tea",
+    "farm_and_charm:strawberry_tea_cup",
+    "herbalbrews:black_tea",
+    "herbalbrews:coffee",
+    "herbalbrews:green_tea",
+    "herbalbrews:hibiscus_tea",
+    "herbalbrews:lavender_tea",
+    "herbalbrews:milk_coffee",
+    "herbalbrews:oolong_tea",
+    "herbalbrews:rooibos_tea",
+    "herbalbrews:yerba_mate_tea",
+    "wok_and_bowl:broth"
+  ]
+}

@@ -1,5 +1,6 @@
 package com.equilibrium.mod.client;
 
+import com.equilibrium.mod.net.KindsPayload;
 import com.equilibrium.mod.net.StatePayload;
 import com.equilibrium.mod.player.PlayerState;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -15,5 +16,6 @@ final class ClientState {
             s.setWetness(payload.wetness());
             s.setThirst(payload.thirst());
         });
+        ClientPlayNetworking.registerGlobalReceiver(KindsPayload.TYPE, (payload, context) -> payload.apply());
     }
 }

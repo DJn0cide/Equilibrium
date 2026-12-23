@@ -1,0 +1,23 @@
+{
+  "parent": "equilibrium:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "translate": "advancement.equilibrium.deep"
+    },
+    "description": {
+      "translate": "advancement.equilibrium.deep.desc"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "deep": {
+      "trigger": "equilibrium:milestone",
+      "conditions": {
+        "event": "deep"
+      }
+    }
+  }
+}

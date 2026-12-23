@@ -5,7 +5,9 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.equilibrium.core.Air;
 import com.equilibrium.core.Body;
+import com.equilibrium.core.Clothing;
 import com.equilibrium.core.Thirst;
+import com.equilibrium.mod.item.Wearing;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Sickness;
@@ -101,10 +103,12 @@ public final class EquilibriumCommand {
     public static String describe(ServerPlayer p) {
         Surroundings s = Surroundings.of(p);
         PlayerState state = PlayerState.of(p);
+        Clothing worn = Wearing.of(p);
         int y = p.getBlockY();
-        return String.format(Locale.ROOT, "climate %.1f C (year %.1f), humidity %.2f, rock %.1f, air %.1f, felt %.1f%s%s%s, fire +%.1f%nbody %.2f -> %.2f, %s, wetness %.0f%%, thirst %.1f, losing %.2f per minute%s",
+        return String.format(Locale.ROOT, "climate %.1f C (year %.1f), humidity %.2f, rock %.1f, air %.1f, felt %.1f%s%s%s, fire +%.1f%nbody %.2f -> %.2f, %s, wetness %.0f%%, thirst %.1f, losing %.2f per minute%s, food %+.0f C for %.0f s%ninsulation %.2f, breathability %.2f, ice linings %d",
                 s.climate().temperature(), s.climate().yearlyMean(), s.humidity(), Air.rock(s.climate(), y), s.air(), PlayerTicker.felt(p, s),
                 s.inSun() ? ", sun" : "", s.inRain() ? ", rain" : "", s.inWater() ? ", water" : "", s.fireWarmth(),
-                state.body(), PlayerTicker.target(p, s), Body.stage(state.body()), 100 * state.wetness(), state.thirst(), PlayerTicker.thirstPerMinute(p, s), Sickness.of(p) ? ", ill" : "");
+                state.body(), PlayerTicker.target(p, s), Body.stage(state.body()), 100 * state.wetness(), state.thirst(), PlayerTicker.thirstPerMinute(p, s), Sickness.of(p) ? ", ill" : "", state.warmth(), state.warmthSeconds(),
+                worn.insulation(), worn.breathability(), worn.iceLinings());
     }
 }
