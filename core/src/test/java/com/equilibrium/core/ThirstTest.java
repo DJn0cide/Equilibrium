@@ -29,7 +29,7 @@ class ThirstTest {
     static double perDay(double mean, double humidity) {
         double sum = 0;
         for (int i = 0; i < 2400; i++) {
-            double hour = i / 100.0, felt = mean + Air.dayOffset(hour, humidity, false) + (hour > 6 && hour < 18 ? Body.SUN : 0);
+            double hour = i / 100.0, felt = mean + Air.dayOffset(hour, humidity, false) + (hour > 6 && hour < 18 ? Body.sun(humidity) : 0);
             sum += loss(felt, humidity, Clothing.NONE, false, false) * 20 / 2400;
         }
         return sum;
