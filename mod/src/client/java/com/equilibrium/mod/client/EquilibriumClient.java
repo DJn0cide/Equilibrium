@@ -22,6 +22,7 @@ public final class EquilibriumClient implements ClientModInitializer {
         HandDrinking.register();
         ItemLooks.register();
         ThirstBar.register();
+        BodySounds.register();
         BodyIcon.register();
         SettingsScreen.register();
         MenuScreens.register(ModBlocks.BOILER_MENU, MachineScreen::new);
