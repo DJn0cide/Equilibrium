@@ -19,6 +19,10 @@ One line each. Don't reopen one without new facts. Design choices and their alte
 | 2026-12-23 | An achievement tab teaches the mod; every description says what to do | user; the pack has no recipe viewer |
 | 2026-12-23 | Quenching food and drink goes down on a full stomach while the bar has room | otherwise tea is refused when not hungry |
 | 2026-12-23 | A lining is stored as an item id on the piece | armour survives if the mod of the lining is removed |
+| 2026-12-23 | Sun warms by 4 + 6 x (1 - humidity)^2 instead of a flat 4 (user) | in the old deserts only thirst mattered; damp climates keep about +4 to +5 |
+| 2026-12-23 | Server settings are game rules, not a file | per world, on the game's own screen, no config library in the pack |
+| 2026-12-23 | Screen effects from a mixin into `Gui`, not `HudRenderCallback` | the Fabric event comes after the hotbar and would cover it |
+| 2026-12-23 | A line of text names the danger and its cause | effects and sounds alone don't say what to do, and can be turned off |
 
 ## Early checks (plan 1, task 7, 2026-12-22)
 | Question | Finding | Consequence |

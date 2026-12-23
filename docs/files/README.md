@@ -9,6 +9,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `core/Air` | air and rock temperature: day offset, rain, depth heat (spec 3) |
 | `core/Clothing` | insulation, breathability, ice linings; an empty slot is fully breathable |
 | `core/Body` | felt temperature, comfort range, target, step, stages (spec 5, 9). Blue ice slows only overheating |
+| `core/Signs`, `core/Cause` | how strong each warning sign is; the main reason a body drifts from 37 (spec 10) |
 | `core/Wetness` | soaking and drying (spec 6) |
 | `climate/Climates` | the climate anywhere: Geoforge, then dimension file, then biome; day cycle; hot floor |
 | `climate/GeoforgeClimate` | the only class that touches Geoforge, loaded only when it is present |
@@ -50,6 +51,12 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `player/Surroundings` | air, sun, rain, water, fire, cover and room around a player |
 | `player/PlayerTicker` | one update per player per second; `update` reads the world, `apply` takes given surroundings (tests) |
 | `player/StageEffects` | modifiers, hunger, no sprinting, damage; `severity()` 0 to 3 |
+| `ModRules` | the five game rules as factors (spec 11) |
+| `ClientSettings`, `client/SettingsScreen` | `config/equilibrium-client.json`: broken values get defaults; the screen saves when it closes |
+| `player/Status`, `client/BodyIcon` | what the inventory tells; sent with the state when it changed enough. Lines are built on the client |
+| `player/Warnings` | one line above the hotbar per worse stage, again only after a better one |
+| `client/ScreenEffects`, `client/mixin/GuiMixin` | frost, heat, droplets at the end of the game's camera overlays, so behind the HUD; restart at nothing with a new player object |
+| `client/BodySounds` | chattering teeth, pounding heart; sound events are in `sounds.json` only |
 | `net/StatePayload`, `client/ClientState` | the own player's values, written into its `PlayerState` on the client |
 | `net/DrinkPayload`, `client/HandDrinking` | asks for a gulp by hand |
 | `client/ThirstBar`, `client/ItemLooks` | the bar; filled models and all our tooltip lines (called by `client/mixin/ItemStackTooltipMixin`) |
@@ -62,6 +69,9 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
+- With ImmediatelyFast, `GuiGraphics.blit` drops everything below 10% opacity: soft edges end in a hard line. `ScreenEffects` draws its own quad instead.
+- Change a balance value, then run `DaysTest`: it holds whole days per climate and says who dies now. The body lags hours behind the target, so a noon target is not a day's peak.
+- Game rules count for the whole test server: a test that changes one is alone in its batch and puts it back.
 - A new food or armour in the pack needs a line in one of the `food/` or `clothing/` files; `runScenes` names what is missing and what no longer exists.
 - Fabric shuffles the mods on every start of a development run, so two mods' mixins on one method can swap order between runs: a check that passed once proves little.
   Farm & Charm's early return hid our lines on stews in one run of two; `ItemStackTooltipMixin` wraps the whole method instead.

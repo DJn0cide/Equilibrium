@@ -2,6 +2,7 @@ package com.equilibrium.mod.water;
 
 import com.equilibrium.core.Thirst;
 import com.equilibrium.core.WaterQuality;
+import com.equilibrium.mod.ModRules;
 import com.equilibrium.mod.net.DrinkPayload;
 import com.equilibrium.mod.player.Milestones;
 import com.equilibrium.mod.player.PlayerState;
@@ -38,11 +39,12 @@ public final class Drinking {
         PlayerState state = PlayerState.of(p);
         state.setThirst(state.thirst() + q.points());
         if (q == WaterQuality.DIRTY) Milestones.reach(p, "sip");
-        if (makesIll(q, p.getRandom())) Sickness.start(p);
+        if (makesIll(q, ModRules.illness(p.level()), p.getRandom())) Sickness.start(p);
         PlayerTicker.resend(p);
     }
 
-    public static boolean makesIll(WaterQuality q, RandomSource random) { return random.nextDouble() < q.illness(); }
+    /** @param factor 1 = the normal chance */
+    public static boolean makesIll(WaterQuality q, double factor, RandomSource random) { return random.nextDouble() < factor * q.illness(); }
 
     /** A gulp of open water from the hand, if the player really can: the client only asks. */
     public static boolean byHand(ServerPlayer p) {

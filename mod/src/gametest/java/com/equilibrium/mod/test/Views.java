@@ -1,7 +1,10 @@
 package com.equilibrium.mod.test;
 
 import com.equilibrium.core.WaterQuality;
+import com.equilibrium.mod.ClientSettings;
 import com.equilibrium.mod.Equilibrium;
+import com.equilibrium.mod.client.EquilibriumClient;
+import com.equilibrium.mod.client.mixin.ContainerScreenAccessor;
 import com.equilibrium.mod.item.ClothingTooltip;
 import com.equilibrium.mod.item.FoodTooltip;
 import com.equilibrium.mod.machine.BoilerEntity;
@@ -22,15 +25,20 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.worldselection.EditGameRulesScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,6 +52,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameRules;
 
 /** Screenshots of everything the mod draws, in a copy of the scenes world: {@code ./gradlew :mod:runViews -PwithGeoforge}. Closes itself. */
 public final class Views implements ClientModInitializer {
@@ -104,15 +113,95 @@ public final class Views implements ClientModInitializer {
             new View("tips-clothes", ServerPlayer::closeContainer, mc -> mc.setScreen(new Items(List.of(lined("minecraft:leather_boots", "equilibrium:wool_cloth"), new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE), lined("minecraft:iron_chestplate", "minecraft:blue_ice")), 1, 80))),
             new View("tips-linings", ServerPlayer::closeContainer, mc -> mc.setScreen(new Items(stacks("equilibrium:wool_cloth", "minecraft:rabbit_hide", "minecraft:blue_ice", "meadow:linen", "minecraft:red_wool"), 1, 45))),
             new View("achievements", p -> run(p, "advancement revoke @s everything", "advancement grant @s only equilibrium:root", "advancement grant @s only equilibrium:sip", "advancement grant @s only equilibrium:waterskin", "advancement grant @s only equilibrium:fire"), Views::achievements),
+            // what the body looks like: effects behind the HUD
+            body("effects-frost-half", 34.75, 0), body("effects-frost-full", 33.55, 0), body("effects-heat-half", 39.25, 0), body("effects-heat-full", 40.45, 0), body("effects-droplets", 37, 1), body("effects-frost-wet", 34, 1),
+            new View("effects-off", p -> body(p, 33.55, 1), mc -> settings().setScreenEffects(0)),
+            new View("effects-off-faded", p -> body(p, 33.55, 1), mc -> {}),
+            new View("effects-creative", p -> { body(p, 33.55, 1); run(p, "gamemode creative"); }, mc -> settings().setScreenEffects(100)),
+            // the inventory, pointing at the icon
+            new View("status-numbers", p -> body(p, 34.5, 1), mc -> inventory(mc, false)),
+            new View("status-words", p -> body(p, 39.5, 0), mc -> { settings().setExactNumbers(false); inventory(mc, false); }),
+            new View("status-recipe-book", p -> body(p, 37, 0), mc -> { settings().setExactNumbers(true); inventory(mc, true); }),
+            new View("status-scale-1", p -> body(p, 34.5, 0), mc -> { scale(mc, 1); inventory(mc, false); }),
+            new View("status-scale-4", p -> body(p, 34.5, 0), mc -> { scale(mc, 4); inventory(mc, false); }),
+            new View("status-narrow-book", p -> body(p, 34.5, 0), mc -> { scale(mc, 4); inventory(mc, true); }),
+            new View("status-warning", p -> { body(p, 37, 1); run(p, "equilibrium set body 33.9"); }, mc -> scale(mc, 0)),
+            new View("settings-button", ServerPlayer::closeContainer, mc -> mc.setScreen(new OptionsScreen(mc.screen, mc.options))),
+            new View("settings", ServerPlayer::closeContainer, mc -> { mc.setScreen(new OptionsScreen(mc.screen, mc.options)); press(mc, "options.equilibrium.title"); }),
+            new View("settings-game-rules", ServerPlayer::closeContainer, mc -> { mc.setScreen(new EditGameRulesScreen(new GameRules(), r -> {})); mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -1000); }),
+            // frame time without and with the effects, twice each
+            cost("effects-cost-off-a", 0, false), cost("effects-cost-off-1", 0, true), cost("effects-cost-on-a", 100, false), cost("effects-cost-on-1", 100, true),
+            cost("effects-cost-off-b", 0, false), cost("effects-cost-off-2", 0, true), cost("effects-cost-on-b", 100, false), cost("effects-cost-on-2", 100, true),
             // from the hand, with real key presses
             new View("drink-tea", p -> {
                 p.closeContainer();
                 run(p, "advancement grant @s only equilibrium:waterskin", "equilibrium set thirst 4", "tp @s ~ 250 ~ 0 -60");
                 p.getInventory().setItem(3, stacks("herbalbrews:green_tea").getFirst());
-            }, false, 3, false))
+            }, false, 3, false),
+            new View("effects-respawn", p -> { body(p, 33.55, 1); run(p, "gamerule doImmediateRespawn true", "kill @s"); }, mc -> {}))
             .filter(v -> System.getenv("EQ_VIEWS") == null || v.name.matches(System.getenv("EQ_VIEWS"))).toList();
 
     private static int ticks, view;
+    /** Frame times in ns while a cost view is measuring. */
+    private static final List<Long> FRAMES = new ArrayList<>();
+    private static long lastFrame;
+    private static boolean measuring;
+
+    private static ClientSettings settings() { return EquilibriumClient.settings(); }
+
+    private static View body(String name, double body, int wetness) { return new View(name, p -> body(p, body, wetness), false); }
+
+    private static void body(ServerPlayer p, double body, int wetness) {
+        p.closeContainer();
+        run(p, "gamemode survival", "effect clear @s", "effect give @s minecraft:instant_health 1 10", "time set 6000", "weather clear", "fill ~-4 249 ~-4 ~4 249 ~4 minecraft:stone", "fill ~-4 250 ~-4 ~4 253 ~4 minecraft:air", "tp @s ~ 250 ~ 0 0",
+                "equilibrium set thirst 14", "equilibrium set body " + body, "equilibrium set wetness " + wetness);
+    }
+
+    private static View cost(String name, int effects, boolean measure) {
+        return new View(name, p -> body(p, 40.45, 1), mc -> {
+            mc.options.enableVsync().set(false);
+            mc.options.framerateLimit().set(260);
+            settings().setScreenEffects(effects);
+            FRAMES.clear();
+            measuring = measure;
+        });
+    }
+
+    private static void frame() {
+        long now = System.nanoTime();
+        if (measuring) FRAMES.add(now - lastFrame);
+        lastFrame = now;
+    }
+
+    private static void reportFrames(String name) {
+        measuring = false;
+        if (FRAMES.size() < 2) return;
+        List<Long> f = FRAMES.subList(1, FRAMES.size()).stream().sorted().toList();
+        Equilibrium.LOG.info("VIEW {}: {} frames, mean {} us, median {}, p99 {}", name, f.size(), Math.round(f.stream().mapToLong(x -> x).average().orElse(0) / 1000), f.get(f.size() / 2) / 1000, f.get(f.size() * 99 / 100) / 1000);
+        FRAMES.clear();
+    }
+
+    /** Also scales too big for the window; 0 = the usual one. */
+    private static void scale(Minecraft mc, int scale) {
+        mc.options.guiScale().set(0);
+        mc.resizeDisplay();
+        if (scale > 0) mc.getWindow().setGuiScale(scale);
+    }
+
+    private static void press(Minecraft mc, String key) {
+        for (GuiEventListener c : List.copyOf(mc.screen.children()))
+            if (c instanceof Button b && b.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key)) { b.onPress(); return; }
+        Equilibrium.LOG.error("VIEW no button {}", key);
+    }
+
+    private static void inventory(Minecraft mc, boolean recipes) {
+        InventoryScreen s = new InventoryScreen(mc.player);
+        mc.setScreen(s);
+        if (recipes != s.getRecipeBookComponent().isVisible()) for (GuiEventListener c : List.copyOf(s.children())) if (c instanceof ImageButton b) { b.onPress(); break; }
+        double scale = mc.getWindow().getGuiScale();
+        set(mc, "xpos", scale * (((ContainerScreenAccessor) s).equilibrium$left() + 32));
+        set(mc, "ypos", scale * (((ContainerScreenAccessor) s).equilibrium$top() + 14));
+    }
 
     private static List<ItemStack> stacks(String... ids) { return Stream.of(ids).map(i -> new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(i)))).toList(); }
 
@@ -197,6 +286,7 @@ public final class Views implements ClientModInitializer {
         if (!Boolean.getBoolean("equilibrium.views")) return;
         skipFirstLaunchScreen();
         ClientTickEvents.END_CLIENT_TICK.register(Views::tick);
+        HudRenderCallback.EVENT.register((g, delta) -> frame());
     }
 
     /** A new run folder would stop at the narrator screen. The game reads its options after this. */
@@ -236,6 +326,7 @@ public final class Views implements ClientModInitializer {
         } else if (t % WAIT == CLIENT && now.client != null) {
             now.client.accept(mc);
         } else if (t % WAIT == WAIT - 2) {          // a frame before the picture
+            reportFrames(now.name);
             mc.gui.getChat().clearMessages(true);
             mc.getToasts().clear();
         } else if (t % WAIT == WAIT - 1) {

@@ -54,9 +54,9 @@ public final class ClothingGameTest implements FabricGameTest {
         near(h, PlayerTicker.target(bare, WINTER_NIGHT), 33.2, 0.1, "bare, winter night");
         near(h, PlayerTicker.target(leather, WINTER_NIGHT), 34.4, 0.1, "leather, winter night");
         near(h, PlayerTicker.target(iron, WINTER_NIGHT), 33.2, 0.1, "iron, winter night");
-        near(h, PlayerTicker.target(bare, DESERT_NOON), 38.2, 0.1, "bare, desert noon");
-        near(h, PlayerTicker.target(leather, DESERT_NOON), 39.0, 0.1, "leather, desert noon");
-        near(h, PlayerTicker.target(iron, DESERT_NOON), 39.1, 0.1, "iron, desert noon");
+        near(h, PlayerTicker.target(bare, DESERT_NOON), 39.4, 0.1, "bare, desert noon");
+        near(h, PlayerTicker.target(leather, DESERT_NOON), 40.3, 0.1, "leather, desert noon");
+        near(h, PlayerTicker.target(iron, DESERT_NOON), 40.35, 0.1, "iron, desert noon");
         h.succeed();
     }
 

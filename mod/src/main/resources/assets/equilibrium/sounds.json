@@ -1,0 +1,4 @@
+{
+  "shiver": { "subtitle": "subtitles.equilibrium.shiver", "sounds": [{ "name": "minecraft:block.wooden_button.click_on", "type": "event" }] },
+  "heartbeat": { "subtitle": "subtitles.equilibrium.heartbeat", "sounds": [{ "name": "minecraft:entity.warden.heartbeat", "type": "event" }] }
+}

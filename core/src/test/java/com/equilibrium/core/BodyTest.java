@@ -20,10 +20,16 @@ class BodyTest {
     }
 
     @Test void desertAfternoon() {
-        assertEquals(39.2, target(39, true, 0, 0.1, Clothing.NONE, true), 0.05);
-        assertEquals(40.1, target(39, true, 0, 0.1, IRON, true), 0.05);
-        assertEquals(41.3, target(39, true, 0, 0.1, LEATHER_WOOL, true), 0.05);
-        assertEquals(41.0, target(39, true, 0, 0.1, Clothing.NONE, false), 0.05);
+        assertEquals(40.4, target(39, true, 0, 0.1, Clothing.NONE, true), 0.05);
+        assertEquals(41.3, target(39, true, 0, 0.1, IRON, true), 0.05);
+        assertEquals(42.5, target(39, true, 0, 0.1, LEATHER_WOOL, true), 0.05);
+        assertEquals(42.2, target(39, true, 0, 0.1, Clothing.NONE, false), 0.05);
+    }
+
+    @Test void sun() {
+        assertEquals(10, Body.sun(0), 1e-9);
+        assertEquals(4.96, Body.sun(0.6), 1e-9);
+        assertEquals(4, Body.sun(1), 1e-9);
     }
 
     @Test void comfortIsExactlyNormal() {

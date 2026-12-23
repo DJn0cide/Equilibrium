@@ -40,6 +40,10 @@ public final class PlayerState {
     private long lastGulp = -GULP_TICKS;
     /** What the client knows. */
     float sentBody = Float.NaN, sentWetness = Float.NaN, sentThirst = Float.NaN;
+    Status sentStatus;
+    /** The severity last warned about. */
+    int warned;
+    private Status status;
 
     private PlayerState(double body, double wetness, double thirst, double warmth, double warmthSeconds) {
         setBody(body);
@@ -65,6 +69,11 @@ public final class PlayerState {
     public double warmth() { return warmthSeconds > 0 ? warmth : 0; }
 
     public double warmthSeconds() { return warmthSeconds; }
+
+    /** As of the last update; null before the first, and on clients of servers without this mod. */
+    public Status status() { return status; }
+
+    public void setStatus(Status s) { status = s; }
 
     /** Starts anew, replacing what was left. */
     public void warm(double degrees) {

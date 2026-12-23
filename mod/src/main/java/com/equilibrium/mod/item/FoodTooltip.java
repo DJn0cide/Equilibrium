@@ -35,5 +35,5 @@ public final class FoodTooltip {
     /** With its sign, and decimals only if there are any. */
     static String signed(double v) { return (v > 0 ? "+" : "") + plain(v); }
 
-    static String plain(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.2f", v).replaceAll("0+$", ""); }
+    public static String plain(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.2f", v).replaceAll("0+$", ""); }
 }

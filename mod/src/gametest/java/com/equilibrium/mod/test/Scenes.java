@@ -1,5 +1,12 @@
 package com.equilibrium.mod.test;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlot;
+import com.equilibrium.mod.item.Wearing;
+import com.equilibrium.core.Clothing;
+import com.equilibrium.core.Body;
+import com.equilibrium.core.Air;
 import com.equilibrium.core.Climate;
 import com.equilibrium.mod.Equilibrium;
 import com.equilibrium.mod.climate.Climates;
@@ -71,7 +78,9 @@ public final class Scenes implements ModInitializer {
         level.setDayTime(9000);
         RoomScenes.houses(level, "temperate", temperate);
         RoomScenes.underground(level, temperate);
-        RoomScenes.desertHouses(level, visit(p, "desert", c -> c.yearlyMean() > 23 && c.humidity() < 0.2));
+        BlockPos desert = visit(p, "desert", c -> c.yearlyMean() > 23 && c.humidity() < 0.2);
+        wholeDay(p, desert);
+        RoomScenes.desertHouses(level, desert);
         visit(p, "jungle", c -> c.yearlyMean() > 23 && c.humidity() > 0.8);
         RoomScenes.houses(level, "polar", visit(p, "polar", c -> c.yearlyMean() < -18));
         level.setDayTime(9000);
@@ -206,6 +215,34 @@ public final class Scenes implements ModInitializer {
         }
         WaterScenes.day(p, name);
         return at;
+    }
+
+    /** Two days under the desert's open sky, second by second: the third peak must be the formula's. */
+    private static void wholeDay(ServerPlayer p, BlockPos at) {
+        ServerLevel level = p.serverLevel();
+        PlayerState state = PlayerState.of(p);
+        Climate c = Climates.at(level, at);
+        for (Item[] worn : List.of(new Item[0], ClothingGameTest.IRON, ClothingGameTest.LEATHER)) {
+            for (int i = 0; i < 4; i++) p.setItemSlot(ClothingGameTest.SLOTS[i], i < worn.length ? new ItemStack(worn[i]) : ItemStack.EMPTY);
+            Clothing clothing = Wearing.of(p);
+            double body = 37, real = 0, formula = 0;
+            state.setBody(37);
+            for (int s = 0; s < 3600; s++) {
+                double hour = (7 + s / 50.0) % 24, air = c.temperature() + Air.dayOffset(hour, c.humidity(), false);
+                level.setDayTime(1000 + s * 20L);
+                level.updateSkyBrightness();
+                state.setWetness(0);
+                state.setThirst(20);
+                p.setHealth(p.getMaxHealth());
+                PlayerTicker.update(p, 1);
+                body = Body.step(body, Body.target(Body.felt(air, hour > 6 && hour < 18, 0, 0, c.humidity(), clothing), clothing, c.humidity(), true, air, Double.NaN), 1 / 60.0, clothing, false);
+                if (s >= 2400) { real = Math.max(real, state.body()); formula = Math.max(formula, body); }
+            }
+            log(String.format(Locale.ROOT, "whole desert day at %.1f C, humidity %.2f, %s: hottest %.2f, formula %.2f", c.temperature(), c.humidity(), worn.length == 0 ? "bare" : worn[0], real, formula));
+            if (Math.abs(real - formula) > 0.3) throw new IllegalStateException("not the formula's desert day");
+        }
+        for (EquipmentSlot slot : ClothingGameTest.SLOTS) p.setItemSlot(slot, ItemStack.EMPTY);
+        state.setBody(37);
     }
 
     private static BlockPos find(ServerLevel level, Predicate<Climate> wanted) {

@@ -5,7 +5,7 @@ public final class Body {
     private Body() {}
 
     public static final double NORMAL = 37;
-    static final double SUN = 4, WET_CHILL = 12;
+    static final double SUN = 4, SUN_DRY = 6, WET_CHILL = 12;
     /** degC off felt temperature per lining of blue ice. */
     public static final double ICE_COOLING = 3;
     static final double COMFORT_LOW = 10, COMFORT_HIGH = 27, LOW_PER_INSULATION = 1.5, HIGH_PER_INSULATION = 0.5, SWEAT = 8;
@@ -19,8 +19,11 @@ public final class Body {
 
     /** @param fireWarmth degC from a fire next to the player */
     public static double felt(double air, boolean inSun, double fireWarmth, double wetness, double humidity, Clothing c) {
-        return air + (inSun ? SUN : 0) + fireWarmth - WET_CHILL * wetness * (1 - humidity / 2) - ICE_COOLING * c.iceLinings();
+        return air + (inSun ? sun(humidity) : 0) + fireWarmth - WET_CHILL * wetness * (1 - humidity / 2) - ICE_COOLING * c.iceLinings();
     }
+
+    /** What the open sky adds on a clear day: little haze in dry air, so more. */
+    public static double sun(double humidity) { return SUN + SUN_DRY * (1 - humidity) * (1 - humidity); }
 
     public static double comfortLow(Clothing c) { return COMFORT_LOW - LOW_PER_INSULATION * c.insulation(); }
 

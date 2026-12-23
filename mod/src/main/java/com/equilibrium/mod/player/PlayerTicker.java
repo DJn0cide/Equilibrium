@@ -4,8 +4,10 @@ import com.equilibrium.core.Body;
 import com.equilibrium.core.Clothing;
 import com.equilibrium.core.Thirst;
 import com.equilibrium.core.Wetness;
+import com.equilibrium.mod.ModRules;
 import com.equilibrium.mod.item.Wearing;
 import com.equilibrium.mod.net.StatePayload;
+import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -47,10 +49,13 @@ public final class PlayerTicker {
         PlayerState state = PlayerState.of(p);
         Clothing c = Wearing.of(p);
         state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
-        state.setBody(Body.step(state.body(), target(p, s), seconds / 60, c, s.inWater()));
+        double speed = ModRules.body(p.level());
+        state.setBody(speed == 0 ? Body.NORMAL : Body.step(state.body(), target(p, s), speed * seconds / 60, c, s.inWater()));
         state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
         state.passWarmth(seconds);
         StageEffects.apply(p, state, seconds);
+        state.setStatus(Status.of(p, s));
+        Warnings.show(p);
         Milestones.check(p, s);
         send(p, state);
     }
@@ -66,7 +71,7 @@ public final class PlayerTicker {
     }
 
     public static double thirstPerMinute(ServerPlayer p, Surroundings s) {
-        return Thirst.perMinute(felt(p, s), s.humidity(), Wearing.of(p), p.isSprinting(), Sickness.of(p));
+        return ModRules.thirst(p.level()) * Thirst.perMinute(felt(p, s), s.humidity(), Wearing.of(p), p.isSprinting(), Sickness.of(p));
     }
 
     /** Creative and spectator players keep their values and have no effects. */
@@ -76,12 +81,13 @@ public final class PlayerTicker {
     static void send(ServerPlayer p, PlayerState state) {
         float body = (float) state.body(), wetness = (float) state.wetness(), thirst = (float) state.thirst();
         if (Math.abs(body - state.sentBody) < BODY_STEP && Math.abs(wetness - state.sentWetness) < WETNESS_STEP
-                && Thirst.shown(thirst) == Thirst.shown(state.sentThirst)) return;
+                && Thirst.shown(thirst) == Thirst.shown(state.sentThirst) && (state.status() == null || !state.status().differs(state.sentStatus))) return;
         if (!ServerPlayNetworking.canSend(p, StatePayload.TYPE)) return;
-        ServerPlayNetworking.send(p, new StatePayload(body, wetness, thirst));
+        ServerPlayNetworking.send(p, new StatePayload(body, wetness, thirst, Optional.ofNullable(state.status())));
         state.sentBody = body;
         state.sentWetness = wetness;
         state.sentThirst = thirst;
+        state.sentStatus = state.status();
     }
 
     public static void resend(ServerPlayer p) {

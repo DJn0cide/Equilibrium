@@ -94,7 +94,7 @@ public final class WaterGameTest implements FabricGameTest {
         RandomSource random = RandomSource.create(1);
         for (WaterQuality q : WaterQuality.values()) {
             int ill = 0;
-            for (int i = 0; i < 4000; i++) if (Drinking.makesIll(q, random)) ill++;
+            for (int i = 0; i < 4000; i++) if (Drinking.makesIll(q, 1, random)) ill++;
             h.assertTrue(Math.abs(ill / 4000.0 - q.illness()) < 0.025 && (q.illness() > 0 || ill == 0), q + ": " + ill + " of 4000");
         }
         h.succeed();
