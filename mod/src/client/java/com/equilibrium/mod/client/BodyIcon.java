@@ -21,6 +21,8 @@ final class BodyIcon {
     static final int SIZE = 9;
     /** Inside the picture's top left corner, in front of the figure. */
     private static final int X = 28, Y = 10, IN_FRONT = 200;
+    /** Below this width the open recipe book takes the inventory's place. */
+    private static final int NARROW = 379;
 
     private static ResourceLocation icon(String name) { return Equilibrium.id("status/body_" + name); }
 
@@ -33,7 +35,7 @@ final class BodyIcon {
     private static void render(InventoryScreen s, GuiGraphics g, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         List<Component> lines = mc.player == null ? List.of() : Status.lines(mc.player, EquilibriumClient.settings().exactNumbers());
-        if (lines.isEmpty()) return;
+        if (lines.isEmpty() || s.width < NARROW && s.getRecipeBookComponent().isVisible()) return;
         int x = ((ContainerScreenAccessor) s).equilibrium$left() + X, y = ((ContainerScreenAccessor) s).equilibrium$top() + Y, side = Body.stage(PlayerState.of(mc.player).body()).compareTo(Body.Stage.NORMAL);
         g.pose().pushPose();
         g.pose().translate(0, 0, IN_FRONT);

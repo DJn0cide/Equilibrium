@@ -30,9 +30,9 @@ The player's inventory is always at 8, 84 (3 rows of 9) and 8, 142 (hotbar).
 |---|---|---|
 | `item/wool_cloth.png` | 16x16 | folded wool cloth, coloured (placeholder in use) |
 
-## Later
+## Plan 6: display (placeholders in use)
 | File | Size | What |
 |---|---|---|
-| `misc/frost_edge.png`, `misc/droplets.png` (plan 6) | 512x288, stretched to the screen | coloured, transparent, soft edges allowed, empty centre |
-| `misc/heat_edge.png` (plan 6) | 512x288 | the same, but **white**: the game colours it from orange to red |
-| `gui/sprites/status/body_cold.png`, `body_fine.png`, `body_hot.png` (plan 6) | 9x9 | coloured icon in the inventory, for example a thermometer or a small figure |
+| `misc/frost_edge.png`, `misc/droplets.png` | 512x288, stretched to the screen | coloured, transparent, soft edges allowed, empty centre |
+| `misc/heat_edge.png` | 512x288 | the same, but **white**: the game colours it from orange to red |
+| `gui/sprites/status/body_cold.png`, `body_fine.png`, `body_hot.png` | 9x9 | coloured icon in the inventory; `body_fine` is also on the settings button |
