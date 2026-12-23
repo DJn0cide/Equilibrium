@@ -32,7 +32,7 @@ final class BodyIcon {
 
     private static void render(InventoryScreen s, GuiGraphics g, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
-        List<Component> lines = mc.player == null ? List.of() : Status.lines(mc.player, true);
+        List<Component> lines = mc.player == null ? List.of() : Status.lines(mc.player, EquilibriumClient.settings().exactNumbers());
         if (lines.isEmpty()) return;
         int x = ((ContainerScreenAccessor) s).equilibrium$left() + X, y = ((ContainerScreenAccessor) s).equilibrium$top() + Y, side = Body.stage(PlayerState.of(mc.player).body()).compareTo(Body.Stage.NORMAL);
         g.pose().pushPose();

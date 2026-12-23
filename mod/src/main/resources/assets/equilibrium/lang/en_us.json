@@ -118,5 +118,14 @@
   "status.equilibrium.comfortable": "Comfortable here",
   "status.equilibrium.dry": "Dry",
   "status.equilibrium.damp": "Damp",
-  "status.equilibrium.soaked": "Soaked"
+  "status.equilibrium.soaked": "Soaked",
+  "options.equilibrium.title": "Equilibrium Settings",
+  "options.equilibrium.screen_effects": "Screen Effects",
+  "options.equilibrium.screen_effects.tooltip": "Frost, heat and droplets at the edges of the screen. 0 turns them off.",
+  "options.equilibrium.sounds": "Body Sounds",
+  "options.equilibrium.sounds.tooltip": "Chattering teeth when you are cold, a pounding heart when you are hot.",
+  "options.equilibrium.exact_numbers": "Exact Numbers",
+  "options.equilibrium.exact_numbers.tooltip": "Whether the icon in your inventory tells temperatures, or only words.",
+  "subtitles.equilibrium.shiver": "Teeth chatter",
+  "subtitles.equilibrium.heartbeat": "Heart pounds"
 }
