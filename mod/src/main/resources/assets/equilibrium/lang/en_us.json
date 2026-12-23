@@ -73,5 +73,16 @@
   "gui.equilibrium.water_filterer.slot0": "Boiled water",
   "gui.equilibrium.water_filterer.slot1": "Sand",
   "gui.equilibrium.water_filterer.slot2": "Block of coal",
-  "gui.equilibrium.water_filterer.slot3": "Wool or linen"
+  "gui.equilibrium.water_filterer.slot3": "Wool or linen",
+  "gamerule.category.equilibrium": "Equilibrium",
+  "gamerule.equilibriumThirstSpeed": "Thirst speed (%)",
+  "gamerule.equilibriumThirstSpeed.description": "How fast players get thirsty. 0 turns thirst off.",
+  "gamerule.equilibriumBodySpeed": "Body temperature speed (%)",
+  "gamerule.equilibriumBodySpeed.description": "How fast bodies warm up and cool down. 0 turns body temperature off.",
+  "gamerule.equilibriumRoomSpeed": "Room heat speed (%)",
+  "gamerule.equilibriumRoomSpeed.description": "How fast walls take in and give off heat. It does not change how warm a room gets in the end.",
+  "gamerule.equilibriumIllnessChance": "Illness chance (%)",
+  "gamerule.equilibriumIllnessChance.description": "Share of the normal chance that water makes players ill. At 400, dirty water always does.",
+  "gamerule.equilibriumDeath": "Cold, heat and thirst can kill",
+  "gamerule.equilibriumDeath.description": "If off, they stop at half a heart."
 }

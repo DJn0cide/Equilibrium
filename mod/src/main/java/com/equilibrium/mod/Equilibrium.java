@@ -29,6 +29,7 @@ public final class Equilibrium implements ModInitializer {
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(MOD_ID, path); }
 
     @Override public void onInitialize() {
+        ModRules.register();
         Climates.register();
         Materials.register();
         Rooms.register();

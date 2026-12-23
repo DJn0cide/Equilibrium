@@ -3,6 +3,7 @@ package com.equilibrium.mod.room;
 import com.equilibrium.core.Pull;
 import com.equilibrium.core.RoomHeat;
 import com.equilibrium.core.RoomHeat.Conditions;
+import com.equilibrium.mod.ModRules;
 import com.equilibrium.mod.climate.Climates;
 import com.equilibrium.mod.climate.Outdoors;
 import java.util.ArrayList;
@@ -49,17 +50,17 @@ public final class Room {
      * @param known the room at a position, or null
      */
     public void advance(ServerLevel level, long now, LongFunction<Room> known) {
-        double hours = Math.clamp((now - time) / TICKS_PER_HOUR, 0, MAX_HOURS);
+        double speed = ModRules.room(level), hours = Math.clamp((now - time) / TICKS_PER_HOUR, 0, MAX_HOURS);
         time = now;
         Outdoors o = Outdoors.at(level, scan.start());
         Around a = around(level, known);
         int faces = scan.shape().faces();
-        if (hours <= 1) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, conditions(a, o, true), hours);
+        if (hours <= 1) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, conditions(a, o, true), hours * speed);
         else {
             int steps = (int) Math.ceil(hours);
             double step = hours / steps;
             boolean days = Climates.hasDayCycle(level);
-            for (int i = 0; i < steps; i++) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, conditions(a, o.earlier(hours - (i + 0.5) * step, days), false), step);
+            for (int i = 0; i < steps; i++) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, conditions(a, o.earlier(hours - (i + 0.5) * step, days), false), step * speed);
         }
         air = RoomHeat.air(faces, walls, conditions(a, o, true));
         outside = o.air(0);

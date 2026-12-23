@@ -4,6 +4,7 @@ import com.equilibrium.core.Body;
 import com.equilibrium.core.Clothing;
 import com.equilibrium.core.Thirst;
 import com.equilibrium.core.Wetness;
+import com.equilibrium.mod.ModRules;
 import com.equilibrium.mod.item.Wearing;
 import com.equilibrium.mod.net.StatePayload;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -47,7 +48,8 @@ public final class PlayerTicker {
         PlayerState state = PlayerState.of(p);
         Clothing c = Wearing.of(p);
         state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
-        state.setBody(Body.step(state.body(), target(p, s), seconds / 60, c, s.inWater()));
+        double speed = ModRules.body(p.level());
+        state.setBody(speed == 0 ? Body.NORMAL : Body.step(state.body(), target(p, s), speed * seconds / 60, c, s.inWater()));
         state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
         state.passWarmth(seconds);
         StageEffects.apply(p, state, seconds);
@@ -66,7 +68,7 @@ public final class PlayerTicker {
     }
 
     public static double thirstPerMinute(ServerPlayer p, Surroundings s) {
-        return Thirst.perMinute(felt(p, s), s.humidity(), Wearing.of(p), p.isSprinting(), Sickness.of(p));
+        return ModRules.thirst(p.level()) * Thirst.perMinute(felt(p, s), s.humidity(), Wearing.of(p), p.isSprinting(), Sickness.of(p));
     }
 
     /** Creative and spectator players keep their values and have no effects. */
