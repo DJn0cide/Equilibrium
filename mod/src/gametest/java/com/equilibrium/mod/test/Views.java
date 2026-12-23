@@ -114,17 +114,18 @@ public final class Views implements ClientModInitializer {
             new View("tips-linings", ServerPlayer::closeContainer, mc -> mc.setScreen(new Items(stacks("equilibrium:wool_cloth", "minecraft:rabbit_hide", "minecraft:blue_ice", "meadow:linen", "minecraft:red_wool"), 1, 45))),
             new View("achievements", p -> run(p, "advancement revoke @s everything", "advancement grant @s only equilibrium:root", "advancement grant @s only equilibrium:sip", "advancement grant @s only equilibrium:waterskin", "advancement grant @s only equilibrium:fire"), Views::achievements),
             // what the body looks like: effects behind the HUD
-            body("effects-frost-half", 34.75, 0), body("effects-frost-full", 33.55, 0), body("effects-heat-half", 39.25, 0), body("effects-heat-full", 40.45, 0), body("effects-droplets", 37, 100), body("effects-frost-wet", 34, 100),
-            new View("effects-off", p -> body(p, 33.55, 100), mc -> settings().setScreenEffects(0)),
-            new View("effects-creative", p -> { body(p, 33.55, 100); run(p, "gamemode creative"); }, mc -> settings().setScreenEffects(100)),
+            body("effects-frost-half", 34.75, 0), body("effects-frost-full", 33.55, 0), body("effects-heat-half", 39.25, 0), body("effects-heat-full", 40.45, 0), body("effects-droplets", 37, 1), body("effects-frost-wet", 34, 1),
+            new View("effects-off", p -> body(p, 33.55, 1), mc -> settings().setScreenEffects(0)),
+            new View("effects-off-faded", p -> body(p, 33.55, 1), mc -> {}),
+            new View("effects-creative", p -> { body(p, 33.55, 1); run(p, "gamemode creative"); }, mc -> settings().setScreenEffects(100)),
             // the inventory, pointing at the icon
-            new View("status-numbers", p -> body(p, 34.5, 100), mc -> inventory(mc, false)),
+            new View("status-numbers", p -> body(p, 34.5, 1), mc -> inventory(mc, false)),
             new View("status-words", p -> body(p, 39.5, 0), mc -> { settings().setExactNumbers(false); inventory(mc, false); }),
             new View("status-recipe-book", p -> body(p, 37, 0), mc -> { settings().setExactNumbers(true); inventory(mc, true); }),
             new View("status-scale-1", p -> body(p, 34.5, 0), mc -> { scale(mc, 1); inventory(mc, false); }),
             new View("status-scale-4", p -> body(p, 34.5, 0), mc -> { scale(mc, 4); inventory(mc, false); }),
             new View("status-narrow-book", p -> body(p, 34.5, 0), mc -> { scale(mc, 4); inventory(mc, true); }),
-            new View("status-warning", p -> { body(p, 37, 100); run(p, "equilibrium set body 33.9"); }, mc -> scale(mc, 0)),
+            new View("status-warning", p -> { body(p, 37, 1); run(p, "equilibrium set body 33.9"); }, mc -> scale(mc, 0)),
             new View("settings-button", ServerPlayer::closeContainer, mc -> mc.setScreen(new OptionsScreen(mc.screen, mc.options))),
             new View("settings", ServerPlayer::closeContainer, mc -> { mc.setScreen(new OptionsScreen(mc.screen, mc.options)); press(mc, "options.equilibrium.title"); }),
             new View("settings-game-rules", ServerPlayer::closeContainer, mc -> { mc.setScreen(new EditGameRulesScreen(new GameRules(), r -> {})); mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, 0, -1000); }),
@@ -137,7 +138,7 @@ public final class Views implements ClientModInitializer {
                 run(p, "advancement grant @s only equilibrium:waterskin", "equilibrium set thirst 4", "tp @s ~ 250 ~ 0 -60");
                 p.getInventory().setItem(3, stacks("herbalbrews:green_tea").getFirst());
             }, false, 3, false),
-            new View("effects-respawn", p -> { body(p, 33.55, 100); run(p, "gamerule doImmediateRespawn true", "kill @s"); }, mc -> {}))
+            new View("effects-respawn", p -> { body(p, 33.55, 1); run(p, "gamerule doImmediateRespawn true", "kill @s"); }, mc -> {}))
             .filter(v -> System.getenv("EQ_VIEWS") == null || v.name.matches(System.getenv("EQ_VIEWS"))).toList();
 
     private static int ticks, view;
@@ -157,7 +158,7 @@ public final class Views implements ClientModInitializer {
     }
 
     private static View cost(String name, int effects, boolean measure) {
-        return new View(name, p -> body(p, 40.45, 100), mc -> {
+        return new View(name, p -> body(p, 40.45, 1), mc -> {
             mc.options.enableVsync().set(false);
             mc.options.framerateLimit().set(260);
             settings().setScreenEffects(effects);
@@ -180,9 +181,11 @@ public final class Views implements ClientModInitializer {
         FRAMES.clear();
     }
 
+    /** Also scales too big for the window; 0 = the usual one. */
     private static void scale(Minecraft mc, int scale) {
-        mc.options.guiScale().set(scale);
+        mc.options.guiScale().set(0);
         mc.resizeDisplay();
+        if (scale > 0) mc.getWindow().setGuiScale(scale);
     }
 
     private static void press(Minecraft mc, String key) {

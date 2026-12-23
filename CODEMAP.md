@@ -280,9 +280,9 @@ Icon in the inventory picture with the body tooltip.
 <!-- auto -->
 - L17 class `BodyIcon` — A small icon in the inventory's player picture; pointing at it tells everything about the body.
 - L18 `BodyIcon()`
-- L25 `icon(name)`
-- L27 `register()`
-- L33 `render(s, g, mouseX, mouseY)`
+- L27 `icon(name)`
+- L29 `register()`
+- L35 `render(s, g, mouseX, mouseY)`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/BodySounds.java`
@@ -347,11 +347,11 @@ The screen of both machines: flame, bubbles, drip, and what an empty slot wants.
 ### `mod/src/client/java/com/equilibrium/mod/client/ScreenEffects.java`
 Draws frost, heat and droplets, fading in and out.
 <!-- auto -->
-- L17 class `ScreenEffects` — Frost, heat and droplets at the edges of the screen, below the rest of the HUD.
-- L18 `ScreenEffects()`
-- L27 `texture(name)`
-- L30 `render(g, delta)` — At the end of the game's own overlays, so not with the HUD hidden.
-- L45 `draw(g, texture, colour, alpha)`
+- L24 class `ScreenEffects` — Frost, heat and droplets at the edges of the screen, below the rest of the HUD.
+- L25 `ScreenEffects()`
+- L34 `texture(name)`
+- L37 `render(g, delta)` — At the end of the game's own overlays, so not with the HUD hidden.
+- L53 `draw(g, texture, colour, alpha)` — Not with GuiGraphics.blit: ImmediatelyFast draws that with a shader that drops everything below 10% opacity...
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/SettingsScreen.java`
@@ -868,37 +868,37 @@ runViews: a client that takes screenshots of everything we draw and closes itsel
 - L67 `View(name, setup, items, slot, sneak)`
 - L69 `View(name, setup, client)`
 - L117 `body("effects-frost-half", 34.75, 0)` — what the body looks like: effects behind the HUD
-- L131 `cost("effects-cost-off-a", 0, false)` — frame time without and with the effects, twice each
-- L132 `cost("effects-cost-off-b", 0, false)`
-- L148 `settings()`
-- L150 `body(name, body, wetness)`
-- L152 `body(p, body, wetness)`
-- L154 `run(p, survival", @s", 10", 6000", clear"...)`
-- L158 `cost(name, effects, measure)`
-- L168 `frame()`
-- L174 `reportFrames(name)`
-- L182 `scale(mc, scale)`
-- L187 `press(mc, key)`
-- L193 `inventory(mc, recipes)`
-- L202 `stacks(ids)`
-- L204 `lined(armour, lining)`
-- L211 `tooltips(mc)` — Every item with values must say so, whatever other mods do to its tooltip.
-- L225 `achievements(mc)`
-- L232 `machines(p, boiler, filterer)` — A clean platform with both machines in front of the player, facing that way.
-- L242 `at(p, from)`
-- L245 `filter(p)` — The filterer half way through a bag.
-- L254 `shiftClick(mc, hotbar)`
-- L260 `point(mc, slot)` — Puts the game's idea of the mouse on a slot, without moving the real one.
-- L267 `set(mc, field, value)`
-- L277 `run(p, commands)`
-- L281 `onInitializeClient()`
-- L289 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
-- L300 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
-- L305 `tick(mc)`
-- L339 class `Items` — Items with their tooltips.
-- L343 `Items(items)`
-- L345 `Items(items, columns, rowHeight)`
-- L352 `render(g, mouseX, mouseY, delta)`
+- L133 `cost("effects-cost-off-a", 0, false)` — frame time without and with the effects, twice each
+- L134 `cost("effects-cost-off-b", 0, false)`
+- L150 `settings()`
+- L152 `body(name, body, wetness)`
+- L154 `body(p, body, wetness)`
+- L156 `run(p, survival", @s", 10", 6000", clear"...)`
+- L160 `cost(name, effects, measure)`
+- L170 `frame()`
+- L176 `reportFrames(name)`
+- L185 `scale(mc, scale)` — Also scales too big for the window; 0 = the usual one.
+- L191 `press(mc, key)`
+- L197 `inventory(mc, recipes)`
+- L206 `stacks(ids)`
+- L208 `lined(armour, lining)`
+- L215 `tooltips(mc)` — Every item with values must say so, whatever other mods do to its tooltip.
+- L229 `achievements(mc)`
+- L236 `machines(p, boiler, filterer)` — A clean platform with both machines in front of the player, facing that way.
+- L246 `at(p, from)`
+- L249 `filter(p)` — The filterer half way through a bag.
+- L258 `shiftClick(mc, hotbar)`
+- L264 `point(mc, slot)` — Puts the game's idea of the mouse on a slot, without moving the real one.
+- L271 `set(mc, field, value)`
+- L281 `run(p, commands)`
+- L285 `onInitializeClient()`
+- L293 `skipFirstLaunchScreen()` — A new run folder would stop at the narrator screen.
+- L304 `confirm(screen)` — "Experimental settings": the world is only a copy, so no backup.
+- L309 `tick(mc)`
+- L343 class `Items` — Items with their tooltips.
+- L347 `Items(items)`
+- L349 `Items(items, columns, rowHeight)`
+- L356 `render(g, mouseX, mouseY, delta)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/WaterGameTest.java`

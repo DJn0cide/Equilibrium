@@ -69,6 +69,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
+- With ImmediatelyFast, `GuiGraphics.blit` drops everything below 10% opacity: soft edges end in a hard line. `ScreenEffects` draws its own quad instead.
 - Change a balance value, then run `DaysTest`: it holds whole days per climate and says who dies now. The body lags hours behind the target, so a noon target is not a day's peak.
 - Game rules count for the whole test server: a test that changes one is alone in its batch and puts it back.
 - A new food or armour in the pack needs a line in one of the `food/` or `clothing/` files; `runScenes` names what is missing and what no longer exists.
