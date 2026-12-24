@@ -2,6 +2,7 @@ package com.equilibrium.mod.test;
 
 import com.equilibrium.mod.player.Surroundings;
 import com.equilibrium.mod.room.Compare;
+import com.equilibrium.mod.room.Rooms;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -53,24 +54,29 @@ public final class SameResultsGameTest implements FabricGameTest {
         h.succeed();
     }
 
+    /** One house per tick, as there is only one scan per tick: more would all be seen as the first one. */
     @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 400, batch = "random")
     public void nearestFire(GameTestHelper h) {
+        int houses = 100;
         Random r = new Random(11);
         ServerPlayer p = TestPlayers.join(h, GameType.CREATIVE);
-        int warm = 0;
-        for (int i = 0; i < 60; i++) {
+        int[] warm = new int[2];                                                // outside of rooms, in a room
+        for (int i = 1; i <= houses; i++) h.runAfterDelay(i, () -> {
             Built b = random(h, r);
             for (int k = 0; k < 4; k++) b.put(r.nextInt(7), r.nextInt(4), r.nextInt(7), r.nextBoolean() ? Blocks.CAMPFIRE : Blocks.LAVA);
+            Rooms.of(b.level).forget();
             BlockPos at = b.at(r.nextInt(11) - 2, r.nextInt(4), r.nextInt(11) - 2);
             p.setPos(at.getX() + r.nextDouble(), at.getY() + r.nextDouble(), at.getZ() + r.nextDouble());
             Surroundings s = Surroundings.of(p);
             double want = Compare.fireWarmth(p, s.room());
-            if (want > 0) warm++;
+            if (want > 0) warm[s.room() == null ? 0 : 1]++;
             h.assertTrue(Math.abs(s.fireWarmth() - want) < 1e-9, "fire warmth " + s.fireWarmth() + ", expected " + want + " at " + p.position());
-        }
-        h.assertTrue(warm > 10, "only " + warm + " places were near a fire");
-        TestPlayers.leave(p);
-        h.succeed();
+        });
+        h.runAfterDelay(houses + 1, () -> {
+            h.assertTrue(warm[0] > 10 && warm[1] > 10, "near a fire only " + warm[0] + " times outside of rooms and " + warm[1] + " times in one");
+            TestPlayers.leave(p);
+            h.succeed();
+        });
     }
 
     @GameTest(template = EMPTY_STRUCTURE)

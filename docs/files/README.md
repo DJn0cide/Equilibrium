@@ -87,6 +87,8 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 - The test mod lists and tags a few vanilla items (`stick`, `feather`, `apple`) as food, and logs one "listed twice" error on purpose.
 - Machines: an item in slot 0 that the machine no longer accepts is finished; hoppers rely on that. Any `setItem` on slot 0 with another stack resets the progress.
 - The machine models look south (the blockstates turn them), so the item models need their own `gui` rotation.
+- `cullface` in a block model only on sides whose tagged faces close the whole side: More Culling stops drawing the ground behind any other (`culledSidesAreClosed`).
+- There is one scan per tick on the whole server, and players and caves remember the game time: a test needs a tick per house, and one that sets time back a fresh player and `Rooms.forget()`.
 - The client never knows a cauldron's quality, so `Taps` must not decide on it there: if the sides disagree, the server also starts drinking.
 - Fabric's `UseBlockCallback` sends the click to the server only if the client returns `SUCCESS`.
 - Peaceful refills the bar like hunger, so tests with thirst need another difficulty.

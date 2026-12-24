@@ -48,8 +48,11 @@ final class CostScenes {
         parts(p, "cave");
         ticks(level, p, "a player standing in a cave", null);
         long[] cells = RoomScan.of(level, cave).cells().toLongArray();
-        ticks(level, p, "a player running through a cave", cells);
         TestPlayers.leave(p);
+        Rooms.of(level).forget();                                           // time starts over, and the player before has seen the cave "later"
+        ServerPlayer runner = TestPlayers.join(level, cave, GameType.SURVIVAL);
+        ticks(level, runner, "a player running through a cave", cells);
+        TestPlayers.leave(runner);
     }
 
     /** A wall block that comes and goes: each time the room is scanned and replaced. */

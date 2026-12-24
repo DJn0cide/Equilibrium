@@ -13,6 +13,13 @@ import com.equilibrium.mod.room.Room;
 import com.equilibrium.mod.room.RoomScan;
 import com.equilibrium.mod.water.ModItems;
 import com.equilibrium.mod.water.Water;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
@@ -357,6 +364,38 @@ public final class MachineGameTest implements FabricGameTest {
         m.clicked(1, 0, ClickType.QUICK_MOVE, p);
         h.assertTrue(e.getItem(1).isEmpty() && p.getInventory().contains(new ItemStack(Items.BUCKET)), "the bucket comes back");
         TestPlayers.leave(p);
+        h.succeed();
+    }
+
+    /** More Culling takes a "cullface" as a promise that the block closes that side, and leaves out what is behind it: a hole in the ground if it does not. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void culledSidesAreClosed(GameTestHelper h) throws IOException {
+        int n = 32;                                                             // half pixels, seen at their middle
+        for (String name : List.of("water_boiler", "water_boiler_lit", "water_filterer", "water_filterer_filtering")) {
+            JsonObject model;
+            try (var in = new InputStreamReader(ModBlocks.class.getResourceAsStream("/assets/equilibrium/models/block/" + name + ".json"), StandardCharsets.UTF_8)) {
+                model = JsonParser.parseReader(in).getAsJsonObject();
+            }
+            for (Direction side : Direction.values()) {
+                boolean[] closed = new boolean[n * n];
+                boolean culled = false;
+                for (JsonElement e : model.getAsJsonArray("elements")) {
+                    JsonObject face = e.getAsJsonObject().getAsJsonObject("faces").getAsJsonObject(side.getName());
+                    if (face == null || !face.has("cullface")) continue;
+                    culled = true;
+                    JsonArray from = e.getAsJsonObject().getAsJsonArray("from"), to = e.getAsJsonObject().getAsJsonArray("to");
+                    int a = side.getAxis() == Direction.Axis.X ? 1 : 0, b = side.getAxis() == Direction.Axis.Z ? 1 : 2;
+                    for (int i = 0; i < n; i++) for (int k = 0; k < n; k++) {
+                        double u = (i + 0.5) / 2, v = (k + 0.5) / 2;
+                        if (u > from.get(a).getAsDouble() && u < to.get(a).getAsDouble() && v > from.get(b).getAsDouble() && v < to.get(b).getAsDouble()) closed[i * n + k] = true;
+                    }
+                }
+                if (!culled) continue;
+                int open = 0;
+                for (boolean c : closed) if (!c) open++;
+                h.assertTrue(open == 0, name + ": " + 100 * open / closed.length + "% of the culled side " + side + " is open");
+            }
+        }
         h.succeed();
     }
 }

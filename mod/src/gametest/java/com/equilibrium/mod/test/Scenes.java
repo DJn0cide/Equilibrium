@@ -89,34 +89,49 @@ public final class Scenes implements ModInitializer {
             go(p, level, temperate.atY(y));
             log("depth y " + y + ": " + EquilibriumCommand.describe(p));
         }
-        packFires(p, level, temperate);
-        packMaterials();
-        rainWaterFire(p, level, temperate);
-        ItemScenes.complete();
-        ItemScenes.recipes(level);
+        check(() -> packFires(p, level, temperate));
+        check(() -> packMaterials());
+        check(() -> rainWaterFire(p, level, temperate));
+        check(() -> ItemScenes.complete());
+        check(() -> ItemScenes.recipes(level));
         go(p, level, temperate);
-        ItemScenes.eatEverything(p, temperate);
-        ItemScenes.bites(p, temperate);
-        ItemScenes.tableSet(p, temperate);
-        WaterScenes.recipes(level);
-        MachineScenes.recipes(level);
-        MachineScenes.chain(level, temperate);
-        MachineScenes.heat(level, temperate);
-        WaterScenes.well(p, temperate);
-        nether(p, server);
-        WaterScenes.nether(p);
-        RoomScenes.nether(server.getLevel(Level.NETHER));
+        check(() -> ItemScenes.eatEverything(p, temperate));
+        check(() -> ItemScenes.bites(p, temperate));
+        check(() -> ItemScenes.tableSet(p, temperate));
+        check(() -> WaterScenes.recipes(level));
+        check(() -> MachineScenes.recipes(level));
+        check(() -> MachineScenes.chain(level, temperate));
+        check(() -> MachineScenes.heat(level, temperate));
+        check(() -> WaterScenes.well(p, temperate));
+        check(() -> nether(p, server));
+        check(() -> WaterScenes.nether(p));
+        check(() -> RoomScenes.nether(server.getLevel(Level.NETHER)));
         go(p, level, temperate);
-        ItemScenes.dress(p);
+        check(() -> ItemScenes.dress(p));
         cost(p, "temperate surface");
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
-        compare(level, temperate);
+        check(() -> compare(level, temperate));
         scanCost(level, temperate);
-        MachineScenes.cost(level, temperate);
-        RoomScenes.village(level, temperate);
+        check(() -> MachineScenes.cost(level, temperate));
+        check(() -> RoomScenes.village(level, temperate));
         TestPlayers.leave(p);
         RoomScenes.finish();
+        if (!PROBLEMS.isEmpty()) throw new IllegalStateException(PROBLEMS.size() + " scenes had problems");
+    }
+
+    private interface Scene { void run() throws Exception; }
+
+    private static final List<String> PROBLEMS = new ArrayList<>();
+
+    /** A problem in one scene must not hide what the ones after it have to say; the run fails at the end. */
+    private static void check(Scene scene) {
+        try {
+            scene.run();
+        } catch (Exception e) {
+            PROBLEMS.add(e.toString());
+            Equilibrium.LOG.error("SCENE problem", e);
+        }
     }
 
     /** Every fire of the pack must warm a player next to it when it burns, and only then. Blocks that only sound like one are listed. */

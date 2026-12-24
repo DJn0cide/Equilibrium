@@ -525,14 +525,14 @@ Where the time and memory of an update go, part by part ("SCENE part" lines).
 - L20 class `CostScenes` — Where the time of an update goes, part by part, with the memory each part uses up: "SCENE part" lines.
 - L21 `CostScenes()`
 - L27 `run(level, land, cave)` — @param cave a position in an open space
-- L56 `rebuild(level, p, house)` — A wall block that comes and goes: each time the room is scanned and replaced.
-- L73 `parts(p, where)`
-- L77 `measure(", effects", ()`
-- L86 `ticks(level, p, what, run)` — Real ticks for one player, time moved by hand, so scans happen as often as in a game.
-- L108 `settle(p)`
-- L114 `go(p, at)`
-- L116 `measure(what, r)`
-- L130 `log(what, ns, bytes)`
+- L59 `rebuild(level, p, house)` — A wall block that comes and goes: each time the room is scanned and replaced.
+- L76 `parts(p, where)`
+- L80 `measure(", effects", ()`
+- L89 `ticks(level, p, what, run)` — Real ticks for one player, time moved by hand, so scans happen as often as in a game.
+- L111 `settle(p)`
+- L117 `go(p, at)`
+- L119 `measure(what, r)`
+- L133 `log(what, ns, bytes)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/EatingGameTest.java`
@@ -614,37 +614,38 @@ Tests of linings, shears and the loom.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/MachineGameTest.java`
 Tests of the boiler, the filterer, hoppers and menus; time is driven by hand.
 <!-- auto -->
-- L42 class `MachineGameTest` — Spec section 7, machines.
-- L46 `place(h, block)`
-- L51 `run(e, ticks)`
-- L53 `bottle(q)`
-- L59 `water(h, e, gulps, q, what)`
-- L64 `craft(h, grid)`
-- L69 — boiler
-- L71 `boilerRecipe(h)` — ---- boiler
-- L78 `boilsPerGulp(h)`
-- L99 `coalDoesSixteen(h)`
-- L115 `boilerRefuses(h)`
-- L126 `swapLosesProgress(h)`
-- L142 `savedMidway(h)`
-- L156 `lavaGivesBucket(h)`
-- L167 `breakingDropsAll(h)`
-- L180 `boilerHoppers(h)`
-- L193 `boilerWarmsRoom(h)`
-- L206 — filterer
-- L208 `materials(e, count)` — ---- filterer Slots 1 to 3 with that many of each material.
-- L214 `left(e)`
-- L217 `filtererRecipe(h)`
-- L224 `filters(h)`
-- L246 `filtererNeedsEverything(h)`
-- L267 `filtererAccepts(h)`
-- L279 `rainNeedsOnlyFilter(h)`
-- L295 `filtererHoppers(h)`
-- L307 — screens
-- L308 `quickMove(p, s)` — ---- screens
-- L314 `open(h, p)` — Opens the machine by clicking the block.
-- L321 `menus(h)`
-- L349 `boilerMenu(h)`
+- L49 class `MachineGameTest` — Spec section 7, machines.
+- L53 `place(h, block)`
+- L58 `run(e, ticks)`
+- L60 `bottle(q)`
+- L66 `water(h, e, gulps, q, what)`
+- L71 `craft(h, grid)`
+- L76 — boiler
+- L78 `boilerRecipe(h)` — ---- boiler
+- L85 `boilsPerGulp(h)`
+- L106 `coalDoesSixteen(h)`
+- L122 `boilerRefuses(h)`
+- L133 `swapLosesProgress(h)`
+- L149 `savedMidway(h)`
+- L163 `lavaGivesBucket(h)`
+- L174 `breakingDropsAll(h)`
+- L187 `boilerHoppers(h)`
+- L200 `boilerWarmsRoom(h)`
+- L213 — filterer
+- L215 `materials(e, count)` — ---- filterer Slots 1 to 3 with that many of each material.
+- L221 `left(e)`
+- L224 `filtererRecipe(h)`
+- L231 `filters(h)`
+- L253 `filtererNeedsEverything(h)`
+- L274 `filtererAccepts(h)`
+- L286 `rainNeedsOnlyFilter(h)`
+- L302 `filtererHoppers(h)`
+- L314 — screens
+- L315 `quickMove(p, s)` — ---- screens
+- L321 `open(h, p)` — Opens the machine by clicking the block.
+- L328 `menus(h)`
+- L356 `boilerMenu(h)`
+- L372 `culledSidesAreClosed(h)` — More Culling takes a "cullface" as a promise that the block closes that side, and leaves out what is behind...
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/MachineScenes.java`
@@ -856,14 +857,14 @@ Each game rule changes exactly its own speed or chance.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/SameResultsGameTest.java`
 Random houses and every block state: fast and plain code must agree.
 <!-- auto -->
-- L20 class `SameResultsGameTest` — The fast room code against the plain code it replaced, on random houses.
-- L25 `same(h, difference)`
-- L27 `any(r)`
-- L33 `random(h, r)` — A house with random blocks in it and in its walls, sometimes a second wall or a wide roof, sometimes with h...
-- L43 `randomHouses(h)`
-- L57 `nearestFire(h)`
-- L77 `everyBlockState(h)`
-- L82 `everyBlockState(level, at)`
+- L21 class `SameResultsGameTest` — The fast room code against the plain code it replaced, on random houses.
+- L26 `same(h, difference)`
+- L28 `any(r)`
+- L34 `random(h, r)` — A house with random blocks in it and in its walls, sometimes a second wall or a wide roof, sometimes with h...
+- L44 `randomHouses(h)`
+- L59 `nearestFire(h)` — One house per tick, as there is only one scan per tick: more would all be seen as the first one.
+- L83 `everyBlockState(h)`
+- L88 `everyBlockState(level, at)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Scenes.java`
@@ -873,23 +874,25 @@ Unattended scene run on a real server: climates, depth, fire, rain, Nether time,
 - L56 `onInitialize()`
 - L64 `runAndStop(server)`
 - L74 `run(server)`
-- L123 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
-- L146 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
-- L166 `warmth(p, level, at, s)`
-- L173 `rainWaterFire(p, level, at)`
-- L191 `nether(p, server)`
-- L208 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L223 `wholeDay(p, at)` — Two days under the desert's open sky, second by second: the third peak must be the formula's.
-- L250 `find(level, wanted)`
-- L263 `go(p, level, at)`
-- L270 `cost(p, where)`
-- L288 `compare(level, at)` — The fast room code against the plain code it replaced: caves, a village, and every block state of the pack.
-- L309 `scanCost(level, at)`
-- L329 `scanCost(level, what, at, kind)`
-- L343 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
-- L356 `pinToFourThreads()`
-- L365 `round(v)`
-- L367 `log(s)`
+- L123 interface `Scene`
+- L128 `check(scene)` — A problem in one scene must not hide what the ones after it have to say; the run fails at the end.
+- L138 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L161 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
+- L181 `warmth(p, level, at, s)`
+- L188 `rainWaterFire(p, level, at)`
+- L206 `nether(p, server)`
+- L223 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L238 `wholeDay(p, at)` — Two days under the desert's open sky, second by second: the third peak must be the formula's.
+- L265 `find(level, wanted)`
+- L278 `go(p, level, at)`
+- L285 `cost(p, where)`
+- L303 `compare(level, at)` — The fast room code against the plain code it replaced: caves, a village, and every block state of the pack.
+- L324 `scanCost(level, at)`
+- L344 `scanCost(level, what, at, kind)`
+- L358 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
+- L371 `pinToFourThreads()`
+- L380 `round(v)`
+- L382 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
