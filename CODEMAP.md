@@ -1852,37 +1852,37 @@ Saved heat of rooms nobody uses.
 ### `mod/src/main/java/com/equilibrium/mod/room/Rooms.java`
 Rooms in use per level: lookup, scan limits, changed blocks, putting away.
 <!-- auto -->
-- L26 class `Rooms` — The rooms in use in a level: finds the one a player is in, watches it for changed blocks and puts it into t...
-- L35 class `Live`
-- L48 `Live(scan, now)`
-- L56 class `Seen`
-- L65 class `Cave` — An open space somebody was in.
-- L71 `Cave(s, now)`
-- L84 `near(p)`
-- L86 `holds(pos)`
-- L105 `Rooms(level)`
-- L111 `register()`
-- L122 `of(level)`
-- L125 `scans()` — All scans since the game started.
-- L127 `inUse()`
-- L134 `at(pos)` — The known room at a position, or null.
-- L136 `at(pos)`
-- L142 `at(p)` — The room a player's head is in, up to date to the second; null outdoors, in caves and until its turn to be ...
-- L155 `find(eye, seen, now)`
-- L181 `beside(eye, last)` — The last room if it is right next to this position: heads pass through doors, beds and water.
-- L188 `scan(pos)` — Null if another scan was made in this tick.
-- L200 `neighbours(l, now)` — Keeps the rooms next door going and has the unknown ones behind doors looked at.
-- L221 `keep(other, from, now)`
-- L227 `advance(l, now)`
-- L230 `tick()` — Once per game tick.
-- L256 `add(s, now)` — Takes the heat of the rooms it replaces.
-- L274 `drop(l)` — Puts a room into the store as it was last seen: its chunks may be gone by now, and it catches up when it is...
-- L283 `forget()` — Puts all rooms into the store.
-- L289 `sections(s)` — The sections in which a change could touch the room.
-- L304 — changed blocks
-- L307 `changed(level, pos, old, now)` — Called for every block that changes on the server, so the usual answer has to be quick.
-- L325 `inKnownCave(pos)`
-- L330 `nearCave(pos)`
+- L27 class `Rooms` — The rooms in use in a level: finds the one a player is in, watches it for changed blocks and puts it into t...
+- L36 class `Live`
+- L49 `Live(scan, now)`
+- L57 class `Seen`
+- L66 class `Cave` — An open space somebody was in.
+- L72 `Cave(s, now)`
+- L85 `near(p)`
+- L87 `holds(pos)`
+- L106 `Rooms(level)`
+- L112 `register()`
+- L123 `of(level)`
+- L126 `scans()` — All scans since the game started.
+- L128 `inUse()`
+- L135 `at(pos)` — The known room at a position, or null.
+- L137 `at(pos)`
+- L143 `at(p)` — The room a player's head is in, up to date to the second; null outdoors, in caves and until its turn to be ...
+- L156 `find(eye, seen, now)`
+- L182 `beside(eye, last)` — The last room if it is right next to this position: heads pass through doors, beds and water.
+- L189 `scan(pos)` — Null if another scan was made in this tick.
+- L201 `neighbours(l, now)` — Keeps the rooms next door going and has the unknown ones behind doors looked at.
+- L222 `keep(other, from, now)`
+- L228 `advance(l, now)`
+- L231 `tick()` — Once per game tick.
+- L257 `add(s, now)` — Takes the heat of the rooms it replaces.
+- L275 `drop(l)` — Puts a room into the store as it was last seen: its chunks may be gone by now, and it catches up when it is...
+- L284 `forget()` — Puts all rooms into the store.
+- L290 `sections(s)` — The sections in which a change could touch the room.
+- L305 — changed blocks
+- L308 `changed(level, pos, old, now)` — Called for every block that changes on the server, so the usual answer has to be quick.
+- L326 `inKnownCave(pos)`
+- L331 `nearCave(pos)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/Traits.java`

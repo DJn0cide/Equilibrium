@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -207,7 +208,7 @@ public final class Rooms {
             keep(other, l, now);
         }
         if (l.version != version) {
-            ReferenceOpenHashSet<Live> behind = new ReferenceOpenHashSet<>();
+            ReferenceLinkedOpenHashSet<Live> behind = new ReferenceLinkedOpenHashSet<>();             // in the order of the walls, the same in every run
             for (RoomScan.Link k : l.scan.links()) {
                 Live other = cells.get(k.beyond());
                 if (other != null && other != l) behind.add(other);
@@ -255,7 +256,7 @@ public final class Rooms {
     /** Takes the heat of the rooms it replaces. */
     private Live add(RoomScan s, long now) {
         Live l = new Live(s, now), last = null;
-        ReferenceOpenHashSet<Live> old = new ReferenceOpenHashSet<>();
+        ReferenceLinkedOpenHashSet<Live> old = new ReferenceLinkedOpenHashSet<>();
         cells.ensureCapacity(cells.size() + s.cells.length);
         for (long c : s.cells) {
             Live o = cells.put(c, l);
