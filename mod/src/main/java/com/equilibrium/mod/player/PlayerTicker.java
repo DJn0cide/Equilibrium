@@ -39,40 +39,49 @@ public final class PlayerTicker {
 
     /** One update covering that many seconds. */
     public static void update(ServerPlayer p, double seconds) {
-        if (active(p)) apply(p, Surroundings.of(p), seconds);
+        if (active(p)) step(p, Surroundings.of(p), seconds);
         else StageEffects.clear(p);
     }
 
     /** The same with given surroundings. */
     public static void apply(ServerPlayer p, Surroundings s, double seconds) {
-        if (!active(p)) { StageEffects.clear(p); return; }
+        if (active(p)) step(p, s, seconds);
+        else StageEffects.clear(p);
+    }
+
+    private static void step(ServerPlayer p, Surroundings s, double seconds) {
         PlayerState state = PlayerState.of(p);
         Clothing c = Wearing.of(p);
         state.setWetness(Wetness.step(state.wetness(), seconds, s.inWater(), s.inRain(), s.air(), s.humidity(), s.inSun(), s.fireWarmth() > 0, c));
-        double speed = ModRules.body(p.level());
-        state.setBody(speed == 0 ? Body.NORMAL : Body.step(state.body(), target(p, s), speed * seconds / 60, c, s.inWater()));
-        state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s) * seconds / 60);
+        double withoutFood = feltWithoutFood(state, s, c), felt = withoutFood + state.warmth(), speed = ModRules.body(p.level());
+        state.setBody(speed == 0 ? Body.NORMAL : Body.step(state.body(), target(state, s, c, felt), speed * seconds / 60, c, s.inWater()));
+        state.setThirst(p.level().getDifficulty() == Difficulty.PEACEFUL ? Thirst.MAX : state.thirst() - thirstPerMinute(p, s, c, felt) * seconds / 60);
         state.passWarmth(seconds);
         StageEffects.apply(p, state, seconds);
-        state.setStatus(Status.of(p, s));
+        state.setStatus(Status.of(state, s, c, withoutFood + state.warmth(), speed == 0));
         Warnings.show(p);
         Milestones.check(p, s);
         send(p, state);
     }
 
+    private static double feltWithoutFood(PlayerState state, Surroundings s, Clothing c) { return Body.felt(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), c); }
+
+    static double target(PlayerState state, Surroundings s, Clothing c, double felt) { return Body.target(felt, c, s.humidity(), state.thirst() > 0, s.air(), s.hotFloor()); }
+
+    private static double thirstPerMinute(ServerPlayer p, Surroundings s, Clothing c, double felt) {
+        return ModRules.thirst(p.level()) * Thirst.perMinute(felt, s.humidity(), c, p.isSprinting(), Sickness.of(p));
+    }
+
+    // ---- the same from outside
     public static double felt(ServerPlayer p, Surroundings s) {
         PlayerState state = PlayerState.of(p);
-        return Body.felt(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), Wearing.of(p)) + state.warmth();
+        return feltWithoutFood(state, s, Wearing.of(p)) + state.warmth();
     }
 
     /** The body temperature the player is heading for. */
-    public static double target(ServerPlayer p, Surroundings s) {
-        return Body.target(felt(p, s), Wearing.of(p), s.humidity(), PlayerState.of(p).thirst() > 0, s.air(), s.hotFloor());
-    }
+    public static double target(ServerPlayer p, Surroundings s) { return target(PlayerState.of(p), s, Wearing.of(p), felt(p, s)); }
 
-    public static double thirstPerMinute(ServerPlayer p, Surroundings s) {
-        return ModRules.thirst(p.level()) * Thirst.perMinute(felt(p, s), s.humidity(), Wearing.of(p), p.isSprinting(), Sickness.of(p));
-    }
+    public static double thirstPerMinute(ServerPlayer p, Surroundings s) { return thirstPerMinute(p, s, Wearing.of(p), felt(p, s)); }
 
     /** Creative and spectator players keep their values and have no effects. */
     public static boolean active(Player p) { return p.isAlive() && !p.isCreative() && !p.isSpectator(); }

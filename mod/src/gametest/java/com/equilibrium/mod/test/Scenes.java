@@ -14,6 +14,7 @@ import com.equilibrium.mod.command.EquilibriumCommand;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Surroundings;
+import com.equilibrium.mod.room.Compare;
 import com.equilibrium.mod.room.HeatSource;
 import com.equilibrium.mod.room.HeatSources;
 import com.equilibrium.mod.room.Material;
@@ -110,6 +111,7 @@ public final class Scenes implements ModInitializer {
         cost(p, "temperate surface");
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
+        compare(level, temperate);
         scanCost(level, temperate);
         MachineScenes.cost(level, temperate);
         RoomScenes.village(level, temperate);
@@ -280,6 +282,28 @@ public final class Scenes implements ModInitializer {
         Arrays.sort(ns);
         double mean = Arrays.stream(ns).average().orElse(0) / 1000;
         log(String.format(Locale.ROOT, "cost, %s: mean %.1f us, median %.1f, p99 %.1f; 8 players = %.4f ms per tick", where, mean, ns[SAMPLES / 2] / 1000.0, ns[SAMPLES * 99 / 100] / 1000.0, mean * 8 / 20 / 1000));
+    }
+
+    /** The fast room code against the plain code it replaced: caves, a village, and every block state of the pack. */
+    private static void compare(ServerLevel level, BlockPos at) {
+        String wrong = SameResultsGameTest.everyBlockState(level, at);
+        Map<Kind, Integer> kinds = new TreeMap<>();
+        BlockPos village = level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, at, 40, false);
+        java.util.Random r = new java.util.Random(5);
+        for (int i = 0; i < 12_000 && wrong == null; i++) {
+            boolean v = village != null && i % 2 == 0;
+            BlockPos c = v ? village : at;
+            int x = c.getX() + r.nextInt(v ? 80 : 48) - (v ? 40 : 24), z = c.getZ() + r.nextInt(v ? 80 : 48) - (v ? 40 : 24);
+            level.getChunk(x >> 4, z >> 4);
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            BlockPos p = new BlockPos(x, v ? top - r.nextInt(12) : top + 5 - r.nextInt(400), z);
+            if (!level.getBlockState(p).isAir() && r.nextInt(4) > 0) continue;
+            wrong = Compare.scan(level, p);
+            if (wrong == null) wrong = Compare.cover(level, p);
+            kinds.merge(RoomScan.of(level, p).kind(), 1, Integer::sum);
+        }
+        if (wrong != null) throw new IllegalStateException("the fast code differs: " + wrong);
+        log("same results as the plain code: " + kinds);
     }
 
     private static void scanCost(ServerLevel level, BlockPos at) {

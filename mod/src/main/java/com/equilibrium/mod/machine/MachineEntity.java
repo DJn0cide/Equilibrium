@@ -20,11 +20,14 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** What both machines share: slots, progress, hoppers, saving. Slot 0 holds the water container; changing it loses the progress. */
 public abstract class MachineEntity extends BaseContainerBlockEntity implements WorldlyContainer {
-    private static final int SAVE_EVERY = 20;
+    private static final int SAVE_EVERY = 20, LOOK_EVERY = 20;
 
     private final Machine machine;
     private NonNullList<ItemStack> items;
     private int progress;
+    /** {@link #duration} as of the last look inside; most machines stand still most of the time. */
+    private int work;
+    private boolean looked;
 
     /** What the screen shows, see {@link Machine}. */
     public final ContainerData data = new ContainerData() {
@@ -50,12 +53,28 @@ public abstract class MachineEntity extends BaseContainerBlockEntity implements 
     /** Changes the water in slot 0. */
     protected abstract void finish();
 
-    protected int value(int i) { return i == 0 ? progress : duration(); }
+    private int work() {
+        if (!looked) {
+            work = duration();
+            looked = true;
+        }
+        return work;
+    }
+
+    /** Everything that puts something in or takes it out comes by here. */
+    @Override public void setChanged() {
+        looked = false;
+        super.setChanged();
+    }
+
+    protected int value(int i) { return i == 0 ? progress : work(); }
 
     public int progress() { return progress; }
 
     public static void tick(Level level, BlockPos pos, BlockState state, MachineEntity e) {
-        int duration = e.duration();
+        // now and then in any case, as another mod may forget to tell; and never finish without a last look
+        if ((level.getGameTime() + pos.getX() + pos.getZ()) % LOOK_EVERY == 0 || e.work > 0 && e.progress + 1 >= e.work) e.looked = false;
+        int duration = e.work();
         if (duration == 0) e.progress = 0;
         boolean works = duration > 0 && e.power();
         if (works && ++e.progress >= duration) {
@@ -86,7 +105,10 @@ public abstract class MachineEntity extends BaseContainerBlockEntity implements 
 
     @Override protected NonNullList<ItemStack> getItems() { return items; }
 
-    @Override protected void setItems(NonNullList<ItemStack> to) { items = to; }
+    @Override protected void setItems(NonNullList<ItemStack> to) {
+        items = to;
+        looked = false;
+    }
 
     // ---- screen
     @Override protected Component getDefaultName() { return getBlockState().getBlock().getName(); }
@@ -99,6 +121,7 @@ public abstract class MachineEntity extends BaseContainerBlockEntity implements 
         items = NonNullList.withSize(machine.slots(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, registries);
         progress = Math.max(0, tag.getInt("progress"));
+        looked = false;
     }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

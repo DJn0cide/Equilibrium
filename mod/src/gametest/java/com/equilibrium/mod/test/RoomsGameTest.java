@@ -1,6 +1,7 @@
 package com.equilibrium.mod.test;
 
 import com.equilibrium.mod.room.Room;
+import com.equilibrium.mod.room.RoomScan;
 import com.equilibrium.mod.room.RoomStore;
 import com.equilibrium.mod.room.Rooms;
 import java.util.function.Consumer;
@@ -213,5 +214,82 @@ public final class RoomsGameTest implements FabricGameTest {
         eachTick(h.startSequence(), 95, i -> h.assertTrue(rooms.at(p) == null, "a cave is no room"))
                 .thenExecute(() -> h.assertValueEqual(Rooms.scans() - scans[0], 1L, "scans in 5 seconds"))
                 .thenExecute(() -> { TestPlayers.leave(p); Built.room(b.level, b.in, Blocks.AIR, 21, 10); }).thenSucceed();
+    }
+
+    /** Nobody has touched the cave, so what was seen of it still holds. */
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 400, batch = "untouchedcave")
+    public void untouchedCaveIsScannedOnce(GameTestHelper h) {
+        TestPlayers.leaveAll(h.getLevel());
+        Built b = Built.room(h.getLevel(), h.absolutePos(new BlockPos(1, 40, 1)), Blocks.OAK_PLANKS, 21, 10);
+        ServerPlayer p = TestPlayers.join(b.level, b.middle(), GameType.CREATIVE);
+        Rooms rooms = Rooms.of(b.level);
+        long[] scans = {Rooms.scans()};
+        eachTick(h.startSequence(), 210, i -> rooms.at(p)).thenExecute(() -> {
+            h.assertValueEqual(Rooms.scans() - scans[0], 1L, "scans in 10 seconds");
+            for (int y = 0; y < 10; y++) for (int z = 0; z < 21; z++) b.put(6, y, z, Blocks.STONE);
+            for (int y = 0; y < 10; y++) for (int z = 0; z < 21; z++) b.put(13, y, z, Blocks.STONE);     // leaves 6 x 21 x 10 around the player
+        }).thenIdle(1).thenWaitUntil(() -> { if (rooms.at(p) == null) throw new GameTestAssertException("the new room is not found"); })
+                .thenExecute(() -> { TestPlayers.leave(p); Built.room(b.level, b.in, Blocks.AIR, 21, 10); }).thenSucceed();
+    }
+
+    /** A scan must not keep unloaded chunks in memory. */
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true)
+    public void scansHoldNothingOfTheLevel(GameTestHelper h) throws IllegalAccessException {
+        Built b = Built.room(h, Blocks.OAK_PLANKS, 5, 3);
+        RoomScan s = RoomScan.of(b.level, b.middle());
+        for (var f : RoomScan.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            f.setAccessible(true);
+            Object v = f.get(s);
+            h.assertTrue(!(v instanceof net.minecraft.world.level.chunk.ChunkAccess) && !(v instanceof net.minecraft.world.level.Level), "the scan keeps " + f.getName());
+        }
+        h.succeed();
+    }
+
+    /** At the edge of the loaded land: the room behind the door has lost its far wall, and nobody can tell yet what is there. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600, batch = "edge")
+    public void roomAtUnloadedChunksIsRarelyScanned(GameTestHelper h) {
+        TestPlayers.leaveAll(h.getLevel());
+        var level = h.getLevel();
+        int cx = 3000, cz = 3000;
+        level.setChunkForced(cx, cz, true);
+        ServerPlayer p = TestPlayers.join(h, GameType.CREATIVE);
+        Rooms rooms = Rooms.of(level);
+        int y = level.getMinBuildHeight() + 40;
+        int[] edge = {0};
+        long[] scans = {0};
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        Consumer<Runnable> there = what -> {
+            var back = p.position();
+            p.setPos(edge[0] + 3.5, y, (cz << 4) + 8.5);
+            what.run();
+            p.setPos(back);
+        };
+        eachTick(h.startSequence().thenWaitUntil(() -> {
+            if (level.getChunkSource().getChunkNow(cx + 1, cz) == null) throw new GameTestAssertException("not loaded yet");
+        }).thenExecute(() -> {
+            int x = cx;
+            while (level.getChunkSource().getChunkNow(x + 1, cz) != null) x++;
+            edge[0] = x << 4;
+            // two rooms of 2 x 2 x 2 in solid stone, a door between them
+            for (int dx = 0; dx < 16; dx++) for (int dy = -5; dy < 7; dy++) for (int dz = 2; dz < 14; dz++) {
+                boolean air = dy >= 0 && dy < 2 && dz >= 8 && dz < 10 && (dx == 3 || dx == 4 || dx == 6 || dx == 7);
+                level.setBlock(m.set(edge[0] + dx, y + dy, (cz << 4) + dz), (air ? Blocks.AIR : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            var door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
+            level.setBlock(m.set(edge[0] + 5, y, (cz << 4) + 8), door, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            level.setBlock(m.set(edge[0] + 5, y + 1, (cz << 4) + 8), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }).thenWaitUntil(() -> there.accept(() -> {
+            rooms.at(p);
+            if (rooms.at(new BlockPos(edge[0] + 6, y, (cz << 4) + 8)) == null) throw new GameTestAssertException("no neighbour yet");
+        })).thenExecute(() -> {
+            for (int dx = 8; dx < 16; dx++) level.setBlock(m.set(edge[0] + dx, y, (cz << 4) + 8), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            scans[0] = Rooms.scans();
+        }), 200, i -> there.accept(() -> rooms.at(p))).thenExecute(() -> {
+            long n = Rooms.scans() - scans[0];
+            h.assertTrue(n >= 1 && n <= 4, "scans in 10 seconds: " + n);
+            level.setChunkForced(cx, cz, false);
+            TestPlayers.leave(p);
+        }).thenSucceed();
     }
 }

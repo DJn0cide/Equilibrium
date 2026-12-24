@@ -34,8 +34,8 @@ public final class BoilerEntity extends MachineEntity {
 
     private void light() {
         ItemStack s = getItem(1);
-        int ticks = AbstractFurnaceBlockEntity.getFuel().getOrDefault(s.getItem(), 0);
-        if (s.isEmpty() || ticks <= 0) return;
+        int ticks = s.isEmpty() ? 0 : AbstractFurnaceBlockEntity.getFuel().getOrDefault(s.getItem(), 0);
+        if (ticks <= 0) return;
         fuel = fuelOfItem = ticks;
         Item left = s.getItem().getCraftingRemainingItem();
         s.shrink(1);

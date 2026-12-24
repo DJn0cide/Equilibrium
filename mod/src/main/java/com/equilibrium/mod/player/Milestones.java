@@ -53,12 +53,11 @@ public final class Milestones {
         Room r = s.room();
         if (r != null) {
             if (deadlyHeat && r.air() < COOL) reach(p, "nether");
-            if (r.air() <= r.outside() - CLEARLY && r.runs(p.serverLevel(), true)) reach(p, "cooled");
+            if (r.air() <= r.outside() - CLEARLY && r.cools()) reach(p, "cooled");
             boolean warmAir = r.air() >= r.outside() + CLEARLY, warmWalls = r.walls() >= r.outside() + CLEARLY;
             if (warmAir || warmWalls) {
-                boolean fire = r.runs(p.serverLevel(), false);
-                if (warmAir && fire) reach(p, "room");
-                if (warmWalls && !fire) reach(p, "walls");
+                if (warmAir && r.heats()) reach(p, "room");
+                if (warmWalls && !r.heats()) reach(p, "walls");
             }
         }
         int warm = 0;

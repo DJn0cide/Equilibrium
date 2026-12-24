@@ -54,7 +54,7 @@ final class BlockGroups<T> {
             @Override public ResourceLocation getFabricId() { return Equilibrium.id(name); }
             @Override public void onResourceManagerReload(ResourceManager manager) { load(name, manager); }
         });
-        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> { if (!client) known.clear(); });
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> { if (!client) forget(); });
     }
 
     /** Null if no group has the block. Server thread only. */
@@ -88,6 +88,11 @@ final class BlockGroups<T> {
         });
         found.sort(Comparator.comparing(Group::id));
         groups = List.copyOf(found);
+        forget();
+    }
+
+    private void forget() {
         known.clear();
+        Traits.forget();
     }
 }
