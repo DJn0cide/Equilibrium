@@ -32,7 +32,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `item/FoodTooltip`, `ClothingTooltip` | what tooltips say |
 | `player/Milestones` | criterion `equilibrium:milestone` for the achievements in `data/equilibrium/advancement/`; `check` runs once per player update |
 | `machine/Machine` | the two machines as data: slot positions, what fits in each slot |
-| `machine/MachineEntity` | shared: slots, progress, hoppers, saving; `BoilerEntity` adds fuel, `FiltererEntity` the three materials |
+| `machine/MachineEntity` | shared: slots, progress, hoppers, saving; looks inside only after a change and once per second; `BoilerEntity` adds fuel, `FiltererEntity` the three materials |
 | `machine/MachineBlock` | shared: facing, opening the screen, dropping contents; the property `lit` / `filtering` means "working now" |
 | `machine/MachineMenu`, `client/MachineScreen` | one menu and one screen for both; positions as in `docs/TEXTURES.md` |
 | `machine/ModBlocks` | registers blocks, items, entities, menus |
@@ -41,11 +41,14 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `room/BlockGroups` | values for groups of blocks from data files: tag, then name pattern, then break sound |
 | `room/Materials`, `room/Material` | `data/<ns>/equilibrium/material/` (`u`, `c`, `airtight`) and `airtight/` (doors, windows) |
 | `room/HeatSources`, `room/HeatSource` | `data/<ns>/equilibrium/heat_source/`: `k`, `temperature` (none = evaporation, flowing only), `cools`, `fuelled`, `joined`, `max` |
-| `room/RoomScan`, `room/RoomShape` | flood fill, what is behind each wall, doors, sources; `outdoors` holds the roof edge rule |
+| `room/Traits` | everything a scan asks about a block state, worked out once per state; forgotten when data packs or tags change |
+| `room/BlockReader` | reads many blocks near each other: remembers sections and heights while open. One for the server thread; open, read, close in one go |
+| `room/RoomScan`, `room/RoomShape` | what a scan found; holds nothing of the level, so it keeps no chunk in memory |
+| `room/RoomScanner` | the scan itself: flood fill, what is behind each wall, doors, sources; `outdoors` holds the roof edge rule. Its working memory is used again |
 | `room/Doors` | anything with an `open` property |
-| `room/Room` | a scan plus its wall heat; `advance` reads doors and fires, catches up at most 72 h |
+| `room/Room` | a scan plus its wall heat; `advance` reads doors and fires, catches up at most 72 h. `Behind` adds up the walls per neighbour room until the list of rooms changes |
 | `room/RoomStore` | heat of rooms nobody uses, `data/equilibrium_rooms.dat`; recognises rooms by up to 16 cells |
-| `room/Rooms` | which room a player is in, all scan limits, changed blocks, putting rooms away after 60 s |
+| `room/Rooms` | which room a player is in, all scan limits, changed blocks, putting rooms away after 60 s. A cave is remembered for 60 s too: no new scan while the player stays in it and nothing changes near it |
 | `mixin/ServerLevelMixin` | tells `Rooms` and `CauldronWater` about every changed block |
 | `mixin/FoodDataMixin`, `ItemStackMixin`, `BottleItemMixin`, `CauldronMixin` | no healing when thirsty; bottles quench; filled bottles get marked; rain is boiled-grade |
 | `player/Surroundings` | air, sun, rain, water, fire, cover and room around a player |
@@ -59,7 +62,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 | `client/BodySounds` | chattering teeth, pounding heart; sound events are in `sounds.json` only |
 | `net/StatePayload`, `client/ClientState` | the own player's values, written into its `PlayerState` on the client |
 | `net/DrinkPayload`, `client/HandDrinking` | asks for a gulp by hand |
-| `client/ThirstBar`, `client/ItemLooks` | the bar; filled models and all our tooltip lines (called by `client/mixin/ItemStackTooltipMixin`) |
+| `client/ThirstBar`, `client/ItemLooks` | the bar, in one draw; filled models and all our tooltip lines (called by `client/mixin/ItemStackTooltipMixin`) |
 | `command/EquilibriumCommand` | `/equilibrium get|room [player]`, `set body|wetness|thirst|walls <value> [player]` |
 | `client/mixin/LocalPlayerMixin` | no sprinting from severity 2 |
 | `mod/.../Equilibrium` | entry point, `id()`, `LOG` |
@@ -69,6 +72,9 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 `-PwithGeoforge` runs with the whole pack from `../ModCreation/mod/libs`.
 
 ## Gotchas
+- **Changing the room scan:** `RoomScanner` is the fast version of `ReferenceScan` (tests). Change both; `SameResultsGameTest` (random houses) and `runScenes` (caves, a village, every block of
+  the pack) fail if they disagree.
+- `BlockReader` and `RoomScanner` are single objects for the server thread. Never keep a reader open across a tick or a block change.
 - With ImmediatelyFast, `GuiGraphics.blit` drops everything below 10% opacity: soft edges end in a hard line. `ScreenEffects` draws its own quad instead.
 - Change a balance value, then run `DaysTest`: it holds whole days per climate and says who dies now. The body lags hours behind the target, so a noon target is not a day's peak.
 - Game rules count for the whole test server: a test that changes one is alone in its batch and puts it back.

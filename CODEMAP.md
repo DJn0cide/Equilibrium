@@ -63,8 +63,9 @@ Felt temperature, comfort range, target, step and stages (spec 5, 9).
 The main reason a body drifts from 37: the one factor whose removal closes at least a third of the gap, else the air.
 <!-- auto -->
 - L4 enum `Cause` — The main reason why a body leaves 37 degC: the one thing that would help most if it were gone.
-- L10 `of(air, inSun, fireWarmth, wetness, humi...)` — Parameters as in Body#felt and Body#target; foodWarmth is degC from food and drink.
-- L31 `gap(air, inSun, fireWarmth, wetness, humi...)` — How far from normal the body would end.
+- L11 `of(air, inSun, fireWarmth, wetness, humi...)` — Parameters as in Body#felt and Body#target; foodWarmth is degC from food and drink.
+- L33 `present(x, inSun, fireWarmth, wetness, c, hyd...)` — Whether there is anything to take away.
+- L46 `gap(air, inSun, fireWarmth, wetness, humi...)` — How far from normal the body would end.
 <!-- /auto -->
 
 ### `core/src/main/java/com/equilibrium/core/Climate.java`
@@ -100,7 +101,7 @@ Room formulas: air, wall step, settled walls, sun on walls, evaporation.
 - L41 `settled(faces, c, ifSealed)` — Where the walls end without fires and coolers, or ifSealed if nothing acts on the room.
 - L47 `sun(hour, clear)` — What the sun adds behind outer walls (degC).
 - L52 `water(yearlyMean, humidity)` — What running water cools toward: evaporation works in dry air only.
-- L54 `mix(faces, walls, p)`
+- L54 `mix(faces, walls, k, kt)`
 - L60 `active(faces, walls, c)` — Openings plus the sources that work: a fire hotter than the air, a cooler colder than it.
 <!-- /auto -->
 
@@ -278,11 +279,11 @@ Fabric module: Geoforge jar at compile time, `-PwithGeoforge` runs with the whol
 ### `mod/src/client/java/com/equilibrium/mod/client/BodyIcon.java`
 Icon in the inventory picture with the body tooltip.
 <!-- auto -->
-- L17 class `BodyIcon` — A small icon in the inventory's player picture; pointing at it tells everything about the body.
-- L18 `BodyIcon()`
-- L27 `icon(name)`
-- L29 `register()`
-- L35 `render(s, g, mouseX, mouseY)`
+- L15 class `BodyIcon` — A small icon in the inventory's player picture; pointing at it tells everything about the body.
+- L16 `BodyIcon()`
+- L25 `icon(name)`
+- L27 `register()`
+- L33 `render(s, g, mouseX, mouseY)`
 <!-- /auto -->
 
 ### `mod/src/client/java/com/equilibrium/mod/client/BodySounds.java`
@@ -368,12 +369,13 @@ The player settings screen and its button in Options.
 ### `mod/src/client/java/com/equilibrium/mod/client/ThirstBar.java`
 Draws the thirst bar above hunger.
 <!-- auto -->
-- L20 class `ThirstBar` — Ten drops above hunger, green while ill.
-- L21 `ThirstBar()`
-- L27 `icon(name)`
-- L29 `register()`
-- L31 `render(g, delta)`
-- L49 `mountRows(p)` — Rows of hearts that a mount shows in place of hunger.
+- L29 class `ThirstBar` — Ten drops above hunger, green while ill.
+- L30 `ThirstBar()`
+- L36 `icon(name)`
+- L38 `register()`
+- L40 `render(g, delta)`
+- L65 `quad(b, pose, x, y, s)`
+- L73 `mountRows(p)` — Rows of hearts that a mount shows in place of hunger.
 <!-- /auto -->
 
 ## `mod/src/client/java/com/equilibrium/mod/client/mixin/`
@@ -411,6 +413,55 @@ No sprinting while freezing or with heat stroke.
 
 ### `mod/src/client/resources/equilibrium.client.mixins.json`
 Client mixin list.
+
+## `mod/src/gametest/java/com/equilibrium/mod/room/`
+
+### `mod/src/gametest/java/com/equilibrium/mod/room/Compare.java`
+The fast room code against the plain code: scans, cover, fire warmth, block traits. Null = they agree.
+<!-- auto -->
+- L16 class `Compare` — The fast code against the plain code it replaced.
+- L17 `Compare()`
+- L20 `scan(level, at)` — The scan from one position.
+- L39 `close(a, b)` — Sums may differ in the last digits.
+- L44 `sources(all)`
+- L47 `cover(level, at)` — Solid blocks above.
+- L55 `fireWarmth(p, room)` — The warmth of the nearest fire, as it was first written.
+- L72 `traits(level, at, s)` — What is remembered about a block state.
+- L84 `same(level, at, a, b)` — Whether swapping two blocks matters to a scan.
+- L88 `plainSame(level, pos, a, b)`
+- L101 `burning(s)`
+- L109 `open(s)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/room/ReferenceScan.java`
+The room scan as first written: slow and plain, the reference for `RoomScanner`.
+<!-- auto -->
+- L28 class `ReferenceScan` — The scan as it was first written: slower, but plain.
+- L51 `ReferenceScan(level, start)`
+- L56 `of(level, start)`
+- L67 `kind()`
+- L69 `start()`
+- L72 `cells()` — The room's air, or for an open space the part that was looked at.
+- L75 `shape()` — Null unless a room.
+- L77 `links()`
+- L79 `doors()`
+- L81 `sources()`
+- L84 `hasSource(p)` — Whether a source at that position heats or cools this room.
+- L86 `spread()`
+- L122 `stops(s, p, side)`
+- L124 `lookBehindWalls()`
+- L165 `isDoor(s)`
+- L167 `source(p, s)`
+- L173 `countSources()` — Joins the blocks of one stove and leaves out what is over the limit.
+- L192 `outdoors(x, y, z)` — Open to the sky, or under a roof edge: the next cell in a straight line is open and so is the one after it ...
+- L205 `passes(x, y, z, d)`
+- L214 `cover(level, pos)`
+- L222 `openToSky(level, p)` — Nothing solid above; leaves don't count.
+- L225 `sky(x, y, z)` — False where nothing is loaded.
+- L230 `known(p)`
+- L235 `state(p)`
+- L242 `chunk(x, z)`
+<!-- /auto -->
 
 ## `mod/src/gametest/java/com/equilibrium/mod/test/`
 
@@ -466,6 +517,22 @@ Tests of armour values and their effect.
 - L64 `changesAtOnce(h)`
 - L77 `tooltip(h)`
 - L85 `text(s)`
+<!-- /auto -->
+
+### `mod/src/gametest/java/com/equilibrium/mod/test/CostScenes.java`
+Where the time and memory of an update go, part by part ("SCENE part" lines).
+<!-- auto -->
+- L20 class `CostScenes` — Where the time of an update goes, part by part, with the memory each part uses up: "SCENE part" lines.
+- L21 `CostScenes()`
+- L27 `run(level, land, cave)` — @param cave a position in an open space
+- L56 `rebuild(level, p, house)` — A wall block that comes and goes: each time the room is scanned and replaced.
+- L73 `parts(p, where)`
+- L77 `measure(", effects", ()`
+- L86 `ticks(level, p, what, run)` — Real ticks for one player, time moved by hand, so scans happen as often as in a game.
+- L108 `settle(p)`
+- L114 `go(p, at)`
+- L116 `measure(what, r)`
+- L130 `log(what, ns, bytes)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/EatingGameTest.java`
@@ -653,6 +720,7 @@ Game tests: stages, damage, respawn, relog, repair, time skip, creative, peacefu
 - L182 `peacefulHasNoDamage(h)`
 - L199 `modifiersGoAway(h)`
 - L215 `litCampfireWarmsAndCoverCounts(h)`
+- L231 `cover(level, p)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/RoomHeatGameTest.java`
@@ -739,27 +807,32 @@ Houses in each climate against the formulas, a village, and the cost with 8 play
 ### `mod/src/gametest/java/com/equilibrium/mod/test/RoomsGameTest.java`
 Which room a player is in, rescans and their limits, putting away, the save file.
 <!-- auto -->
-- L26 class `RoomsGameTest` — Which room a player is in, and when it is looked at again.
-- L28 class `Home` — A 5 x 5 x 3 room with a player in it whose room has been found.
-- L35 `Home(h, walls)`
-- L42 `found()`
-- L49 `split(wall)`
-- L51 `doorInside(open)`
-- L57 `move(x, y, z)`
-- L62 `done(s)`
-- L65 `eachTick(s, ticks, what)`
-- L74 `twoPlayersAdvanceOnce(h)`
-- L88 `outdoorsHasNoRoom(h)`
-- L97 `brokenWallIsSeen(h)`
-- L110 `doorsAndLightsDoNotRescan(h)`
-- L126 `neighbourIsFoundThroughDoor(h)`
-- L142 `headInDoorwayKeepsRoom(h)`
-- L155 `restart(h)`
-- L169 `saveFile(h)` — Through the real save file, with the room still in use.
-- L184 `unusedRoomIsPutAwayAsItWas(h)` — Its chunks may be unloaded by then, with the fire in it.
-- L196 `manyChangesFewScans(h)`
-- L207 `cavesAreRarelyScanned(h)`
-- L213 `eachTick(h.startSequence()`
+- L27 class `RoomsGameTest` — Which room a player is in, and when it is looked at again.
+- L29 class `Home` — A 5 x 5 x 3 room with a player in it whose room has been found.
+- L36 `Home(h, walls)`
+- L43 `found()`
+- L50 `split(wall)`
+- L52 `doorInside(open)`
+- L58 `move(x, y, z)`
+- L63 `done(s)`
+- L66 `eachTick(s, ticks, what)`
+- L75 `twoPlayersAdvanceOnce(h)`
+- L89 `outdoorsHasNoRoom(h)`
+- L98 `brokenWallIsSeen(h)`
+- L111 `doorsAndLightsDoNotRescan(h)`
+- L127 `neighbourIsFoundThroughDoor(h)`
+- L143 `headInDoorwayKeepsRoom(h)`
+- L156 `restart(h)`
+- L170 `saveFile(h)` — Through the real save file, with the room still in use.
+- L185 `unusedRoomIsPutAwayAsItWas(h)` — Its chunks may be unloaded by then, with the fire in it.
+- L197 `manyChangesFewScans(h)`
+- L208 `cavesAreRarelyScanned(h)`
+- L214 `eachTick(h.startSequence()`
+- L221 `untouchedCaveIsScannedOnce(h)` — Nobody has touched the cave, so what was seen of it still holds.
+- L227 `eachTick(h.startSequence()`
+- L237 `scansHoldNothingOfTheLevel(h)` — A scan must not keep unloaded chunks in memory.
+- L251 `roomAtUnloadedChunksIsRarelyScanned(h)` — At the edge of the loaded land: the room behind the door has lost its far wall, and nobody can tell yet wha...
+- L268 `eachTick(h.startSequence()`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/RulesGameTest.java`
@@ -780,29 +853,43 @@ Each game rule changes exactly its own speed or chance.
 - L130 `hurt(p)`
 <!-- /auto -->
 
+### `mod/src/gametest/java/com/equilibrium/mod/test/SameResultsGameTest.java`
+Random houses and every block state: fast and plain code must agree.
+<!-- auto -->
+- L20 class `SameResultsGameTest` — The fast room code against the plain code it replaced, on random houses.
+- L25 `same(h, difference)`
+- L27 `any(r)`
+- L33 `random(h, r)` — A house with random blocks in it and in its walls, sometimes a second wall or a wide roof, sometimes with h...
+- L43 `randomHouses(h)`
+- L57 `nearestFire(h)`
+- L77 `everyBlockState(h)`
+- L82 `everyBlockState(level, at)`
+<!-- /auto -->
+
 ### `mod/src/gametest/java/com/equilibrium/mod/test/Scenes.java`
 Unattended scene run on a real server: climates, depth, fire, rain, Nether time, cost of an update.
 <!-- auto -->
-- L51 class `Scenes` — The fixed scenes of docs/testing.md on a real server: ./gradlew :mod:runScenes -PwithGeoforge.
-- L55 `onInitialize()`
-- L63 `runAndStop(server)`
-- L73 `run(server)`
-- L121 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
-- L144 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
-- L164 `warmth(p, level, at, s)`
-- L171 `rainWaterFire(p, level, at)`
-- L189 `nether(p, server)`
-- L206 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L221 `wholeDay(p, at)` — Two days under the desert's open sky, second by second: the third peak must be the formula's.
-- L248 `find(level, wanted)`
-- L261 `go(p, level, at)`
-- L268 `cost(p, where)`
-- L285 `scanCost(level, at)`
-- L304 `scanCost(level, what, at, kind)`
-- L318 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
-- L331 `pinToFourThreads()`
-- L340 `round(v)`
-- L342 `log(s)`
+- L52 class `Scenes` — The fixed scenes of docs/testing.md on a real server: ./gradlew :mod:runScenes -PwithGeoforge.
+- L56 `onInitialize()`
+- L64 `runAndStop(server)`
+- L74 `run(server)`
+- L123 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L146 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
+- L166 `warmth(p, level, at, s)`
+- L173 `rainWaterFire(p, level, at)`
+- L191 `nether(p, server)`
+- L208 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L223 `wholeDay(p, at)` — Two days under the desert's open sky, second by second: the third peak must be the formula's.
+- L250 `find(level, wanted)`
+- L263 `go(p, level, at)`
+- L270 `cost(p, where)`
+- L288 `compare(level, at)` — The fast room code against the plain code it replaced: caves, a village, and every block state of the pack.
+- L309 `scanCost(level, at)`
+- L329 `scanCost(level, what, at, kind)`
+- L343 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
+- L356 `pinToFourThreads()`
+- L365 `round(v)`
+- L367 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
@@ -1139,11 +1226,11 @@ Values of foods and drinks.
 ### `mod/src/main/java/com/equilibrium/mod/item/FoodTooltip.java`
 Tooltip lines of food: drops and warmth.
 <!-- auto -->
-- L16 class `FoodTooltip` — What the tooltip says about food and drink: drops of the thirst bar, and warmth.
-- L17 `FoodTooltip()`
-- L22 `lines(s)` — Empty if it does neither.
-- L36 `signed(v)` — With its sign, and decimals only if there are any.
-- L38 `plain(v)`
+- L17 class `FoodTooltip` — What the tooltip says about food and drink: drops of the thirst bar, and warmth.
+- L18 `FoodTooltip()`
+- L23 `lines(s)` — Empty if it does neither.
+- L37 `signed(v)` — With its sign, and decimals only if there are any.
+- L39 `plain(v)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/item/FoodValue.java`
@@ -1179,10 +1266,12 @@ Crafting: armour plus lining material.
 <!-- auto -->
 - L12 class `LiningRecipe` — A piece of armour and a lining material, anywhere in the grid.
 - L13 `LiningRecipe(category)`
-- L15 `matches(in, level)`
-- L17 `assemble(in, registries)`
-- L30 `canCraftInDimensions(width, height)`
-- L32 `getSerializer()`
+- L16 `matches(in, level)` — Asked of every recipe whenever a crafting grid changes.
+- L18 `armour(in)`
+- L23 `material(in)`
+- L28 `assemble(in, registries)`
+- L35 `canCraftInDimensions(width, height)`
+- L37 `getSerializer()`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/item/Linings.java`
@@ -1204,11 +1293,11 @@ Crafting: lined armour plus shears gives both back.
 <!-- auto -->
 - L14 class `UnliningRecipe` — Lined armour and shears: the lining stays in the grid, the shears wear a little.
 - L15 `UnliningRecipe(category)`
-- L17 `matches(in, level)`
-- L19 `assemble(in, registries)`
-- L33 `getRemainingItems(in)`
-- L47 `canCraftInDimensions(width, height)`
-- L49 `getSerializer()`
+- L18 `matches(in, level)` — Asked of every recipe whenever a crafting grid changes.
+- L28 `assemble(in, registries)`
+- L37 `getRemainingItems(in)`
+- L51 `canCraftInDimensions(width, height)`
+- L53 `getSerializer()`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/item/Wearing.java`
@@ -1217,7 +1306,8 @@ The four armour slots as one Clothing.
 - L9 class `Wearing` — What the four armour slots do together.
 - L10 `Wearing()`
 - L14 `of(p)`
-- L29 `value(s)` — One piece with its lining.
+- L30 `value(s)` — One piece with its lining.
+- L32 `value(s, l)`
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/machine/`
@@ -1315,30 +1405,32 @@ Shared block: facing, screen, dropping contents.
 Shared slots, progress, hoppers, saving.
 <!-- auto -->
 - L22 class `MachineEntity` — What both machines share: slots, progress, hoppers, saving.
-- L31 `get(i)`
-- L33 `set(i, value)`
-- L35 `getCount()`
-- L38 `MachineEntity(type, pos, state, machine)`
-- L45 `duration()` — Ticks of work for what is inside, 0 if there is nothing to do.
-- L48 `power()` — Uses up what a tick of work needs.
-- L51 `finish()` — Changes the water in slot 0.
-- L53 `value(i)`
-- L55 `progress()`
-- L57 `tick(level, pos, state, e)`
-- L72 — slots
-- L73 `setItem(slot, s)` — ---- slots
-- L78 `canPlaceItem(slot, s)`
-- L80 `canPlaceItemThroughFace(slot, s, side)`
-- L83 `canTakeItemThroughFace(slot, s, side)` — Only what is finished, and empty buckets.
-- L85 `getContainerSize()`
-- L87 `getItems()`
-- L89 `setItems(to)`
-- L91 — screen
-- L92 `getDefaultName()` — ---- screen
-- L94 `createMenu(id, inv)`
-- L96 — saving
-- L97 `loadAdditional(tag, registries)` — ---- saving
-- L104 `saveAdditional(tag, registries)`
+- L34 `get(i)`
+- L36 `set(i, value)`
+- L38 `getCount()`
+- L41 `MachineEntity(type, pos, state, machine)`
+- L48 `duration()` — Ticks of work for what is inside, 0 if there is nothing to do.
+- L51 `power()` — Uses up what a tick of work needs.
+- L54 `finish()` — Changes the water in slot 0.
+- L56 `work()`
+- L65 `setChanged()` — Everything that puts something in or takes it out comes by here.
+- L70 `value(i)`
+- L72 `progress()`
+- L74 `tick(level, pos, state, e)`
+- L91 — slots
+- L92 `setItem(slot, s)` — ---- slots
+- L97 `canPlaceItem(slot, s)`
+- L99 `canPlaceItemThroughFace(slot, s, side)`
+- L102 `canTakeItemThroughFace(slot, s, side)` — Only what is finished, and empty buckets.
+- L104 `getContainerSize()`
+- L106 `getItems()`
+- L108 `setItems(to)`
+- L113 — screen
+- L114 `getDefaultName()` — ---- screen
+- L116 `createMenu(id, inv)`
+- L118 — saving
+- L119 `loadAdditional(tag, registries)` — ---- saving
+- L127 `saveAdditional(tag, registries)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/machine/MachineMenu.java`
@@ -1472,7 +1564,7 @@ Events for the achievements that teach the mod.
 - L43 `register()` — Loads the class, which registers the criterion.
 - L46 `reach(p, event)` — Does nothing if the player has it already.
 - L49 `check(p, s)` — Steps about where the player is and what they wear.
-- L76 `warmed(p)` — Food or drink that warms, while the body is too cold.
+- L75 `warmed(p)` — Food or drink that warms, while the body is too cold.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/PlayerState.java`
@@ -1506,12 +1598,17 @@ Updates each player once per second, sends changes to their client.
 - L35 `tick(server)`
 - L41 `update(p, seconds)` — One update covering that many seconds.
 - L47 `apply(p, s, seconds)` — The same with given surroundings.
-- L63 `felt(p, s)`
-- L69 `target(p, s)` — The body temperature the player is heading for.
-- L73 `thirstPerMinute(p, s)`
-- L78 `active(p)` — Creative and spectator players keep their values and have no effects.
-- L81 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
-- L93 `resend(p)`
+- L52 `step(p, s, seconds)`
+- L67 `feltWithoutFood(state, s, c)`
+- L69 `target(state, s, c, felt)`
+- L71 `thirstPerMinute(p, s, c, felt)`
+- L75 — the same from outside
+- L76 `felt(p, s)` — ---- the same from outside
+- L82 `target(p, s)` — The body temperature the player is heading for.
+- L84 `thirstPerMinute(p, s)`
+- L87 `active(p)` — Creative and spectator players keep their values and have no effects.
+- L90 `send(p, state)` — Sends the state to the player's own client if it changed enough to show.
+- L102 `resend(p)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/Sickness.java`
@@ -1543,21 +1640,22 @@ Air, felt, target and cause for the inventory, and its lines.
 <!-- auto -->
 - L25 record `Status` — What a player can look up about their body besides the state itself.
 - L33 `of(p, s)`
-- L41 `differs(sent)` — Whether the difference is worth telling the client.
-- L46 `key(c, cold)` — Name of a cause; the air is a different one in cold and heat.
-- L48 `causeName()`
-- L51 `lines(p, exact)` — For the inventory; empty if there is nothing to know.
-- L63 `line(key, values)`
-- L65 `degrees(v)`
+- L36 `of(state, s, c, felt, off)` — @param off bodies stay at 37 in this world
+- L42 `differs(sent)` — Whether the difference is worth telling the client.
+- L47 `key(c, cold)` — Name of a cause; the air is a different one in cold and heat.
+- L49 `causeName()`
+- L52 `known(p)` — Whether #lines has anything to tell.
+- L55 `lines(p, exact)` — For the inventory; empty if there is nothing to know.
+- L67 `line(key, values)`
+- L69 `degrees(v)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/Surroundings.java`
 Air, sun, rain, water, nearby fire and cover around a player. Plan 2 puts rooms in here.
 <!-- auto -->
-- L25 record `Surroundings` — Everything around a player that matters to the body.
-- L29 `of(player)`
-- L41 `cover(level, pos)` — Solid blocks between a position and the sky, at most 10.
-- L48 `fireWarmth(level, at, rooms, room)`
+- L27 record `Surroundings` — Everything around a player that matters to the body.
+- L33 `of(player)`
+- L49 `fireWarmth(read, at, rooms, room)` — Whole sections without anything that warms are left out: nearly always all of them.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/player/Warnings.java`
@@ -1582,16 +1680,30 @@ Values for groups of blocks from data files: tag, name pattern, break sound.
 - L67 `find(block)`
 - L75 `first(p)`
 - L77 `load(name, manager)`
+- L94 `forget()`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/room/BlockReader.java`
+Reads many blocks near each other through remembered sections and heights; never loads a chunk.
+<!-- auto -->
+- L16 class `BlockReader` — Reads many blocks near each other without asking the level for the chunk every time.
+- L36 `BlockReader()`
+- L38 `open(level)`
+- L45 `close()`
+- L51 `state(x, y, z)` — Null where nothing is loaded.
+- L58 `section(x, y, z)` — By section coordinates.
+- L60 `slot(x, y, z)`
+- L75 `height(x, z)` — The lowest position with nothing solid at or above it.
+- L88 `cover(x, y, z)` — Solid blocks between a position and the sky, at most 10.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/Doors.java`
 Anything with an "open" property.
 <!-- auto -->
-- L7 class `Doors` — Anything with an "open" property, looked up by name: pack mods bring their own.
-- L8 `Doors()`
-- L10 `canOpen(s)`
-- L12 `isOpen(s)`
-- L17 `property(s)`
+- L6 class `Doors` — Anything with an "open" property, looked up by name: pack mods bring their own.
+- L7 `Doors()`
+- L9 `canOpen(s)`
+- L11 `isOpen(s)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/HeatSource.java`
@@ -1603,12 +1715,13 @@ One kind of fire, ice or running water.
 ### `mod/src/main/java/com/equilibrium/mod/room/HeatSources.java`
 Which block is which source, and whether it burns.
 <!-- auto -->
-- L12 class `HeatSources` — Fires, ice and running water: data/<ns>/equilibrium/heat_source/.
-- L13 `HeatSources()`
-- L17 `register()`
-- L19 `codec(id)`
-- L31 `of(s)` — The kind of source, burning or not, or null.
-- L39 `burning(s)` — Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak...
+- L10 class `HeatSources` — Fires, ice and running water: data/<ns>/equilibrium/heat_source/.
+- L11 `HeatSources()`
+- L15 `register()`
+- L17 `codec(id)`
+- L29 `of(s)` — The kind of source, burning or not, or null.
+- L32 `burning(s)` — Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak...
+- L35 `find(s)` — Worked out, for Traits.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/Material.java`
@@ -1624,65 +1737,87 @@ Which material a block is; doors and windows.
 - L11 `Materials()`
 - L25 `register()`
 - L27 `of(s)`
-- L33 `airtight(s)` — Stops air whatever its shape.
+- L30 `airtight(s)` — Stops air whatever its shape.
+- L32 — worked out, for Traits
+- L33 `find(s)` — ---- worked out, for Traits
+- L38 `listedAirtight(s)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/Room.java`
 A scanned room and the heat in its walls; catches up after absence.
 <!-- auto -->
-- L18 class `Room` — A room and the heat in its walls.
-- L26 `Room(scan, walls, time)` — @param time game time the wall temperature belongs to
-- L32 `scan()`
-- L34 `walls()`
-- L36 `setWalls(v)`
-- L39 `air()` — Air at the last #advance.
-- L42 `outside()` — Air outdoors at the last #advance.
-- L44 `time()`
-- L52 `advance(level, now, known)` — Brings the room to a game time.
-- L70 `settled(level, scan)` — Wall temperature of a room nobody heats, at the climate's mean.
-- L81 record `Around` — What surrounds the room right now, before temperatures: pulls toward known rooms, and strengths toward spac...
-- L82 `openings(out, rock)`
-- L84 `losses(out, sunny, rock, shape)`
-- L89 `around(level, known)`
-- L115 `sheltered(cover)` — A loft keeps some heat; a cave or the Nether does not.
-- L117 `conditions(a, o, someoneHere)`
-- L128 `openDoors(level)`
-- L135 `runs(level, cooling)` — Whether any fire burns in here, or anything cools.
-- L140 `burns(level, s)`
-- L148 `loaded(level, pos)`
+- L19 class `Room` — A room and the heat in its walls.
+- L30 `Room(scan, walls, time)` — @param time game time the wall temperature belongs to
+- L36 `scan()`
+- L38 `walls()`
+- L40 `setWalls(v)`
+- L43 `air()` — Air at the last #advance.
+- L46 `outside()` — Air outdoors at the last #advance.
+- L48 `time()`
+- L56 `advance(level, now, known)` — Brings the room to a game time.
+- L62 `advance(level, now, known, version)` — @param version changes whenever known may give other answers than before
+- L87 `settled(level, scan)` — Wall temperature of a room nobody heats, at the climate's mean.
+- L98 record `Around` — What surrounds the room right now, before temperatures: pulls toward known rooms, and strengths toward spac...
+- L99 `openings(out, rock)`
+- L101 `losses(out, sunny, rock, shape)`
+- L107 record `Behind` — What the RoomScan.Links lead to: walls to known rooms added up per room, and the strength toward everything...
+- L109 `behind(known)`
+- L122 `around(level, known, b)`
+- L144 `sheltered(cover)` — A loft keeps some heat; a cave or the Nether does not.
+- L146 `conditions(a, o, someoneHere)`
+- L157 `openDoors(level)`
+- L164 `heats()` — Whether any fire burned in here at the last #advance.
+- L167 `cools()` — Whether anything cooled at the last #advance.
+- L169 `burns(level, s)`
+- L177 `loaded(level, pos)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/RoomScan.java`
 Flood fill from a position, then a look behind every wall.
 <!-- auto -->
-- L26 class `RoomScan` — Spreads through the air from a position until walls stop it, then looks behind the walls (spec section 4).
-- L27 enum `Kind`
-- L39 record `Link` — A wall with a covered space behind it.
-- L42 record `Door` — One door, trapdoor, gate or shutter block, open or closed.
-- L45 record `Source` — One source; a stove of several blocks burns if any of them does.
-- L69 `RoomScan(level, start)`
-- L74 `of(level, start)`
-- L85 `kind()`
-- L87 `start()`
-- L90 `cells()` — The room's air, or for an open space the part that was looked at.
-- L93 `shape()` — Null unless a room.
-- L95 `links()`
-- L97 `doors()`
-- L99 `sources()`
-- L102 `hasSource(p)` — Whether a source at that position heats or cools this room.
-- L104 `spread()`
-- L140 `stops(s, p, side)`
-- L142 `lookBehindWalls()`
-- L183 `isDoor(s)`
-- L185 `source(p, s)`
-- L191 `countSources()` — Joins the blocks of one stove and leaves out what is over the limit.
-- L210 `outdoors(x, y, z)` — Open to the sky, or under a roof edge: the next cell in a straight line is open and so is the one after it ...
-- L223 `passes(x, y, z, d)`
-- L233 `openToSky(level, p)` — Nothing solid above; leaves don't count.
-- L236 `sky(x, y, z)` — False where nothing is loaded.
-- L241 `known(p)`
-- L246 `state(p)`
-- L253 `chunk(x, z)`
+- L13 class `RoomScan` — What RoomScanner found around a position: a room with its walls, or why it is none.
+- L14 enum `Kind`
+- L26 record `Link` — A wall with a covered space behind it.
+- L29 record `Door` — One door, trapdoor, gate or shutter block, open or closed.
+- L32 record `Source` — One source; a stove of several blocks burns if any of them does.
+- L48 `RoomScan(start, kind, cells, shape, links, doo...)`
+- L60 `of(level, start)` — Server thread only.
+- L62 `kind()`
+- L64 `start()`
+- L67 `cells()` — The room's air, or for an open space the part that was looked at.
+- L70 `shape()` — Null unless a room.
+- L72 `links()`
+- L74 `doors()`
+- L76 `sources()`
+- L79 `hasSource(pos)` — Whether a source at that position heats or cools this room.
+- L82 `samples(max)` — At most that many cells from all over the room, by which it is recognised later.
+- L93 `openToSky(level, p)` — Nothing solid above; leaves don't count.
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/room/RoomScanner.java`
+The room scan: flood fill, behind the walls, sources; reuses its working memory.
+<!-- auto -->
+- L28 class `RoomScanner` — Spreads through the air from a position until walls stop it, then looks behind the walls (spec section 4).
+- L67 `RoomScanner()`
+- L69 `scan(level, start)`
+- L79 `clear()`
+- L91 `scan(start)`
+- L104 — places seen
+- L107 `slot(x, y, z, place)` — The slot of a place, or the free one it would get.
+- L113 `mark(slot, place, mark)`
+- L119 `addCell(slot, place, block)`
+- L125 — spreading
+- L127 `spread(start)`
+- L169 `wall(at, side, block)`
+- L175 `source(at, block)`
+- L181 — behind the walls
+- L184 `lookBehindWalls(links, doors)` — Null if a wall reaches into an unloaded chunk.
+- L224 `countSources(sources)` — Joins the blocks of one stove and leaves out what is over the limit.
+- L245 — indoors or not
+- L251 `outdoors(x, y, z)` — Open to the sky, or under a roof edge: the next cell in a straight line is open and so is the one after it ...
+- L264 `passes(x, y, z, d)`
+- L267 `lets(x, y, z, side)` — Whether air gets through that side of a block.
+- L273 `sky(x, y, z)` — False where nothing is loaded.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/RoomShape.java`
@@ -1694,54 +1829,74 @@ A room in numbers.
 ### `mod/src/main/java/com/equilibrium/mod/room/RoomStore.java`
 Saved heat of rooms nobody uses.
 <!-- auto -->
-- L27 class `RoomStore` — The wall temperatures of rooms nobody is in, saved with the level.
-- L32 class `Entry`
-- L39 `Entry(samples, cells, walls, time)`
-- L52 `RoomStore()`
-- L54 `of(level)`
-- L56 `of(files)`
-- L60 `setLive(rooms)`
-- L63 `isDirty()` — The heat of rooms in use changes all the time.
-- L65 `size()`
-- L68 `save(r)` — Puts a room away.
-- L79 `restore(scan, settled, now)` — The room for a scan: the heat of the rooms it overlaps, by the cells they share, which is then gone from th...
-- L105 `entry(r)`
-- L114 `add(e)`
-- L125 `remove(e)`
-- L130 `save(tag, registries)`
-- L139 `write(e)`
-- L148 `load(tag, registries)`
+- L22 class `RoomStore` — The wall temperatures of rooms nobody is in, saved with the level.
+- L27 class `Entry`
+- L34 `Entry(samples, cells, walls, time)`
+- L47 `RoomStore()`
+- L49 `of(level)`
+- L51 `of(files)`
+- L55 `setLive(rooms)`
+- L58 `isDirty()` — The heat of rooms in use changes all the time.
+- L60 `size()`
+- L63 `save(r)` — Puts a room away.
+- L74 `restore(scan, settled, now)` — The room for a scan: the heat of the rooms it overlaps, by the cells they share, which is then gone from th...
+- L101 `entry(r)`
+- L103 `add(e)`
+- L114 `oldest()`
+- L120 `remove(e)`
+- L125 `save(tag, registries)`
+- L134 `write(e)`
+- L143 `load(tag, registries)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/room/Rooms.java`
 Rooms in use per level: lookup, scan limits, changed blocks, putting away.
 <!-- auto -->
-- L29 class `Rooms` — The rooms in use in a level: finds the one a player is in, watches it for changed blocks and puts it into t...
-- L38 class `Live`
-- L45 `Live(room, sections, now)`
-- L52 class `Seen`
-- L67 `Rooms(level)`
-- L73 `register()`
-- L84 `of(level)`
-- L87 `scans()` — All scans since the game started.
-- L89 `inUse()`
-- L96 `at(pos)` — The known room at a position, or null.
-- L98 `at(pos)`
-- L104 `at(p)` — The room a player's head is in, up to date to the second; null outdoors, in caves and until its turn to be ...
-- L117 `find(eye, seen, now)`
-- L135 `beside(eye, last)` — The last room if it is right next to this position: heads pass through doors, beds and water.
-- L142 `scan(pos)` — Null if another scan was made in this tick.
-- L154 `neighbours(l, now)` — Keeps the rooms next door going and has the unknown ones behind doors looked at.
-- L166 `keep(other, from, now)`
-- L172 `advance(l, now)`
-- L175 `tick()` — Once per game tick.
-- L194 `add(s, now)` — Takes the heat of the rooms it replaces.
-- L210 `drop(l)` — Puts a room into the store as it was last seen: its chunks may be gone by now, and it catches up when it is...
-- L221 `forget()` — Puts all rooms into the store.
-- L223 `sections(s)`
-- L234 — changed blocks
-- L237 `changed(level, pos, old, now)` — Called for every block that changes on the server, so the usual answer has to be quick.
-- L252 `same(level, pos, a, b)` — Whether a scan would see no difference.
+- L26 class `Rooms` — The rooms in use in a level: finds the one a player is in, watches it for changed blocks and puts it into t...
+- L35 class `Live`
+- L48 `Live(scan, now)`
+- L56 class `Seen`
+- L65 class `Cave` — An open space somebody was in.
+- L71 `Cave(s, now)`
+- L84 `near(p)`
+- L86 `holds(pos)`
+- L105 `Rooms(level)`
+- L111 `register()`
+- L122 `of(level)`
+- L125 `scans()` — All scans since the game started.
+- L127 `inUse()`
+- L134 `at(pos)` — The known room at a position, or null.
+- L136 `at(pos)`
+- L142 `at(p)` — The room a player's head is in, up to date to the second; null outdoors, in caves and until its turn to be ...
+- L155 `find(eye, seen, now)`
+- L181 `beside(eye, last)` — The last room if it is right next to this position: heads pass through doors, beds and water.
+- L188 `scan(pos)` — Null if another scan was made in this tick.
+- L200 `neighbours(l, now)` — Keeps the rooms next door going and has the unknown ones behind doors looked at.
+- L221 `keep(other, from, now)`
+- L227 `advance(l, now)`
+- L230 `tick()` — Once per game tick.
+- L256 `add(s, now)` — Takes the heat of the rooms it replaces.
+- L274 `drop(l)` — Puts a room into the store as it was last seen: its chunks may be gone by now, and it catches up when it is...
+- L283 `forget()` — Puts all rooms into the store.
+- L289 `sections(s)` — The sections in which a change could touch the room.
+- L304 — changed blocks
+- L307 `changed(level, pos, old, now)` — Called for every block that changes on the server, so the usual answer has to be quick.
+- L325 `inKnownCave(pos)`
+- L330 `nearCave(pos)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/room/Traits.java`
+What a block state means for rooms and fires, worked out once per state.
+<!-- auto -->
+- L13 class `Traits` — What a block state means for rooms and fires, worked out once per state: one scan asks tens of thousands of...
+- L34 `Traits(s)`
+- L52 `of(s)`
+- L59 `forget()` — After data packs or tags have changed.
+- L62 `property(s, names)` — By name, because pack mods bring their own properties, and the game compares those by identity.
+- L68 `sturdy(level, x, y, z, side)` — Whether that side is a full face.
+- L73 `stops(level, x, y, z, side)` — Whether air cannot get in on that side.
+- L76 `warms()` — A source that is on right now.
+- L79 `same(level, pos, a, b)` — Whether a scan would see no difference between two blocks at the same place.
 <!-- /auto -->
 
 ## `mod/src/main/java/com/equilibrium/mod/water/`
