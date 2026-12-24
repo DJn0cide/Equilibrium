@@ -296,6 +296,7 @@ public final class Scenes implements ModInitializer {
             scanCost(level, "cave at " + b.toShortString(), b, Kind.OPEN_SPACE);
             noise();
             RoomScenes.cost(level, at, b);
+            CostScenes.run(level, at, b);
             return;
         }
         log("no cave found");
