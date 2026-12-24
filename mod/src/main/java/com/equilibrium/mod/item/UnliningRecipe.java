@@ -14,20 +14,24 @@ import net.minecraft.world.level.Level;
 final class UnliningRecipe extends CustomRecipe {
     UnliningRecipe(CraftingBookCategory category) { super(category); }
 
-    @Override public boolean matches(CraftingInput in, Level level) { return !assemble(in, null).isEmpty(); }
-
-    @Override public ItemStack assemble(CraftingInput in, HolderLookup.Provider registries) {
-        if (in.ingredientCount() != 2) return ItemStack.EMPTY;
-        ItemStack armour = ItemStack.EMPTY;
-        boolean shears = false;
+    /** Asked of every recipe whenever a crafting grid changes. */
+    @Override public boolean matches(CraftingInput in, Level level) {
+        if (in.ingredientCount() != 2) return false;
+        boolean armour = false, shears = false;
         for (ItemStack s : in.items()) {
-            if (Linings.isLined(s)) armour = s;
+            if (Linings.isLined(s)) armour = true;
             else if (s.is(Items.SHEARS)) shears = true;
         }
-        if (armour.isEmpty() || !shears) return ItemStack.EMPTY;
-        ItemStack out = armour.copyWithCount(1);
-        Linings.set(out, null);
-        return out;
+        return armour && shears;
+    }
+
+    @Override public ItemStack assemble(CraftingInput in, HolderLookup.Provider registries) {
+        if (matches(in, null)) for (ItemStack s : in.items()) if (Linings.isLined(s)) {
+            ItemStack out = s.copyWithCount(1);
+            Linings.set(out, null);
+            return out;
+        }
+        return ItemStack.EMPTY;
     }
 
     @Override public NonNullList<ItemStack> getRemainingItems(CraftingInput in) {

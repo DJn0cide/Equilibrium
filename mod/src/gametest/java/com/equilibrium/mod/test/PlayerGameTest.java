@@ -221,10 +221,14 @@ public final class PlayerGameTest implements FabricGameTest {
         h.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState());
         double w = Surroundings.of(p).fireWarmth();
         h.assertTrue(w > 6 && w < 12, "two blocks from a lit campfire: " + w);
-        h.assertValueEqual(Surroundings.cover(h.getLevel(), h.absolutePos(new BlockPos(1, 3, 1))), 0, "open sky");
+        h.assertValueEqual(cover(h.getLevel(), h.absolutePos(new BlockPos(1, 3, 1))), 0, "open sky");
         for (int y = 5; y < 9; y++) h.setBlock(new BlockPos(1, y, 1), Blocks.STONE);
-        h.assertValueEqual(Surroundings.cover(h.getLevel(), h.absolutePos(new BlockPos(1, 3, 1))), 4, "four blocks of stone above");
+        h.assertValueEqual(cover(h.getLevel(), h.absolutePos(new BlockPos(1, 3, 1))), 4, "four blocks of stone above");
         TestPlayers.leave(p);
         h.succeed();
+    }
+
+    private static int cover(net.minecraft.server.level.ServerLevel level, BlockPos p) {
+        try (com.equilibrium.mod.room.BlockReader read = com.equilibrium.mod.room.BlockReader.open(level)) { return read.cover(p.getX(), p.getY(), p.getZ()); }
     }
 }

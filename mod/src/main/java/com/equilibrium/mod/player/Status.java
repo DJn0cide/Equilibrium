@@ -30,11 +30,12 @@ public record Status(float air, float felt, float target, Cause cause) {
             ByteBufCodecs.FLOAT, Status::air, ByteBufCodecs.FLOAT, Status::felt, ByteBufCodecs.FLOAT, Status::target,
             ByteBufCodecs.VAR_INT.map(i -> CAUSES[Mth.clamp(i, 0, CAUSES.length - 1)], Cause::ordinal), Status::cause, Status::new);
 
-    public static Status of(ServerPlayer p, Surroundings s) {
-        PlayerState state = PlayerState.of(p);
-        boolean off = ModRules.body(p.level()) == 0;
-        return new Status((float) s.air(), (float) PlayerTicker.felt(p, s), off ? (float) Body.NORMAL : (float) PlayerTicker.target(p, s),
-                off ? Cause.NONE : Cause.of(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), Wearing.of(p), state.warmth(), state.thirst() > 0, s.hotFloor()));
+    public static Status of(ServerPlayer p, Surroundings s) { return of(PlayerState.of(p), s, Wearing.of(p), PlayerTicker.felt(p, s), ModRules.body(p.level()) == 0); }
+
+    /** @param off bodies stay at 37 in this world */
+    static Status of(PlayerState state, Surroundings s, Clothing c, double felt, boolean off) {
+        return new Status((float) s.air(), (float) felt, off ? (float) Body.NORMAL : (float) PlayerTicker.target(state, s, c, felt),
+                off ? Cause.NONE : Cause.of(s.air(), s.inSun(), s.fireWarmth(), state.wetness(), s.humidity(), c, state.warmth(), state.thirst() > 0, s.hotFloor()));
     }
 
     /** Whether the difference is worth telling the client. */
@@ -47,11 +48,14 @@ public record Status(float air, float felt, float target, Cause cause) {
 
     Component causeName() { return Component.translatable(key(cause, target < Body.NORMAL)); }
 
+    /** Whether {@link #lines} has anything to tell. */
+    public static boolean known(Player p) { return PlayerState.of(p).status() != null && PlayerTicker.active(p); }
+
     /** For the inventory; empty if there is nothing to know. Without {@code exact} there are only words. */
     public static List<Component> lines(Player p, boolean exact) {
         PlayerState state = PlayerState.of(p);
         Status s = state.status();
-        if (s == null || !PlayerTicker.active(p)) return List.of();
+        if (!known(p)) return List.of();
         Component stage = Component.translatable("stage.equilibrium." + Body.stage(state.body()).name().toLowerCase(Locale.ROOT));
         Component cause = s.cause == Cause.NONE ? line("comfortable") : line("cause", s.causeName());
         if (!exact) return List.of(stage, line(state.wetness() < DAMP ? "dry" : state.wetness() < SOAKED ? "damp" : "soaked"), cause);

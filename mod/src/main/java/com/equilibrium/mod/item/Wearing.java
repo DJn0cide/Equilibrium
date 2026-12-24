@@ -16,8 +16,9 @@ public final class Wearing {
         int ice = 0;
         for (EquipmentSlot slot : SLOTS) {
             ItemStack s = p.getItemBySlot(slot);
-            ClothingValue v = value(s);
+            if (s.isEmpty()) { breathability += ClothingValue.BARE.breathability(); continue; }
             Lining l = Linings.of(s);
+            ClothingValue v = value(s, l);
             if (l != null && l.ice()) ice++;
             insulation += v.insulation();
             breathability += v.breathability();
@@ -26,9 +27,10 @@ public final class Wearing {
     }
 
     /** One piece with its lining. */
-    public static ClothingValue value(ItemStack s) {
+    public static ClothingValue value(ItemStack s) { return value(s, Linings.of(s)); }
+
+    private static ClothingValue value(ItemStack s, Lining l) {
         ClothingValue v = ClothingKinds.of(s);
-        Lining l = Linings.of(s);
         return l == null ? v : new ClothingValue(Math.max(0, v.insulation() + l.insulation()), Math.max(0, v.breathability() + l.breathability()));
     }
 }

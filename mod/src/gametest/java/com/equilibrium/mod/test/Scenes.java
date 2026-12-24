@@ -14,6 +14,7 @@ import com.equilibrium.mod.command.EquilibriumCommand;
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.player.PlayerTicker;
 import com.equilibrium.mod.player.Surroundings;
+import com.equilibrium.mod.room.Compare;
 import com.equilibrium.mod.room.HeatSource;
 import com.equilibrium.mod.room.HeatSources;
 import com.equilibrium.mod.room.Material;
@@ -88,33 +89,49 @@ public final class Scenes implements ModInitializer {
             go(p, level, temperate.atY(y));
             log("depth y " + y + ": " + EquilibriumCommand.describe(p));
         }
-        packFires(p, level, temperate);
-        packMaterials();
-        rainWaterFire(p, level, temperate);
-        ItemScenes.complete();
-        ItemScenes.recipes(level);
+        check(() -> packFires(p, level, temperate));
+        check(() -> packMaterials());
+        check(() -> rainWaterFire(p, level, temperate));
+        check(() -> ItemScenes.complete());
+        check(() -> ItemScenes.recipes(level));
         go(p, level, temperate);
-        ItemScenes.eatEverything(p, temperate);
-        ItemScenes.bites(p, temperate);
-        ItemScenes.tableSet(p, temperate);
-        WaterScenes.recipes(level);
-        MachineScenes.recipes(level);
-        MachineScenes.chain(level, temperate);
-        MachineScenes.heat(level, temperate);
-        WaterScenes.well(p, temperate);
-        nether(p, server);
-        WaterScenes.nether(p);
-        RoomScenes.nether(server.getLevel(Level.NETHER));
+        check(() -> ItemScenes.eatEverything(p, temperate));
+        check(() -> ItemScenes.bites(p, temperate));
+        check(() -> ItemScenes.tableSet(p, temperate));
+        check(() -> WaterScenes.recipes(level));
+        check(() -> MachineScenes.recipes(level));
+        check(() -> MachineScenes.chain(level, temperate));
+        check(() -> MachineScenes.heat(level, temperate));
+        check(() -> WaterScenes.well(p, temperate));
+        check(() -> nether(p, server));
+        check(() -> WaterScenes.nether(p));
+        check(() -> RoomScenes.nether(server.getLevel(Level.NETHER)));
         go(p, level, temperate);
-        ItemScenes.dress(p);
+        check(() -> ItemScenes.dress(p));
         cost(p, "temperate surface");
         go(p, level, temperate.atY(-450));
         cost(p, "y -450");
+        check(() -> compare(level, temperate));
         scanCost(level, temperate);
-        MachineScenes.cost(level, temperate);
-        RoomScenes.village(level, temperate);
+        check(() -> MachineScenes.cost(level, temperate));
+        check(() -> RoomScenes.village(level, temperate));
         TestPlayers.leave(p);
         RoomScenes.finish();
+        if (!PROBLEMS.isEmpty()) throw new IllegalStateException(PROBLEMS.size() + " scenes had problems");
+    }
+
+    private interface Scene { void run() throws Exception; }
+
+    private static final List<String> PROBLEMS = new ArrayList<>();
+
+    /** A problem in one scene must not hide what the ones after it have to say; the run fails at the end. */
+    private static void check(Scene scene) {
+        try {
+            scene.run();
+        } catch (Exception e) {
+            PROBLEMS.add(e.toString());
+            Equilibrium.LOG.error("SCENE problem", e);
+        }
     }
 
     /** Every fire of the pack must warm a player next to it when it burns, and only then. Blocks that only sound like one are listed. */
@@ -282,6 +299,28 @@ public final class Scenes implements ModInitializer {
         log(String.format(Locale.ROOT, "cost, %s: mean %.1f us, median %.1f, p99 %.1f; 8 players = %.4f ms per tick", where, mean, ns[SAMPLES / 2] / 1000.0, ns[SAMPLES * 99 / 100] / 1000.0, mean * 8 / 20 / 1000));
     }
 
+    /** The fast room code against the plain code it replaced: caves, a village, and every block state of the pack. */
+    private static void compare(ServerLevel level, BlockPos at) {
+        String wrong = SameResultsGameTest.everyBlockState(level, at);
+        Map<Kind, Integer> kinds = new TreeMap<>();
+        BlockPos village = level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, at, 40, false);
+        java.util.Random r = new java.util.Random(5);
+        for (int i = 0; i < 12_000 && wrong == null; i++) {
+            boolean v = village != null && i % 2 == 0;
+            BlockPos c = v ? village : at;
+            int x = c.getX() + r.nextInt(v ? 80 : 48) - (v ? 40 : 24), z = c.getZ() + r.nextInt(v ? 80 : 48) - (v ? 40 : 24);
+            level.getChunk(x >> 4, z >> 4);
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            BlockPos p = new BlockPos(x, v ? top - r.nextInt(12) : top + 5 - r.nextInt(400), z);
+            if (!level.getBlockState(p).isAir() && r.nextInt(4) > 0) continue;
+            wrong = Compare.scan(level, p);
+            if (wrong == null) wrong = Compare.cover(level, p);
+            kinds.merge(RoomScan.of(level, p).kind(), 1, Integer::sum);
+        }
+        if (wrong != null) throw new IllegalStateException("the fast code differs: " + wrong);
+        log("same results as the plain code: " + kinds);
+    }
+
     private static void scanCost(ServerLevel level, BlockPos at) {
         pinToFourThreads();
         Built small = Built.room(level, at.above(40), Blocks.OAK_PLANKS, 7, 3);
@@ -296,6 +335,7 @@ public final class Scenes implements ModInitializer {
             scanCost(level, "cave at " + b.toShortString(), b, Kind.OPEN_SPACE);
             noise();
             RoomScenes.cost(level, at, b);
+            CostScenes.run(level, at, b);
             return;
         }
         log("no cave found");

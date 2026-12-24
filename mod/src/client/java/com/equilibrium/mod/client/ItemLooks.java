@@ -24,9 +24,11 @@ public final class ItemLooks {
     /** The lines of a tooltip with ours right below the name. Empty means the item hides its tooltip. */
     public static List<Component> withOurs(ItemStack stack, List<Component> lines) {
         if (lines.isEmpty()) return lines;
-        List<Component> out = new ArrayList<>(lines), ours = new ArrayList<>(ClothingTooltip.lines(stack));
+        List<Component> ours = ClothingTooltip.lines(stack);
         ours.addAll(FoodTooltip.lines(stack));
         ours.addAll(WaterTooltip.lines(stack));
+        if (ours.isEmpty()) return lines;
+        List<Component> out = new ArrayList<>(lines);
         if (Water.isBottle(stack)) out.removeIf(l -> l.getContents() instanceof TranslatableContents t && t.getKey().equals("effect.none"));
         out.addAll(Math.min(1, out.size()), ours);
         return out;

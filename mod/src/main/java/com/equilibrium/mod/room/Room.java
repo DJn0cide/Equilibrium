@@ -6,6 +6,7 @@ import com.equilibrium.core.RoomHeat.Conditions;
 import com.equilibrium.mod.ModRules;
 import com.equilibrium.mod.climate.Climates;
 import com.equilibrium.mod.climate.Outdoors;
+import it.unimi.dsi.fastutil.objects.Reference2DoubleLinkedOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongFunction;
@@ -21,6 +22,9 @@ public final class Room {
     private final RoomScan scan;
     private double walls, air, outside;
     private long time;
+    private boolean heats, cools;
+    private Behind behind;
+    private long behindVersion;
 
     /** @param time game time the wall temperature belongs to */
     public Room(RoomScan scan, double walls, long time) {
@@ -50,19 +54,32 @@ public final class Room {
      * @param known the room at a position, or null
      */
     public void advance(ServerLevel level, long now, LongFunction<Room> known) {
+        behind = null;
+        advance(level, now, known, 0);
+    }
+
+    /** @param version changes whenever {@code known} may give other answers than before */
+    void advance(ServerLevel level, long now, LongFunction<Room> known, long version) {
+        if (behind == null || behindVersion != version) {
+            behind = behind(known);
+            behindVersion = version;
+        }
         double speed = ModRules.room(level), hours = Math.clamp((now - time) / TICKS_PER_HOUR, 0, MAX_HOURS);
         time = now;
         Outdoors o = Outdoors.at(level, scan.start());
-        Around a = around(level, known);
+        Around a = around(level, known, behind);
+        heats = cools = false;
+        for (RoomScan.Source s : a.burning) if (s.type().cools()) cools = true; else heats = true;
         int faces = scan.shape().faces();
-        if (hours <= 1) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, conditions(a, o, true), hours * speed);
+        Conditions c = conditions(a, o, true);
+        if (hours <= 1) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, c, hours * speed);
         else {
             int steps = (int) Math.ceil(hours);
             double step = hours / steps;
             boolean days = Climates.hasDayCycle(level);
             for (int i = 0; i < steps; i++) walls = RoomHeat.walls(faces, scan.shape().heat(), walls, conditions(a, o.earlier(hours - (i + 0.5) * step, days), false), step * speed);
         }
-        air = RoomHeat.air(faces, walls, conditions(a, o, true));
+        air = RoomHeat.air(faces, walls, c);
         outside = o.air(0);
     }
 
@@ -70,7 +87,7 @@ public final class Room {
     static double settled(ServerLevel level, RoomScan scan) {
         Outdoors o = Outdoors.at(level, scan.start());
         double mean = o.climate().temperature(), rock = o.rock();
-        Around a = new Room(scan, 0, 0).around(level, p -> null);
+        Around a = new Room(scan, 0, 0).around(level, p -> null, null);
         return RoomHeat.settled(scan.shape().faces(), new Conditions(a.openings(mean, rock), a.losses(mean, mean, rock, scan.shape()), List.of(), List.of()), mean);
     }
 
@@ -86,15 +103,27 @@ public final class Room {
         }
     }
 
-    private Around around(ServerLevel level, LongFunction<Room> known) {
-        Pull openRooms = Pull.NONE, lossRooms = Pull.NONE;
-        double open = RoomHeat.OPENING * scan.shape().openings(), openCovered = 0, loss = 0, lossCovered = 0, sunny = scan.shape().wallOut();
+    /** What the {@link RoomScan.Link}s lead to: walls to known rooms added up per room, and the strength toward everything else. A large house has hundreds. */
+    private record Behind(Room[] rooms, double[] u, double loss, double lossCovered) {}
+
+    private Behind behind(LongFunction<Room> known) {
+        Reference2DoubleLinkedOpenHashMap<Room> rooms = new Reference2DoubleLinkedOpenHashMap<>();
+        double loss = 0, lossCovered = 0;
         for (RoomScan.Link l : scan.links()) {
             Room other = known.apply(l.beyond());
+            if (other != null && other != this) { rooms.addTo(other, l.u()); continue; }
             double k = l.u() * sheltered(l.cover());
-            if (other != null && other != this) lossRooms = lossRooms.plus(Pull.to(l.u(), other.air));
-            else { loss += k; lossCovered += k * l.cover(); }
+            loss += k;
+            lossCovered += k * l.cover();
         }
+        return new Behind(rooms.keySet().toArray(new Room[0]), rooms.values().toDoubleArray(), loss, lossCovered);
+    }
+
+    private Around around(ServerLevel level, LongFunction<Room> known, Behind b) {
+        if (b == null) b = behind(known);
+        Pull openRooms = Pull.NONE, lossRooms = Pull.NONE;
+        double open = RoomHeat.OPENING * scan.shape().openings(), openCovered = 0, loss = b.loss, lossCovered = b.lossCovered, sunny = scan.shape().wallOut();
+        for (int i = 0; i < b.rooms.length; i++) lossRooms = lossRooms.plus(Pull.to(b.u[i], b.rooms[i].air));
         for (RoomScan.Door d : scan.doors()) {
             BlockState s = loaded(level, d.pos());
             boolean isOpen = s != null && Doors.isOpen(s);
@@ -131,11 +160,11 @@ public final class Room {
         return n;
     }
 
-    /** Whether any fire burns in here, or anything cools. */
-    public boolean runs(ServerLevel level, boolean cooling) {
-        for (RoomScan.Source s : scan.sources()) if (s.type().cools() == cooling && burns(level, s)) return true;
-        return false;
-    }
+    /** Whether any fire burned in here at the last {@link #advance}. */
+    public boolean heats() { return heats; }
+
+    /** Whether anything cooled at the last {@link #advance}. */
+    public boolean cools() { return cools; }
 
     public boolean burns(ServerLevel level, RoomScan.Source s) {
         for (int i = 0; i < s.blocks().size(); i++) {

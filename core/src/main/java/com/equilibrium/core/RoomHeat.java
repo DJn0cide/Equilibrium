@@ -24,7 +24,7 @@ public final class RoomHeat {
 
     public static double air(int faces, double walls, Conditions c) {
         Pull p = active(faces, walls, c);
-        return mix(faces, walls, p);
+        return mix(faces, walls, p.k(), p.kt());
     }
 
     /** Wall temperature after some game hours with these conditions, solved exactly, so any step length is stable. */
@@ -51,24 +51,25 @@ public final class RoomHeat {
     /** What running water cools toward: evaporation works in dry air only. */
     public static double water(double yearlyMean, double humidity) { return yearlyMean - EVAPORATION * (1 - humidity); }
 
-    private static double mix(int faces, double walls, Pull p) {
+    private static double mix(int faces, double walls, double k, double kt) {
         double h = FACE * faces;
-        return h + p.k() <= 0 ? walls : (h * walls + p.kt()) / (h + p.k());
+        return h + k <= 0 ? walls : (h * walls + kt) / (h + k);
     }
 
     /** Openings plus the sources that work: a fire hotter than the air, a cooler colder than it. */
     private static Pull active(int faces, double walls, Conditions c) {
-        Pull p = c.openings;
-        for (Pull s : c.fires) p = p.plus(s);
-        for (Pull s : c.coolers) p = p.plus(s);
+        if (c.fires.isEmpty() && c.coolers.isEmpty()) return c.openings;
+        double k = c.openings.k(), kt = c.openings.kt();
+        for (Pull s : c.fires) { k += s.k(); kt += s.kt(); }
+        for (Pull s : c.coolers) { k += s.k(); kt += s.kt(); }
         for (int i = 0; i < 4; i++) {
-            double air = mix(faces, walls, p);
-            Pull next = c.openings;
-            for (Pull s : c.fires) if (s.temperature() > air) next = next.plus(s);
-            for (Pull s : c.coolers) if (s.temperature() < air) next = next.plus(s);
-            if (next.equals(p)) break;
-            p = next;
+            double air = mix(faces, walls, k, kt), nextK = c.openings.k(), nextKt = c.openings.kt();
+            for (Pull s : c.fires) if (s.temperature() > air) { nextK += s.k(); nextKt += s.kt(); }
+            for (Pull s : c.coolers) if (s.temperature() < air) { nextK += s.k(); nextKt += s.kt(); }
+            if (nextK == k && nextKt == kt) break;
+            k = nextK;
+            kt = nextKt;
         }
-        return p;
+        return new Pull(k, kt);
     }
 }

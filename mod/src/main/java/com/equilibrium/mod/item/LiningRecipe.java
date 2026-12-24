@@ -12,18 +12,23 @@ import net.minecraft.world.level.Level;
 final class LiningRecipe extends CustomRecipe {
     LiningRecipe(CraftingBookCategory category) { super(category); }
 
-    @Override public boolean matches(CraftingInput in, Level level) { return !assemble(in, null).isEmpty(); }
+    /** Asked of every recipe whenever a crafting grid changes. */
+    @Override public boolean matches(CraftingInput in, Level level) { return in.ingredientCount() == 2 && !armour(in).isEmpty() && !material(in).isEmpty(); }
+
+    private static ItemStack armour(CraftingInput in) {
+        for (ItemStack s : in.items()) if (Linings.fits(s)) return s;
+        return ItemStack.EMPTY;
+    }
+
+    private static ItemStack material(CraftingInput in) {
+        for (ItemStack s : in.items()) if (!Linings.fits(s) && Linings.KINDS.of(s.getItem()) != null) return s;
+        return ItemStack.EMPTY;
+    }
 
     @Override public ItemStack assemble(CraftingInput in, HolderLookup.Provider registries) {
-        if (in.ingredientCount() != 2) return ItemStack.EMPTY;
-        ItemStack armour = ItemStack.EMPTY, material = ItemStack.EMPTY;
-        for (ItemStack s : in.items()) {
-            if (Linings.fits(s)) armour = s;
-            else if (Linings.KINDS.of(s.getItem()) != null) material = s;
-        }
-        if (armour.isEmpty() || material.isEmpty()) return ItemStack.EMPTY;
-        ItemStack out = armour.copyWithCount(1);
-        Linings.set(out, material.getItem());
+        if (!matches(in, null)) return ItemStack.EMPTY;
+        ItemStack out = armour(in).copyWithCount(1);
+        Linings.set(out, material(in).getItem());
         return out;
     }
 

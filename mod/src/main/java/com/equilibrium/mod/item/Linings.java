@@ -57,7 +57,7 @@ public final class Linings {
     }
 
     /** The lining in a piece, or null. */
-    public static Lining of(ItemStack armour) { return KINDS.of(material(armour)); }
+    public static Lining of(ItemStack armour) { return isLined(armour) ? KINDS.of(material(armour)) : null; }
 
     /** Null takes it out. */
     static void set(ItemStack armour, Item material) {

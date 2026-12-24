@@ -24,11 +24,16 @@ public final class Materials {
 
     public static void register() { HeatSources.register(); }
 
-    public static Material of(BlockState s) {
+    public static Material of(BlockState s) { return Traits.of(s).material; }
+
+    /** Stops air whatever its shape. */
+    public static boolean airtight(BlockState s) { return Traits.of(s).airtight; }
+
+    // ---- worked out, for Traits
+    static Material find(BlockState s) {
         Material m = MATERIALS.of(s.getBlock());
         return m == null ? DEFAULT : m;
     }
 
-    /** Stops air whatever its shape. */
-    public static boolean airtight(BlockState s) { return of(s).airtight() || AIRTIGHT.of(s.getBlock()) != null; }
+    static boolean listedAirtight(BlockState s) { return AIRTIGHT.of(s.getBlock()) != null; }
 }

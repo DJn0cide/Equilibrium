@@ -2,21 +2,19 @@ package com.equilibrium.mod.room;
 
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,16 +34,23 @@ public final class Rooms {
     private static long scans;
 
     private static final class Live {
-        final Room room;
-        final LongOpenHashSet sections;
+        final RoomScan scan;
+        Room room;
+        final long[] sections;
         final long scanned;
         long used, lookedBehindDoors = Long.MIN_VALUE;
         boolean changed;
+        /** From behind a door, no scan of a changed room before that time. */
+        long retry;
+        /** The known rooms behind the walls, as of that version of the room list. */
+        Live[] behindWalls;
+        long version = -1;
 
-        Live(Room room, LongOpenHashSet sections, long now) {
-            this.room = room;
-            this.sections = sections;
+        Live(RoomScan scan, long now) {
+            this.scan = scan;
+            sections = sections(scan);
             scanned = used = now;
+            retry = now + CHANGED;
         }
     }
 
@@ -53,11 +58,45 @@ public final class Rooms {
         Live last;
         /** No scan for this player before that time. */
         long wait;
+        /** The open space they were in when last scanned; each player keeps one. */
+        Cave cave;
+    }
+
+    /** An open space somebody was in. While they stay in the part we saw and nothing around it changes, it needs no new scan. */
+    private static final class Cave {
+        final long[] cells;
+        final long seen;
+        /** Changes above matter however high they are: they may open the sky. */
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+
+        Cave(RoomScan s, long now) {
+            cells = s.cells;
+            seen = now;
+            for (long c : cells) {
+                int x = BlockPos.getX(c), y = BlockPos.getY(c), z = BlockPos.getZ(c);
+                minX = Math.min(minX, x - REACH);
+                maxX = Math.max(maxX, x + REACH);
+                minY = Math.min(minY, y - REACH);
+                minZ = Math.min(minZ, z - REACH);
+                maxZ = Math.max(maxZ, z + REACH);
+            }
+        }
+
+        boolean near(BlockPos p) { return p.getX() >= minX && p.getX() <= maxX && p.getZ() >= minZ && p.getZ() <= maxZ && p.getY() >= minY; }
+
+        boolean holds(long pos) {
+            for (long c : cells) if (c == pos) return true;
+            return false;
+        }
     }
 
     private final ServerLevel level;
     private final RoomStore store;
-    private final Set<Live> live = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final ReferenceOpenHashSet<Live> live = new ReferenceOpenHashSet<>();
+    /** Goes up whenever a room comes or goes. */
+    private long version;
+    /** Those that nothing has changed in. */
+    private final List<Cave> caves = new ArrayList<>();
     private final Long2ObjectOpenHashMap<Live> cells = new Long2ObjectOpenHashMap<>();
     /** How many rooms a change in this section could touch. */
     private final Long2IntOpenHashMap sections = new Long2IntOpenHashMap();
@@ -95,7 +134,7 @@ public final class Rooms {
     /** The known room at a position, or null. Never looks for one. */
     public Room at(BlockPos pos) { return at(pos.asLong()); }
 
-    private Room at(long pos) {
+    public Room at(long pos) {
         Live l = cells.get(pos);
         return l == null ? null : l.room;
     }
@@ -118,11 +157,19 @@ public final class Rooms {
         Live l = cells.get(eye.asLong());
         if (l != null && (!l.changed || now - l.scanned < CHANGED)) return l;
         if (now < seen.wait) return l != null ? l : beside(eye, seen.last);
+        if (l == null && inKnownCave(eye)) {
+            seen.wait = now + CAVE;
+            return null;
+        }
         RoomScan s = scan(eye);
         if (s == null) return l != null ? l : beside(eye, seen.last);
         switch (s.kind()) {
             case ROOM -> { return add(s, now); }
-            case OPEN_SPACE -> seen.wait = now + CAVE;
+            case OPEN_SPACE -> {
+                seen.wait = now + CAVE;
+                caves.remove(seen.cave);
+                caves.add(seen.cave = new Cave(s, now));
+            }
             case UNLOADED -> { seen.wait = now + CHANGED; return l != null ? l : beside(eye, seen.last); }
             case BLOCKED -> { return l != null ? l : beside(eye, seen.last); }
             case OUTDOORS -> {}
@@ -143,7 +190,7 @@ public final class Rooms {
         long now = level.getGameTime();                      // the same in all dimensions
         if (now == lastScan) return null;
         RoomScan s = RoomScan.of(level, pos);
-        if (!s.cells().isEmpty()) {                         // else it ended at the first block, which costs nothing
+        if (s.cells.length > 0) {                           // else it ended at the first block, which costs nothing
             lastScan = now;
             scans++;
         }
@@ -154,13 +201,22 @@ public final class Rooms {
     private void neighbours(Live l, long now) {
         boolean look = l.lookedBehindDoors == Long.MIN_VALUE || now - l.lookedBehindDoors >= UNUSED;
         if (look) l.lookedBehindDoors = now;
-        for (RoomScan.Door d : l.room.scan().doors()) {
+        for (RoomScan.Door d : l.scan.doors()) {
             if (d.outdoors()) continue;
             Live other = cells.get(d.beyond());
-            if (other == null ? look : other.changed && now - other.scanned >= CHANGED) behindDoors.add(d.beyond());
+            if (other == null ? look : other.changed && now >= other.retry) behindDoors.add(d.beyond());
             keep(other, l, now);
         }
-        for (RoomScan.Link k : l.room.scan().links()) keep(cells.get(k.beyond()), l, now);
+        if (l.version != version) {
+            ReferenceLinkedOpenHashSet<Live> behind = new ReferenceLinkedOpenHashSet<>();             // in the order of the walls, the same in every run
+            for (RoomScan.Link k : l.scan.links()) {
+                Live other = cells.get(k.beyond());
+                if (other != null && other != l) behind.add(other);
+            }
+            l.behindWalls = behind.toArray(new Live[0]);
+            l.version = version;
+        }
+        for (Live other : l.behindWalls) keep(other, l, now);
     }
 
     private void keep(Live other, Live from, long now) {
@@ -169,7 +225,7 @@ public final class Rooms {
         advance(other, now);
     }
 
-    private void advance(Live l, long now) { if (now - l.room.time() >= SECOND) l.room.advance(level, now, this::at); }
+    private void advance(Live l, long now) { if (now - l.room.time() >= SECOND) l.room.advance(level, now, this::at, version); }
 
     /** Once per game tick. */
     public void tick() {
@@ -183,52 +239,67 @@ public final class Rooms {
                 if (s != null) {
                     behindDoors.removeFirstLong();
                     if (s.kind() == RoomScan.Kind.ROOM) add(s, now);
-                    else if (old != null && (s.kind() == RoomScan.Kind.OPEN_SPACE || s.kind() == RoomScan.Kind.OUTDOORS)) drop(old);
+                    else if (old != null) {
+                        if (s.kind() == RoomScan.Kind.OPEN_SPACE || s.kind() == RoomScan.Kind.OUTDOORS) drop(old);
+                        else old.retry = now + CAVE;            // reaches unloaded chunks
+                    }
                 }
             }
         }
-        if (now % SECOND == 0) for (Live l : List.copyOf(live)) if (now - l.used > UNUSED) drop(l);
+        if (now % SECOND != 0) return;
+        List<Live> unused = null;
+        for (Live l : live) if (now - l.used > UNUSED) (unused == null ? unused = new ArrayList<>() : unused).add(l);
+        if (unused != null) for (Live l : unused) drop(l);
+        if (!caves.isEmpty()) caves.removeIf(c -> now - c.seen > UNUSED);
     }
 
     /** Takes the heat of the rooms it replaces. */
     private Live add(RoomScan s, long now) {
-        Set<Live> old = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (LongIterator i = s.cells().iterator(); i.hasNext(); ) {
-            Live o = cells.get(i.nextLong());
-            if (o != null) old.add(o);
+        Live l = new Live(s, now), last = null;
+        ReferenceLinkedOpenHashSet<Live> old = new ReferenceLinkedOpenHashSet<>();
+        cells.ensureCapacity(cells.size() + s.cells.length);
+        for (long c : s.cells) {
+            Live o = cells.put(c, l);
+            if (o != null && o != last) old.add(last = o);
         }
         for (Live o : old) drop(o);
-        Live l = new Live(store.restore(s, Room.settled(level, s), now), sections(s), now);
+        l.room = store.restore(s, Room.settled(level, s), now);
         live.add(l);
-        for (LongIterator i = s.cells().iterator(); i.hasNext(); ) cells.put(i.nextLong(), l);
-        for (LongIterator i = l.sections.iterator(); i.hasNext(); ) sections.addTo(i.nextLong(), 1);
-        l.room.advance(level, now, this::at);
+        for (long k : l.sections) sections.addTo(k, 1);
+        version++;
+        l.room.advance(level, now, this::at, version);
         return l;
     }
 
     /** Puts a room into the store as it was last seen: its chunks may be gone by now, and it catches up when it is used again. */
     private void drop(Live l) {
         live.remove(l);
-        for (LongIterator i = l.room.scan().cells().iterator(); i.hasNext(); ) cells.remove(i.nextLong(), l);
-        for (LongIterator i = l.sections.iterator(); i.hasNext(); ) {
-            long k = i.nextLong();
-            if (sections.addTo(k, -1) <= 1) sections.remove(k);
-        }
+        for (long c : l.scan.cells) cells.remove(c, l);                  // a room that replaces it has taken over most of them
+        for (long k : l.sections) if (sections.addTo(k, -1) <= 1) sections.remove(k);
+        version++;
         store.save(l.room);
     }
 
     /** Puts all rooms into the store. */
-    public void forget() { for (Live l : List.copyOf(live)) drop(l); }
+    public void forget() {
+        for (Live l : List.copyOf(live)) drop(l);
+        caves.clear();
+    }
 
-    private static LongOpenHashSet sections(RoomScan s) {
+    /** The sections in which a change could touch the room. */
+    private static long[] sections(RoomScan s) {
         LongOpenHashSet all = new LongOpenHashSet();
-        for (LongIterator i = s.cells().iterator(); i.hasNext(); ) {
-            long c = i.nextLong();
+        long last = 0;
+        for (long c : s.cells) {
             int x = BlockPos.getX(c), y = BlockPos.getY(c), z = BlockPos.getZ(c);
-            for (int sx = x - REACH >> 4; sx <= x + REACH >> 4; sx++) for (int sy = y - REACH >> 4; sy <= y + REACH >> 4; sy++) for (int sz = z - REACH >> 4; sz <= z + REACH >> 4; sz++)
-                all.add(SectionPos.asLong(sx, sy, sz));
+            int x0 = x - REACH >> 4, x1 = x + REACH >> 4, y0 = y - REACH >> 4, y1 = y + REACH >> 4, z0 = z - REACH >> 4, z1 = z + REACH >> 4;
+            // cells come in the order they were found, so most are in the same sections as the one before
+            long same = SectionPos.asLong(x0, y0, z0) * 8 + (x1 - x0) * 4 + (y1 - y0) * 2 + (z1 - z0);
+            if (same == last && !all.isEmpty()) continue;
+            last = same;
+            for (int sx = x0; sx <= x1; sx++) for (int sy = y0; sy <= y1; sy++) for (int sz = z0; sz <= z1; sz++) all.add(SectionPos.asLong(sx, sy, sz));
         }
-        return all;
+        return all.toLongArray();
     }
 
     // ---- changed blocks ----
@@ -237,7 +308,11 @@ public final class Rooms {
     public static void changed(ServerLevel level, BlockPos pos, BlockState old, BlockState now) {
         if (LEVELS.isEmpty()) return;
         Rooms r = LEVELS.get(level);
-        if (r == null || !r.sections.containsKey(SectionPos.asLong(pos)) || same(level, pos, old, now)) return;
+        if (r == null) return;
+        boolean room = r.sections.containsKey(SectionPos.asLong(pos)), cave = !r.caves.isEmpty() && r.nearCave(pos);
+        if (!room && !cave || Traits.same(level, pos, Traits.of(old), Traits.of(now))) return;
+        if (cave) r.caves.removeIf(c -> c.near(pos));
+        if (!room) return;
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
         for (int dx = -REACH; dx <= REACH; dx++) for (int dy = -REACH + Math.abs(dx); dy <= REACH - Math.abs(dx); dy++) {
             int left = REACH - Math.abs(dx) - Math.abs(dy);
@@ -248,17 +323,13 @@ public final class Rooms {
         }
     }
 
-    /** Whether a scan would see no difference. Doors that open and fires that go out are none. */
-    private static boolean same(ServerLevel level, BlockPos pos, BlockState a, BlockState b) {
-        if (HeatSources.of(a) != HeatSources.of(b) || a.getFluidState().isEmpty() != b.getFluidState().isEmpty()) return false;
-        boolean airtight = Materials.airtight(a);
-        if (airtight != Materials.airtight(b)) return false;
-        boolean solid = airtight;
-        if (!airtight) for (Direction d : Direction.values()) {
-            boolean face = a.isFaceSturdy(level, pos, d);
-            if (face != b.isFaceSturdy(level, pos, d)) return false;
-            solid |= face;
-        }
-        return !solid || Materials.of(a).equals(Materials.of(b)) && Doors.canOpen(a) == Doors.canOpen(b);
+    private boolean inKnownCave(BlockPos pos) {
+        for (Cave c : caves) if (c.near(pos) && c.holds(pos.asLong())) return true;
+        return false;
+    }
+
+    private boolean nearCave(BlockPos pos) {
+        for (int i = 0; i < caves.size(); i++) if (caves.get(i).near(pos)) return true;
+        return false;
     }
 }

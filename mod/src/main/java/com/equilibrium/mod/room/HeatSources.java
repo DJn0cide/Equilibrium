@@ -2,10 +2,8 @@ package com.equilibrium.mod.room;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Locale;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
 
 /** Fires, ice and running water: {@code data/<ns>/equilibrium/heat_source/}. */
@@ -28,19 +26,16 @@ public final class HeatSources {
     }
 
     /** The kind of source, burning or not, or null. */
-    public static HeatSource of(BlockState s) {
+    public static HeatSource of(BlockState s) { return Traits.of(s).source; }
+
+    /** Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak, lit). Lava and ice have neither. */
+    public static boolean burning(BlockState s) { return Traits.of(s).burning; }
+
+    /** Worked out, for {@link Traits}. */
+    static HeatSource find(BlockState s) {
         HeatSource h = s.isAir() ? null : SOURCES.of(s.getBlock());
         if (h == null || h.temperature().isPresent()) return h;
         FluidState f = s.getFluidState();
         return f.isEmpty() || f.isSource() ? null : h;
-    }
-
-    /** Looked up by name: some pack stoves have their own "lit" property, and Brewery's oven has "heat" (off, weak, lit). Lava and ice have neither. */
-    public static boolean burning(BlockState s) {
-        for (Property<?> p : s.getProperties()) if (p.getName().equals("lit") || p.getName().equals("heat")) {
-            String v = s.getValue(p).toString().toLowerCase(Locale.ROOT);
-            return !v.equals("false") && !v.equals("off");
-        }
-        return true;
     }
 }

@@ -2,9 +2,10 @@ package com.equilibrium.mod.item;
 
 import com.equilibrium.mod.player.PlayerState;
 import com.equilibrium.mod.water.WaterTooltip;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -35,5 +36,7 @@ public final class FoodTooltip {
     /** With its sign, and decimals only if there are any. */
     static String signed(double v) { return (v > 0 ? "+" : "") + plain(v); }
 
-    public static String plain(double v) { return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.2f", v).replaceAll("0+$", ""); }
+    public static String plain(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
 }

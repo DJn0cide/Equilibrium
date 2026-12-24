@@ -1,16 +1,11 @@
 package com.equilibrium.mod.room;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.util.Arrays;
+import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -44,7 +39,7 @@ public final class RoomStore extends SavedData {
         }
     }
 
-    private final Set<Entry> entries = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private final ReferenceOpenHashSet<Entry> entries = new ReferenceOpenHashSet<>();
     private final Long2ObjectOpenHashMap<Entry> bySample = new Long2ObjectOpenHashMap<>();
     /** Rooms in use, saved along with the others. */
     private Supplier<? extends Collection<Room>> live = List::of;
@@ -67,7 +62,7 @@ public final class RoomStore extends SavedData {
     /** Puts a room away. */
     public void save(Room r) {
         add(entry(r));
-        while (entries.size() > MAX) remove(Collections.min(entries, Comparator.comparingLong(e -> e.time)));
+        while (entries.size() > MAX) remove(oldest());
         setDirty();
     }
 
@@ -77,23 +72,24 @@ public final class RoomStore extends SavedData {
      * @param settled wall temperature for cells no room knew
      */
     public Room restore(RoomScan scan, double settled, long now) {
-        Map<Entry, Integer> shared = new HashMap<>();
-        for (LongIterator i = scan.cells().iterator(); i.hasNext(); ) {
-            long cell = i.nextLong();
+        Reference2IntLinkedOpenHashMap<Entry> shared = new Reference2IntLinkedOpenHashMap<>();
+        if (!bySample.isEmpty()) for (long cell : scan.cells) {
             Entry e = bySample.remove(cell);
-            if (e != null) shared.merge(e, 1, Integer::sum);
+            if (e == null) continue;
+            shared.addTo(e, 1);
+            e.samples.remove(cell);
         }
         double cells = 0, heat = 0, most = 0, perSample = 0;
         long time = now;
-        for (var s : shared.entrySet()) {
+        for (var s : shared.reference2IntEntrySet()) {
             Entry e = s.getKey();
-            double part = e.cells * s.getValue() / e.samples.size();
-            perSample = Math.max(perSample, e.cells / e.samples.size());
+            int before = e.samples.size() + s.getIntValue();
+            double part = e.cells * s.getIntValue() / before;
+            perSample = Math.max(perSample, e.cells / before);
             cells += part;
             heat += part * e.walls;
             if (part > most) { most = part; time = e.time; }
             e.cells -= part;
-            e.samples.removeIf(scan.cells()::contains);
             if (e.samples.isEmpty()) entries.remove(e);
         }
         if (!shared.isEmpty()) setDirty();
@@ -102,14 +98,7 @@ public final class RoomStore extends SavedData {
         return new Room(scan, (heat + fresh * settled) / (cells + fresh), Math.min(time, now));
     }
 
-    private static Entry entry(Room r) {
-        long[] all = r.scan().cells().toLongArray();
-        Arrays.sort(all);
-        int n = Math.min(SAMPLES, all.length);
-        long[] samples = new long[n];
-        for (int i = 0; i < n; i++) samples[i] = all[(int) ((i + 0.5) * all.length / n)];
-        return new Entry(samples, all.length, r.walls(), r.time());
-    }
+    private static Entry entry(Room r) { return new Entry(r.scan().samples(SAMPLES), r.scan().cells.length, r.walls(), r.time()); }
 
     private void add(Entry e) {
         entries.add(e);
@@ -120,6 +109,12 @@ public final class RoomStore extends SavedData {
             old.samples.remove(s);
             if (old.samples.isEmpty()) entries.remove(old);
         }
+    }
+
+    private Entry oldest() {
+        Entry oldest = null;
+        for (Entry e : entries) if (oldest == null || e.time < oldest.time) oldest = e;
+        return oldest;
     }
 
     private void remove(Entry e) {
