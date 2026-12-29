@@ -15,7 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ServerLevelMixin {
     @Inject(method = "onBlockStateChange", at = @At("HEAD"))
     private void equilibrium$blockChanged(BlockPos pos, BlockState old, BlockState now, CallbackInfo ci) {
-        Rooms.changed((ServerLevel) (Object) this, pos, old, now);
-        CauldronWater.changed((ServerLevel) (Object) this, pos, old, now);
+        ServerLevel level = (ServerLevel) (Object) this;
+        // World generation reports its blocks from worker threads. Asking for a chunk there can deadlock the server,
+        // and a chunk that is still being made has no rooms and no water we keep track of.
+        if (!level.getServer().isSameThread()) return;
+        Rooms.changed(level, pos, old, now);
+        CauldronWater.changed(level, pos, old, now);
     }
 }

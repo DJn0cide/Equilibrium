@@ -1036,21 +1036,23 @@ Water use per climate, the pack's well and recipe clashes, part of Scenes.
 ### `mod/src/gametest/java/com/equilibrium/mod/test/WaterSourcesGameTest.java`
 Sea, rain, buckets, bottles and cauldrons: no way to clean water by accident.
 <!-- auto -->
-- L27 class `WaterSourcesGameTest` — Spec section 7: what water in the world is like, and that no way through a cauldron cleans it.
-- L30 `check(h, level, q, what)`
-- L38 `click(h, p, held)` — Right-clicks the cauldron with that item in hand.
-- L46 `rain(h, level)` — Rain until the cauldron has that level.
-- L55 `bottle(q)`
-- L62 `rainIsAsGoodAsBoiled(h)`
-- L72 `rainDoesNotCleanDirtyWater(h)`
-- L81 `bucketIsDirty(h)`
-- L92 `bottlesKeepTheirQuality(h)`
-- L108 `emptyCauldronForgets(h)`
-- L126 `containersTakeLevels(h)`
-- L149 `cauldronIsSaved(h)`
-- L160 `seaWaterIsSalty(h)`
-- L181 `rainOnSalt(h)`
-- L187 `fill(h, a, b, biome)`
+- L28 class `WaterSourcesGameTest` — Spec section 7: what water in the world is like, and that no way through a cauldron cleans it.
+- L31 `check(h, level, q, what)`
+- L39 `click(h, p, held)` — Right-clicks the cauldron with that item in hand.
+- L47 `rain(h, level)` — Rain until the cauldron has that level.
+- L56 `bottle(q)`
+- L63 `rainIsAsGoodAsBoiled(h)`
+- L73 `rainDoesNotCleanDirtyWater(h)`
+- L82 `bucketIsDirty(h)`
+- L93 `bottlesKeepTheirQuality(h)`
+- L109 `emptyCauldronForgets(h)`
+- L127 `containersTakeLevels(h)`
+- L150 `cauldronIsSaved(h)`
+- L161 `seaWaterIsSalty(h)`
+- L182 `rainOnSalt(h)`
+- L188 `fill(h, a, b, biome)`
+- L195 `aBlockPlacedByAnotherThreadWaitsForNothing(h)` — World generation reports the blocks it places from its worker threads, while the server thread may be waiti...
+- L213 `askingAboutAFarCauldronLoadsNoChunk(h)`
 <!-- /auto -->
 
 ## `mod/src/gametest/resources/`
@@ -1911,10 +1913,11 @@ Quality of the water in each cauldron, saved with the chunk.
 - L24 `CauldronWater()`
 - L38 `register()` — Loads the class, which registers the attachment.
 - L40 `get(level, pos)`
-- L42 `set(level, pos, q)`
-- L52 `level(s)`
-- L55 `changed(level, pos, old, now)` — Called for every changed block.
-- L63 `adding(l, pos, q, change)` — Runs something that may add water of a known kind.
+- L46 `loaded(level, pos)` — Never loads a chunk: this is reached while the world is being made.
+- L48 `set(level, pos, q)`
+- L59 `level(s)`
+- L62 `changed(level, pos, old, now)` — Called for every changed block.
+- L70 `adding(l, pos, q, change)` — Runs something that may add water of a known kind.
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/water/Drinking.java`

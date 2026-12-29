@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -187,5 +188,32 @@ public final class WaterSourcesGameTest implements FabricGameTest {
     private static void fill(GameTestHelper h, BlockPos a, BlockPos b, String biome) {
         h.getLevel().getServer().getCommands().performPrefixedCommand(h.getLevel().getServer().createCommandSourceStack().withSuppressedOutput(),
                 String.format("fillbiome %d %d %d %d %d %d %s", a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ(), biome));
+    }
+
+    /** World generation reports the blocks it places from its worker threads, while the server thread may be waiting for that very chunk. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void aBlockPlacedByAnotherThreadWaitsForNothing(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(CAULDRON);
+        BlockState full = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3);
+        // from an empty cauldron, so the game's own points of interest stay as they are
+        Thread worker = new Thread(() -> level.onBlockStateChange(at, Blocks.CAULDRON.defaultBlockState(), full));
+        worker.setDaemon(true);
+        worker.start();
+        try {
+            worker.join(5000);
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+        h.assertTrue(!worker.isAlive(), "the other thread waits for the server thread");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void askingAboutAFarCauldronLoadsNoChunk(GameTestHelper h) {
+        BlockPos far = h.absolutePos(CAULDRON).offset(160_000, 0, 0);
+        h.assertTrue(CauldronWater.get(h.getLevel(), far) == WaterQuality.DIRTY, "water nobody knows about is dirty");
+        h.assertTrue(h.getLevel().getChunkSource().getChunkNow(far.getX() >> 4, far.getZ() >> 4) == null, "loaded a chunk");
+        h.succeed();
     }
 }

@@ -37,11 +37,18 @@ public final class CauldronWater {
     /** Loads the class, which registers the attachment. */
     static void register() {}
 
-    public static WaterQuality get(ServerLevel level, BlockPos pos) { return level.getChunkAt(pos).getAttachedOrElse(TYPE, Map.of()).getOrDefault(pos.asLong(), WaterQuality.DIRTY); }
+    public static WaterQuality get(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = loaded(level, pos);
+        return chunk == null ? WaterQuality.DIRTY : chunk.getAttachedOrElse(TYPE, Map.of()).getOrDefault(pos.asLong(), WaterQuality.DIRTY);
+    }
+
+    /** Never loads a chunk: this is reached while the world is being made. */
+    private static LevelChunk loaded(ServerLevel level, BlockPos pos) { return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4); }
 
     static void set(ServerLevel level, BlockPos pos, WaterQuality q) {
         if (get(level, pos) == q) return;
-        LevelChunk chunk = level.getChunkAt(pos);
+        LevelChunk chunk = loaded(level, pos);
+        if (chunk == null) return;
         Map<Long, WaterQuality> m = new HashMap<>(chunk.getAttachedOrElse(TYPE, Map.of()));
         if (q == WaterQuality.DIRTY) m.remove(pos.asLong());
         else m.put(pos.asLong(), q);
