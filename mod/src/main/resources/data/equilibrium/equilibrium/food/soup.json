@@ -6,6 +6,7 @@
     "minecraft:mushroom_stew",
     "minecraft:rabbit_stew",
     "minecraft:suspicious_stew",
+    "brewinandchewin:creamy_onion_soup",
     "candlelight:mushroom_soup",
     "candlelight:tomato_soup",
     "farm_and_charm:barley_soup",
@@ -14,6 +15,15 @@
     "farm_and_charm:onion_soup",
     "farm_and_charm:potato_soup",
     "farm_and_charm:simple_tomato_soup",
+    "farmersdelight:baked_cod_stew",
+    "farmersdelight:beef_stew",
+    "farmersdelight:chicken_soup",
+    "farmersdelight:fish_stew",
+    "farmersdelight:noodle_soup",
+    "farmersdelight:onion_soup",
+    "farmersdelight:pumpkin_soup",
+    "farmersdelight:vegetable_soup",
+    "oceansdelight:bowl_of_guardian_soup",
     "wok_and_bowl:noodle_bowl"
   ]
 }

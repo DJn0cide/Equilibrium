@@ -66,7 +66,8 @@ dependencies {
     // -PwithGeoforge: Geoforge, its content mods and the performance mods
     if (project.hasProperty('withGeoforge')) {
         modLocalRuntime files(geoforgeJar)
-        fileTree(new File(geoforge, 'libs/compat')).include('*.jar', 'nested/*.jar').each { modLocalRuntime files(it) }
+        // our own jar is in the pack's folder too: the run takes the mod from its sources
+        fileTree(new File(geoforge, 'libs/compat')).include('*.jar', 'nested/*.jar').exclude('equilibrium-*.jar').each { modLocalRuntime files(it) }
         fileTree(new File(geoforge, 'libs/perf')).include('*.jar', 'nested/*.jar').exclude { it.name.contains('natives-math') }.each { modLocalRuntime files(it) }
     }
 }

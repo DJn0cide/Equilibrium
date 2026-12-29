@@ -13,4 +13,6 @@
   weather in `debug/<undertaking>/profile.md`.
 - `./gradlew :mod:runScenes -PwithGeoforge` runs them on a dedicated server with a simulated player and measures the cost on affinity `0xF` (grep `SCENE`). A scene with a problem does not stop the others; the run fails at the end.
 - `./gradlew :mod:runViews -PwithGeoforge` opens a client, takes screenshots of all we draw and closes itself. It works on a fresh copy of the scenes world, so run `runScenes` once before. `EQ_VIEWS=<regex>` picks views by name, e.g. `EQ_VIEWS='machines-.*'`; `effects-cost-.*` measures the frame time without and with the screen effects.
-- Reports name the tests run, the ones skipped and why. Never wait for far terrain after a teleport. One client at a time, close only your own: see `CLAUDE.md`.
+- Reports name the tests run, the ones skipped and why. Never wait for far terrain after a teleport. Every launch goes through the test queue: see `CLAUDE.md`.
+- `./gradlew build` starts the in-game test server too, so it needs a turn as well; `./gradlew build -x :mod:runGameTest` and `:core:test` don't. From the checkout, in the background:
+  `pwsh -File F:/MinecraftSymbLink/test-queue/queue.ps1 run -Name "Equilibrium: scenes" -Dir . -Command "./gradlew :mod:runScenes -PwithGeoforge"`

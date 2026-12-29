@@ -1,6 +1,10 @@
 {
   "values": [
     "#minecraft:campfires",
-    "#minecraft:fire"
+    "#minecraft:fire",
+    {
+      "id": "farmersdelight:stove",
+      "required": false
+    }
   ]
 }

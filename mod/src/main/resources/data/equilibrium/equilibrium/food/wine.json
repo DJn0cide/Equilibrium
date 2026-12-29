@@ -2,6 +2,8 @@
   "hydration": -2,
   "warmth": 4,
   "items": [
+    "brewinandchewin:pale_jane",
+    "brewinandchewin:rice_wine",
     "vinery:aegis_wine",
     "vinery:apple_wine",
     "vinery:bolvar_wine",

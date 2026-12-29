@@ -8,6 +8,13 @@
     "brewery:beer_nettle",
     "brewery:beer_oat",
     "brewery:beer_wheat",
+    "brewinandchewin:beer",
+    "brewinandchewin:egg_grog",
+    "brewinandchewin:glittering_grenadine",
+    "brewinandchewin:kombucha",
+    "brewinandchewin:mead",
+    "brewinandchewin:steel_toe_stout",
+    "brewinandchewin:strongroot_ale",
     "vinery:apple_cider",
     "vinery:kelp_cider",
     "vinery:mead"
