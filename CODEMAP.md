@@ -874,25 +874,25 @@ Unattended scene run on a real server: climates, depth, fire, rain, Nether time,
 - L56 `onInitialize()`
 - L64 `runAndStop(server)`
 - L74 `run(server)`
-- L123 interface `Scene`
-- L128 `check(scene)` — A problem in one scene must not hide what the ones after it have to say; the run fails at the end.
-- L138 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
-- L161 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
-- L181 `warmth(p, level, at, s)`
-- L188 `rainWaterFire(p, level, at)`
-- L206 `nether(p, server)`
-- L223 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
-- L238 `wholeDay(p, at)` — Two days under the desert's open sky, second by second: the third peak must be the formula's.
-- L265 `find(level, wanted)`
-- L278 `go(p, level, at)`
-- L285 `cost(p, where)`
-- L303 `compare(level, at)` — The fast room code against the plain code it replaced: caves, a village, and every block state of the pack.
-- L324 `scanCost(level, at)`
-- L344 `scanCost(level, what, at, kind)`
-- L358 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
-- L371 `pinToFourThreads()`
-- L380 `round(v)`
-- L382 `log(s)`
+- L124 interface `Scene`
+- L129 `check(scene)` — A problem in one scene must not hide what the ones after it have to say; the run fails at the end.
+- L139 `packFires(p, level, at)` — Every fire of the pack must warm a player next to it when it burns, and only then.
+- L162 `packMaterials()` — Which group the pack's wall blocks land in, and what lands in none.
+- L182 `warmth(p, level, at, s)`
+- L189 `rainWaterFire(p, level, at)`
+- L207 `nether(p, server)`
+- L224 `visit(p, name, wanted)` — Goes to the nearest land with that climate and logs the warmest and the coldest hour.
+- L239 `wholeDay(p, at)` — Two days under the desert's open sky, second by second: the third peak must be the formula's.
+- L266 `find(level, wanted)`
+- L279 `go(p, level, at)`
+- L286 `cost(p, where)`
+- L304 `compare(level, at)` — The fast room code against the plain code it replaced: caves, a village, and every block state of the pack.
+- L325 `scanCost(level, at)`
+- L345 `scanCost(level, what, at, kind)`
+- L359 `noise()` — The same number of runs of plain arithmetic: its outliers are the machine's, not ours.
+- L372 `pinToFourThreads()`
+- L381 `round(v)`
+- L383 `log(s)`
 <!-- /auto -->
 
 ### `mod/src/gametest/java/com/equilibrium/mod/test/StartGameTest.java`
@@ -1480,6 +1480,13 @@ Rain in a cauldron is as good as boiled.
 <!-- auto -->
 - L17 class `CauldronMixin` — Rain is as good as boiled water.
 - L19 `equilibrium$rain(state, level, pos, precipitation, ori...)`
+<!-- /auto -->
+
+### `mod/src/main/java/com/equilibrium/mod/mixin/DrinkMixin.java`
+Farmer's Delight's drinks: a thirsty player may drink on a full stomach.
+<!-- auto -->
+- L15 class `DrinkMixin` — ItemMixin for Farmer's Delight's drinks, which have their own use.
+- L17 `equilibrium$orThirsty(can, true)`
 <!-- /auto -->
 
 ### `mod/src/main/java/com/equilibrium/mod/mixin/FoodDataMixin.java`

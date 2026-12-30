@@ -61,6 +61,8 @@ dependencies {
     implementation project(':core')
 
     modCompileOnly files(geoforgeJar)
+    // its drinks check for a full stomach themselves
+    fileTree(new File(geoforge, 'libs/compat')).include('FarmersDelight-*.jar').each { modCompileOnly files(it) }
     // its well gives water
     fileTree(new File(geoforge, 'libs/compat')).include('letsdo-farm_and_charm-*.jar', 'letsdo-foundation-*.jar').each { modCompileOnly files(it) }
     // -PwithGeoforge: Geoforge, its content mods and the performance mods

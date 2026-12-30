@@ -82,6 +82,7 @@ obvious, get their own doc here; the rest get one line. `CODEMAP.md` is the gene
 - Fabric shuffles the mods on every start of a development run, so two mods' mixins on one method can swap order between runs: a check that passed once proves little.
   Farm & Charm's early return hid our lines on stews in one run of two; `ItemStackTooltipMixin` wraps the whole method instead.
 - Dishes eaten bite by bite off the block (Farmer's Delight's pies) need the block's own item in a `food/` file as well as the slice.
+  The pumpkin pie block's item is `farmersdelight:debug_pumpkin_pie`. Items with their own `use` skip `ItemMixin`'s full-stomach rule (`DrinkMixin` does it for Farmer's Delight).
 - World generation reports the blocks it places (`onBlockStateChange`) from worker threads, so the mixin returns off the server thread. From a hook, never `getChunk`
   (it can deadlock the server, as a generated cauldron did on 2026-12-30): use `getChunkNow`.
 - Bakery's cakes: an empty hand picks them up, sneaking eats them, a knife cuts slices. Meadow's cheese wheels only give slices, so only the slices have values.
