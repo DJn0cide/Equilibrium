@@ -77,13 +77,14 @@ public final class Scenes implements ModInitializer {
         ServerPlayer p = TestPlayers.join(level, new BlockPos(0, 200, 0), GameType.SURVIVAL);
         BlockPos temperate = visit(p, "temperate", c -> Math.abs(c.yearlyMean() - 13) < 1.5 && Math.abs(c.humidity() - 0.6) < 0.1);
         level.setDayTime(9000);
-        RoomScenes.houses(level, "temperate", temperate);
-        RoomScenes.underground(level, temperate);
+        check(() -> RoomScenes.houses(level, "temperate", temperate));
+        check(() -> RoomScenes.underground(level, temperate));
         BlockPos desert = visit(p, "desert", c -> c.yearlyMean() > 23 && c.humidity() < 0.2);
-        wholeDay(p, desert);
-        RoomScenes.desertHouses(level, desert);
+        check(() -> wholeDay(p, desert));
+        check(() -> RoomScenes.desertHouses(level, desert));
         visit(p, "jungle", c -> c.yearlyMean() > 23 && c.humidity() > 0.8);
-        RoomScenes.houses(level, "polar", visit(p, "polar", c -> c.yearlyMean() < -18));
+        BlockPos polar = visit(p, "polar", c -> c.yearlyMean() < -18);
+        check(() -> RoomScenes.houses(level, "polar", polar));
         level.setDayTime(9000);
         for (int y : DEPTHS) {
             go(p, level, temperate.atY(y));
@@ -230,7 +231,7 @@ public final class Scenes implements ModInitializer {
             log(name + " " + at.toShortString() + " " + hour + ":00: " + EquilibriumCommand.describe(p));
             ItemScenes.outfits(p, name + " " + hour + ":00");
         }
-        WaterScenes.day(p, name);
+        check(() -> WaterScenes.day(p, name));
         return at;
     }
 
