@@ -4,7 +4,7 @@ base { archivesName = 'equilibrium' }
 repositories { mavenCentral() }
 
 // Geoforge and the pack, from its own checkout (build Geoforge first)
-def geoforge = file('../../ModCreation/mod')
+def geoforge = [file('../../Geoforge/mod'), file('../../ModCreation/mod')].find { it.exists() } ?: file('../../Geoforge/mod')      // its repository, beside this one
 def geoforgeJar = new File(geoforge, 'build/libs/geoforge-0.1.0.jar')
 if (!geoforgeJar.exists()) throw new GradleException("Build Geoforge first: $geoforgeJar is missing")
 

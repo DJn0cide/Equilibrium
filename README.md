@@ -7,7 +7,7 @@ Body temperature, thirst and wetness, driven by the climate of the land you trav
 - Works best on a Geoforge planet
 
 ## Build
-`./gradlew build` with Java 21. The jar lands in `mod/build/libs`.
+Build Geoforge first, in a folder named `Geoforge` beside this one, then `./gradlew build` with Java 21. The jar lands in `mod/build/libs`.
 
 ## Licence
 [MIT](LICENSE). You may use, read, change and share it, also in modpacks, as long as you keep the credit to DJn0cide.
