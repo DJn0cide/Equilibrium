@@ -4,8 +4,8 @@
   "version": "${version}",
   "name": "Equilibrium",
   "description": "Body temperature, thirst and wetness, driven by the climate of the land you travel through.",
-  "authors": ["Equilibrium"],
-  "license": "All-Rights-Reserved",
+  "authors": ["DJn0cide"],
+  "license": "MIT",
   "environment": "*",
   "entrypoints": {
     "main": ["com.equilibrium.mod.Equilibrium"],
