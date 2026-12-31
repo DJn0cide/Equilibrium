@@ -71,7 +71,7 @@ dependencies {
     modCompileOnly pack('FarmersDelight-*.jar', '7vxePowz:wbVXT4Ua')
     // its well gives water
     modCompileOnly pack('letsdo-farm_and_charm-*.jar', 'HJetCzWo:Si1XB1sv')
-    fileTree(new File(geoforge, 'libs/compat')).include('letsdo-foundation-*.jar').each { modCompileOnly files(it) }
+    modCompileOnly pack('letsdo-foundation-*.jar', 'fUmGbGfK:m8xoJDLo')
     // -PwithGeoforge: Geoforge, its content mods and the performance mods
     if (project.hasProperty('withGeoforge')) {
         modLocalRuntime files(geoforgeJar)
